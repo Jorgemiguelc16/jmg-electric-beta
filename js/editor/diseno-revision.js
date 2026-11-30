@@ -67,10 +67,11 @@ function dsVerificar() {
     sinCir.map(e => e.id),
     "Empiece las tuberías en una salida del tablero: el circuito pasa solo a lo conectado."
   );
-  // Salidas por circuito
+  /* Salidas por circuito: solo las que alimentan una carga (luminarias, tomacorrientes y cargas especiales), como en
+     el cálculo (clase del artefacto en PL_ART); los interruptores, cajas y comunicaciones no son salidas */
   const grupos = new Map();
   sims.forEach(e => {
-    if (!e.cir || ["can", "tie"].includes(DS_CAT[e.k].s)) return;
+    if (!e.cir || !plArt(e.k)[0]) return;
     const k = (e.tab || "") + "|" + e.cir;
     (grupos.get(k) || grupos.set(k, []).get(k)).push(e);
   });

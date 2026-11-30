@@ -759,6 +759,18 @@ export default ({
     const w = dsVerificar().some(o => /sin interruptor diferencial/.test(o.t));
     LAST = L0; return [v, w]; })()`);
     ok(dif[0] && !dif[1], "150-700(13): tomacorriente del baño sin diferencial (y con ID-1, cumple)");
+    // Salidas por circuito: los interruptores no son salidas (como en el cálculo); 12 luminarias y su interruptor cumplen
+    const sal = await J(`(() => { const X = ${OX}, Y = ${OY}, n = [];
+      for (let i = 0; i < 12; i++) n.push(dsAgregar({ t: "sim", k: "luz", x: X + 1 + i * 0.3, y: Y + 5, r: 0, capa: "E-ALUMBRADO", cir: "C-9", tab: "${R.tb}" }).id);
+      dsAgregar({ t: "sim", k: "int", x: X + 1, y: Y + 5.5, r: 0, capa: "E-ALUMBRADO", cir: "C-9", tab: "${R.tb}" });
+      const a = dsVerificar().some(o => /^C-9.*salidas/.test(o.t));
+      dsAgregar({ t: "sim", k: "luz", x: X + 5, y: Y + 5, r: 0, capa: "E-ALUMBRADO", cir: "C-9", tab: "${R.tb}" });
+      const b = dsVerificar().find(o => /^C-9.*salidas/.test(o.t));
+      return [a, b ? b.t : ""]; })()`);
+    ok(
+      !sal[0] && /13 salidas/.test(sal[1]),
+      "la revisión cuenta como salidas solo las que tienen carga (el interruptor no), como el cálculo"
+    );
     // Criterio editable del alcance desde la ducha
     await ev(
       "revAbrir(); $('revDuc').value = '0.3'; $('revDuc').dispatchEvent(new Event('change', { bubbles: true })); 1"

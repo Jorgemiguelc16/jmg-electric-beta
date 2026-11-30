@@ -54,25 +54,24 @@ function dsFilasCua0() {
         tp = 0;
       dsSalidasTab(tb).forEach(o => {
         const { arts, tubs } = grupo.get(tb.id + "|" + o.n) || { arts: [], tubs: [] },
-          g = n => arts.filter(e => DS_CAT[e.k].g === n).length,
-          l = g("Iluminación"),
-          tm = g("Tomacorrientes"),
-          // Interruptores, pulsadores y cajas: no son cargas, se cuentan aparte
-          it = g("Interruptores") + g("Pulsadores y control"),
-          cj = g("Cajas y canalización"),
-          ot = arts.length - l - tm - it - cj,
+          /* Salidas con carga, con la misma clase del cálculo (PL_ART): alumbrado, tomacorrientes y cargas
+             especiales; los interruptores, pulsadores, cajas y comunicaciones no son salidas */
+          cl = c => arts.filter(e => plArt(e.k)[0] === c).length,
+          l = cl("al"),
+          tm = cl("to"),
+          ot = cl("esp"),
           mt = tubs.filter(t => t.modo !== "piso").reduce((s, t) => s + dsLargo(t), 0) * f,
           mp = tubs.filter(t => t.modo === "piso").reduce((s, t) => s + dsLargo(t), 0) * f;
-        ts += arts.length;
+        // El total cuenta solo las salidas con carga (no los interruptores ni las cajas)
+        ts += l + tm + ot;
         tt += mt;
         tp += mp;
         out.push({
           c: o.n,
           d: o.d || dpDescCir(arts, l, tm, ot),
           sal:
-            [l ? l + " alum." : "", tm ? tm + " toma." : "", it ? it + " int." : "", ot ? ot + " otras" : ""]
-              .filter(Boolean)
-              .join(" · ") || "—",
+            [l ? l + " alum." : "", tm ? tm + " toma." : "", ot ? ot + " otras" : ""].filter(Boolean).join(" · ") ||
+            "—",
           tub: [mt ? fmt(mt, 1) + " T" : "", mp ? fmt(mp, 1) + " P" : ""].filter(Boolean).join(" · ") || "—",
           cond: dpModa(tubs.map(t => dpCond(t.cond))) || "—",
           dia: dpModa(tubs.map(t => t.dia)) || "—"
@@ -82,27 +81,13 @@ function dsFilasCua0() {
     });
   return out;
 }
-/* Descripción de un circuito sin la suya (en «Circuitos del tablero»): según las cargas que lleva (los interruptores
-   y las cajas no cuentan). Alumbrado, tomacorrientes o los dos; con otras cargas, el nombre del artefacto si es uno
+/* Descripción de un circuito sin la suya (en «Circuitos del tablero»): según las cargas que lleva, con la clase del
+   cálculo (los interruptores y las cajas no cuentan). Alumbrado, tomacorrientes o los dos; con otras cargas, el nombre del artefacto si es uno
    solo, o «Fuerza y otras cargas» */
 function dpDescCir(arts, l, tm, ot) {
   if (!arts.length) return "—";
-  const otros = [
-    ...new Set(
-      arts
-        .filter(
-          e =>
-            ![
-              "Iluminación",
-              "Tomacorrientes",
-              "Interruptores",
-              "Pulsadores y control",
-              "Cajas y canalización"
-            ].includes(DS_CAT[e.k].g)
-        )
-        .map(e => e.k)
-    )
-  ];
+  // Cargas especiales distintas del circuito (terma, cocina, aire…), por su símbolo
+  const otros = [...new Set(arts.filter(e => plArt(e.k)[0] === "esp").map(e => e.k))];
   if (!l && !tm && !ot) return "—";
   if (ot && !l && !tm) return otros.length === 1 ? DS_CAT[otros[0]].n : "Fuerza y otras cargas";
   const p = [
