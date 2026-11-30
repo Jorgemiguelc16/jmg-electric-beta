@@ -168,9 +168,12 @@ function bancoMedidores(r) {
   ["CAJA", "TOMA", "F1"].forEach((t, i) =>
     T(X(bm.tomaA / 2), Y(bm.tomaS + bm.tomaH / 2) - 8 + i * 9, t, { s: 7.4, b: 1, a: "middle" })
   );
-  L(X(bm.tomaA / 2) - 4, Y(bm.tomaS), X(bm.tomaA / 2) - 4, Y0, 0.8, INK, "3 2");
-  L(X(bm.tomaA / 2) + 4, Y(bm.tomaS), X(bm.tomaA / 2) + 4, Y0, 0.8, INK, "3 2");
-  T(X(bm.tomaA / 2) + 8, Y(bm.tomaS / 2), "Acometida", { s: 6.8, f: GR });
+  /* La acometida llega bajo el suelo y sube por el fondo de la caja toma (plano de la concesionaria: canalizado o tubo
+     centrado bajo la caja): la cota desde el suelo es la del borde inferior de la caja, no la de la acometida */
+  L(X(bm.tomaA / 2) - 4, Y(bm.tomaS), X(bm.tomaA / 2) - 4, Y0 + 6, 0.8, INK, "3 2");
+  L(X(bm.tomaA / 2) + 4, Y(bm.tomaS), X(bm.tomaA / 2) + 4, Y0 + 6, 0.8, INK, "3 2");
+  T(X(bm.tomaA / 2) + 8, Y(bm.tomaS / 2) - 4, "Acometida", { s: 6.8, f: GR });
+  T(X(bm.tomaA / 2) + 8, Y(bm.tomaS / 2) + 5, "subterránea", { s: 6.8, f: GR });
   // Cajas de medidores
   abajo.forEach((f, i) => {
     let x = bm.tomaA + bm.sepT;

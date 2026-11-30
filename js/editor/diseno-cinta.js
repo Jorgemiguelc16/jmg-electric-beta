@@ -37,6 +37,8 @@ function dsCinta() {
   $("dsIntCol").checked = !!D && D.intCol !== false;
   $("dsIntCol").disabled = sin;
   $("dsCirT").disabled = sin;
+  $("dsVerAreas").checked = !D || (D.capas.find(c => c.n === "E-AREAS") || { vis: true }).vis;
+  $("dsVerAreas").disabled = sin;
   $("edPolar").value = String(DSU.polarInc);
   $("dsSueltos").checked = DSU.sueltos;
   $("dsTrazo").value = DSU.curva ? "curvo" : "recto";
@@ -126,6 +128,17 @@ $("dsMarcaEst").addEventListener("change", e => {
   e.target.blur();
   dsGuardarPref();
   plDibujar();
+});
+/* Mostrar u ocultar las áreas marcadas (la capa E-AREAS): solo la vista. El cálculo, los ambientes y la revisión las
+   siguen usando, y las láminas no las dibujan de todos modos */
+$("dsVerAreas").addEventListener("change", e => {
+  if (!dsD()) return;
+  dsCapa("E-AREAS").vis = e.target.checked;
+  // Lo elegido que se oculta deja de estar elegido (no se podría mover ni borrar sin verlo)
+  if (!e.target.checked) dsSel().forEach(el => el.ar && DS_SEL.delete(el.id));
+  e.target.blur();
+  edCambio();
+  edProps();
 });
 $("dsIntCol").addEventListener("change", e => {
   if (!dsD()) return;

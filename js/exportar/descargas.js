@@ -175,7 +175,7 @@ async function imprimirExpediente(estilo) {
     : [`"JMG - ELECTRIC · Expediente técnico · Rev. 0"`, `"${cs(nom.slice(0, 70))}"`, `"${cs(f)}"`];
   pa.innerHTML =
     `<style>@page{margin:20mm 16mm 17mm 22mm;${mb("top-left", cab[0])}${mb("top-right", cab[1])}${mb("bottom-left", cab[2])}${mb("bottom-right", `"Página " counter(page) " de " counter(pages)`)}}
-    @page:first{@top-left{content:none}@top-right{content:none}@bottom-left{content:none}@bottom-right{content:none}} @page ancho{size:A4 landscape;page-orientation:rotate-left}</style>` +
+    @page:first{@top-left{content:none}@top-right{content:none}@bottom-left{content:none}@bottom-right{content:none}} @page ancho{size:A4 landscape;page-orientation:rotate-left} @page planoH{size:A4 landscape;page-orientation:rotate-left;margin:11mm 10mm 9mm 12mm} @page planoV{size:A4;margin:11mm 10mm 9mm 12mm}</style>` +
     expediente(LAST, estilo, lamsDis);
   pa.querySelectorAll("button,select").forEach(x => {
     if (x.tagName === "SELECT") {

@@ -384,9 +384,18 @@ export default ({
   })()`);
     // El cálculo conoce cada artefacto con la misma altura de montaje y la misma clase que el catálogo de símbolos
     const dif = await J(
-      'Object.keys(DS_CAT).filter(k => { const c = DS_CAT[k], [cl, a] = plArt(k); return (c.h ? a !== c.h.slice(1).toLowerCase() : !(a === "T" || a === 0 || a === null)) || (c.p === "al_p" && cl !== "al") || (c.p === "tg_p" && cl !== "to"); })'
+      'Object.keys(DS_CAT).filter(k => { const c = DS_CAT[k], [cl, a] = plArt(k); return (c.h ? String(a).toLowerCase() !== c.h.slice(1).toLowerCase() : !(a === "T" || a === 0 || a === null)) || (c.p === "al_p" && cl !== "al") || (c.p === "tg_p" && cl !== "to"); })'
     );
     ok(!dif.length, `alturas y clases del cálculo iguales a las del catálogo (${dif.join(", ") || "todas"})`);
+    // Tomacorriente de la luminaria de emergencia: letra E, sin carga propia, a su altura (criterio, editable)
+    ok(
+      (
+        await J(
+          "[DS_CAT.tomaEm.c, plArt('tomaEm').join(), ctx().alt.tomaEm, /PE|E</.test(dsPrims('tomaEm').filter(p => p.t === 't').map(p => p.tx).join('<') + '<')]"
+        )
+      ).join("|") === "09-93-13 · letra E|,tomaEm|2.2|true",
+      "tomacorriente para la luminaria de emergencia: 09-93-13 con letra E, sin carga, a 2.20 m (editable)"
+    );
     // Ventana del tablero: el tipo de cada circuito (el C-3, automático: carga especial)
     await ev(`tabAbrir("${ids.tb}"); 1`);
     ok(
@@ -674,6 +683,21 @@ export default ({
       (await J("dpRotuloEn(dsD().els.find(e => e.ar && e.ar.amb === 'sala').pts).n")) === "SALA",
       "al marcar un área con un clic se propone el nombre escrito adentro"
     );
+    // Ocultar las áreas (cinta › Áreas y ambientes): solo la vista; siguen en el proyecto y en las verificaciones
+    const v0 = await J("dsVerificar().length");
+    await clic("#dsVerAreas");
+    ok(
+      !(await J("dsCapa('E-AREAS').vis")) &&
+        (await J("dsD().els.filter(e => e.ar && e.ar.amb).length")) === 2 &&
+        (await J("dsVerificar().length")) === v0,
+      "«Mostrar las áreas» las oculta sin quitarlas ni cambiar la revisión"
+    );
+    await ev("plHerr('areaR'); 1");
+    ok(
+      (await J("dsCapa('E-AREAS').vis")) && (await ev("$('dsVerAreas').checked")),
+      "al marcar un área nueva, las áreas ocultas se vuelven a mostrar"
+    );
+    await ev("plHerr(null); 1");
     await clic('[data-ed="cancelar"]');
     await ev(
       "document.querySelector('.welcome:not([hidden]) .vw-btn.def, .welcome:not([hidden]) .btn:not(.sec)')?.click(); 1"
@@ -753,6 +777,52 @@ export default ({
       (await J("planoValido({ ...EPL, duchas: [EPL.duchas[0], -1, 'x'] }).duchas.length")) === 1,
       "la ducha marcada se guarda y se valida"
     );
+    // Los rectángulos se ven al marcar (o con la revisión abierta); clic derecho dentro de uno elige esa ducha o tina
+    ok(await J("DP_VER_DUCHAS"), "al marcar una ducha se ven los rectángulos");
+    const ePrim = await J("EPL.duchas[0]"),
+      cen =
+        await J(`(() => { const u = dpDuchas()[0], [X, Y] = plAPant((u.caja[0] + u.caja[2]) / 2, (u.caja[1] + u.caja[3]) / 2), r = plBase.getBoundingClientRect();
+      return [r.left + (X * r.width) / plBase.width, r.top + (Y * r.height) / plBase.height]; })()`);
+    await ev("DS_SEL.clear(); PL_ASEL.clear(); 1");
+    for (const type of ["mousePressed", "mouseReleased"])
+      await cdp("Input.dispatchMouseEvent", { type, x: cen[0], y: cen[1], button: "right", buttons: 2, clickCount: 1 });
+    await esperar(150);
+    ok(
+      (await J("[...PL_ASEL]")).join() === String(ePrim) &&
+        /No es una ducha o tina/.test(await ev("ED_MENU.hidden ? '' : ED_MENU.textContent")),
+      "clic derecho dentro del rectángulo: elige la ducha y ofrece «No es una ducha o tina»"
+    );
+    await ev("edMenuCerrar(); 1");
+    // Una reconocida por el nombre de su bloque también se puede quitar (y no vuelve a reconocerse)
+    const eAuto = await J(
+      `(() => { const t = PL_MOD.trazos.find(t => t.ent === "LINE" && t.e !== ${ePrim}); t.bl = "TINA-01"; return t.e; })()`
+    );
+    ok(
+      (await J(`dpDuchas().find(u => u.e === ${eAuto})?.por || ""`)).includes("bloque «TINA-01»"),
+      "se reconoce por el nombre de su bloque"
+    );
+    await ev(`revAbrir(); 1`);
+    ok(
+      (await J("document.querySelectorAll('#revLista [data-revdq]').length")) === 2 &&
+        /Reconocida por su bloque/.test(await ev("$('revLista').textContent")),
+      "la revisión lista las duchas y tinas con su origen y «Quitar»"
+    );
+    await ev(`document.querySelector('#revLista [data-revdq="${eAuto}"]').click(); 1`);
+    ok(
+      !(await J(`dpDuchas().some(u => u.e === ${eAuto})`)) && (await J(`EPL.noduchas.includes(${eAuto})`)),
+      "«Quitar» saca también la reconocida por su nombre"
+    );
+    ok(
+      (await J(`planoValido({ ...EPL, noduchas: [${eAuto}, -3, 'x'] }).noduchas.join()`)) === String(eAuto),
+      "la ducha quitada se guarda y se valida"
+    );
+    await ev(`PL_ASEL.clear(); PL_ASEL.add(${eAuto}); edMenuAccion('ducha'); 1`);
+    ok(
+      (await J(`dpDuchas().some(u => u.e === ${eAuto} && u.m)`)) && !(await J("!!EPL.noduchas")),
+      "volver a marcarla la recupera"
+    );
+    await ev("revCerrar(); DP_VER_DUCHAS = false; 1");
+    ok(!(await J("dpVerDuchas()")), "fuera de la revisión, «Ocultar las duchas y tinas» las quita de la vista");
     await clic('[data-ed="cancelar"]');
     await ev(
       "document.querySelector('.welcome:not([hidden]) .vw-btn.def, .welcome:not([hidden]) .btn:not(.sec)')?.click(); 1"

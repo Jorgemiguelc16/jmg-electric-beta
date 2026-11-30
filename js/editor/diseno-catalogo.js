@@ -75,6 +75,21 @@ const DS_CAT = Object.fromEntries(
     ["aux", "Aparato auxiliar para lámpara de descarga", "09-93-66", "alu", 0, null],
     ["emer", "Luminaria de alumbrado de emergencia", "09-93-67", "alu", 0, "hBraq", "al_p", "W"],
     ["emerB", "Bloque autónomo de alumbrado de emergencia", "09-93-68", "alu", 0, "hBraq", "al_p", "W", "abajo"],
+    /* Tomacorriente donde se enchufa la luminaria de emergencia, encima de ella: 09-93-13 con la letra E (la norma deja
+       indicar el uso del tomacorriente con una letra explicada en la leyenda). Sin carga propia: la potencia es la de
+       la luminaria; va en el circuito de alumbrado */
+    [
+      "tomaEm",
+      "Tomacorriente para luminaria de emergencia",
+      "09-93-13 · letra E",
+      "alu",
+      2,
+      "hTomaEm",
+      null,
+      null,
+      "izq",
+      true
+    ],
     ["int", "Interruptor unipolar", "09-93-30", "alu", 1, "hInt", null, null, "izq"],
     ["int2", "Interruptor bipolar", "09-93-31", "alu", 1, "hInt", null, null, "izq", true],
     ["int3", "Interruptor de tres vías", "09-93-32", "alu", 1, "hInt", null, null, "izq", true],

@@ -208,10 +208,27 @@ function revAbrir() {
   vwFondo();
   REV_VW.abrir();
   revRender();
+  plSobreDibujar();
 }
 function revCerrar() {
   $("revDlg").hidden = true;
   vwFondo();
+  plSobreDibujar();
+}
+/* Duchas y tinas del plano, al final de la revisión: de dónde salen (marcadas a mano o reconocidas por su bloque o su
+   capa), con «Ver» y «Quitar». Desde ellas se miden las distancias del baño (CNE-U 150-702(14), 150-700(13), 170-326) */
+function revDuchas() {
+  const du = dpDuchas();
+  if (!du.length) return "";
+  return (
+    `<div class="rev-sub">Duchas y tinas del plano (${du.length}) · desde ellas se miden las distancias del baño</div>` +
+    du
+      .map((u, i) => {
+        const amb = dpAmbienteDe((u.caja[0] + u.caja[2]) / 2, (u.caja[1] + u.caja[3]) / 2);
+        return `<div class="rev-it info"><i>▭</i><span>Ducha o tina ${i + 1}${amb ? " · " + esc(amb) : ""}<small>${u.m ? "Marcada a mano" : "Reconocida por " + esc(u.por)}</small></span><span class="pla-b"><button type="button" class="vw-btn" data-revdq="${u.e}" title="Ya no se toma como ducha o tina">Quitar</button><button type="button" class="vw-btn" data-revdv="${u.e}" title="Muestra la ducha o tina en el plano">Ver</button></span></div>`;
+      })
+      .join("")
+  );
 }
 function revRender() {
   if ($("revDlg").hidden) return;
@@ -228,6 +245,7 @@ function revRender() {
           `<div class="rev-it ${o.nivel}"><i>${o.nivel === "seg" ? "⛔" : o.nivel === "aviso" ? "⚠" : "ℹ"}</i><span>${o.nivel === "seg" ? '<em class="rev-seg">Seguridad</em>' : ""}${esc(o.t)}<small>${esc(o.d)}</small></span><span class="pla-b">${o.ren ? `<button type="button" class="vw-btn" data-revr="${i}" title="Le pone al tablero el nombre que tiene en el cálculo">Renombrar a ${esc(o.ren.nom)}</button>` : ""}${o.caja ? `<button type="button" class="vw-btn" data-revc="${o.caja}" title="Parte la tubería en el medio de su recorrido con una caja de paso">Poner caja</button>` : ""}${o.juntar ? `<button type="button" class="vw-btn" data-revj="${o.juntar}" title="Deja una sola tubería con todos los circuitos y sus conductores">Juntar</button>` : ""}<button type="button" class="vw-btn" data-revi="${i}" title="Elige y muestra estos elementos">Ver</button></span></div>`
       ).join("")
     : '<p class="rev-ok">✓ Sin observaciones: el diseño está conectado y completo.</p>';
+  $("revLista").insertAdjacentHTML("beforeend", revDuchas());
   $("revNota").textContent = REV_L.length
     ? `${sg ? `${sg} de seguridad · ` : ""}${av} aviso${av === 1 ? "" : "s"} · ${REV_L.length - av - sg} nota${REV_L.length - av - sg === 1 ? "" : "s"}`
     : "";
@@ -252,6 +270,28 @@ $("revDlg").addEventListener("click", e => {
   if (pj) {
     dsJuntarTubs(pj.dataset.revj.split(","));
     return revRender();
+  }
+  const dq = e.target.closest("[data-revdq]");
+  if (dq) {
+    dpMarcarDucha([+dq.dataset.revdq], false);
+    edCambio();
+    toast("Ya no se toma como ducha o tina");
+    revRender();
+    return plSobreDibujar();
+  }
+  const dv = e.target.closest("[data-revdv]"),
+    du = dv && dpDuchas().find(u => u.e === +dv.dataset.revdv);
+  if (du) {
+    revCerrar();
+    DP_VER_DUCHAS = true;
+    DS_SEL.clear();
+    PL_ASEL.clear();
+    PL_ASEL.add(du.e);
+    const [x0, y0, x1, y1] = du.caja,
+      m = Math.max(x1 - x0, y1 - y0, 2 / EPL.f) * 0.8;
+    plVer(x0 - m, y0 - m, x1 + m, y1 + m);
+    edProps();
+    return plSobreDibujar();
   }
   const pc = e.target.closest("[data-revc]");
   if (pc) {

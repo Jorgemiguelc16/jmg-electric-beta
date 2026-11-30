@@ -479,7 +479,7 @@ function expediente(r, estilo = "formal", lamsDis = []) {
 
   /* ---------- 5. PLANOS ---------- */
   // Las mismas láminas que se descargan en DXF (la lámina elegida en Planos), cada una reducida a una página A4;
-  // horizontal o vertical: la que imprime el dibujo más grande (área útil A4 ≈ 269 × 163 mm o 182 × 245 mm)
+  // horizontal o vertical: la que imprime el dibujo más grande (área útil A4 ≈ 272 × 178 mm o 185 × 262 mm)
   // Con láminas de planta del diseño, esas van primero y las que genera la plataforma se numeran después de ellas
   // Una planta dividida en varias láminas (IE-01, IE-01A…) cuenta como un solo número
   const nDis = lamsDis.reduce(
@@ -533,9 +533,10 @@ function expediente(r, estilo = "formal", lamsDis = []) {
   B += `<p>Las láminas se generan a partir de los resultados del cálculo, con los símbolos de la Norma DGE «Símbolos gráficos en electricidad» (R.M. N.° 091-2002-EM/VME). En este expediente se presentan reducidas a A4; los planos se imprimen en ${lam} desde los archivos DXF. ${lamsDis.length ? `Los planos de planta (${lamsDis.map(h => esc(h.hoja)).join(", ")}) muestran la distribución de las salidas, tuberías y circuitos sobre la arquitectura, con su leyenda y su cuadro de circuitos; se imprimen en su papel y a su escala desde la ventana Lámina del editor de diseño.` : "Los planos de planta, con la distribución de las salidas sobre la arquitectura, los adjunta el proyectista (o se dibujan en el editor de diseño de la plataforma)."}</p>`;
   B += fin;
   LAMS.forEach(h => {
-    const horiz = Math.min(259 / h.W, 156 / h.H) >= Math.min(172 / h.W, 238 / h.H),
-      // Área útil de la página (A4 con sus márgenes, menos el título): la lámina tan grande como entre, centrada
-      e = horiz ? Math.min(259 / h.W, 156 / h.H) : Math.min(172 / h.W, 238 / h.H),
+    /* Área útil de la página de planos (A4 con márgenes reducidos, @page planoH y planoV en js/exportar/descargas.js,
+       menos el título en una línea): la lámina tan grande como entre, centrada */
+    const horiz = Math.min(272 / h.W, 178 / h.H) >= Math.min(185 / h.W, 262 / h.H),
+      e = horiz ? Math.min(272 / h.W, 178 / h.H) : Math.min(185 / h.W, 262 / h.H),
       svg = h.svg.replace(
         /^<svg\b/,
         `<svg style="width:${(h.W * e).toFixed(1)}mm;height:${(h.H * e).toFixed(1)}mm;max-height:none"`
@@ -543,7 +544,7 @@ function expediente(r, estilo = "formal", lamsDis = []) {
     n2++;
     TOC.push([`${n1}.${n2}`, `Lámina ${esc(h.hoja)} · ${esc(h.tit)}${h.cont ? " (continuación)" : ""}`, 1]);
     B +=
-      `<section class="ex-sec ex-plano ${horiz ? "ex-ancho" : "ex-alto"}">` +
+      `<section class="ex-sec ex-plano ${horiz ? "ex-ancho" : "ex-alto"}${h.dis ? " ex-dis" : ""}">` +
       `<h2 class="ex-h2" id="${tid(`${n1}.${n2}`)}"><span>${n1}.${n2}</span>${esc(h.tit)}${h.cont ? " (continuación)" : ""} <small>Lámina ${esc(h.hoja)} · ${h.dis ? `Escala 1:${h.esc} en ${h.tam}` : `Escala S/E`} · reducida de ${h.dis ? h.tam : lam} a A4</small></h2>` +
       `<div class="ex-unif">${svg}</div>` +
       fin;

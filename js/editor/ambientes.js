@@ -448,21 +448,74 @@ const DP_DUCHA = /duch|shower|\btinas?\b|ba[ñn]era|bathtub|jacuzzi|acqua.?jet|h
 // Interruptores de tres vías (o su equivalente: conmutadores)
 const DP_3V = new Set(["int3", "int3PA", "conm", "int2v", "conmInt", "int4"]);
 /* Duchas y tinas del plano: las que marcó el proyectista (EPL.duchas: objetos de la arquitectura) y las que se
-   reconocen por su bloque o su capa; cada una con su rectángulo [x0, y0, x1, y1] */
+   reconocen por su bloque o su capa, salvo las que el proyectista quitó (EPL.noduchas). Cada una con su objeto (e),
+   su rectángulo [x0, y0, x1, y1], m (marcada a mano) y por (el bloque o la capa por el que se reconoció) */
 function dpDuchas() {
   if (!PL_MOD || !EPL) return [];
   const marc = new Set(EPL.duchas || []),
+    no = new Set(EPL.noduchas || []),
     g = new Map();
   PL_MOD.trazos.forEach(t => {
     if (PL_BORR.has(t.e)) return;
-    const m = marc.has(t.e);
-    if (!m && !DP_DUCHA.test(t.bl || "") && !DP_DUCHA.test(t.capa)) return;
+    const m = marc.has(t.e),
+      por = m
+        ? ""
+        : DP_DUCHA.test(t.bl || "")
+          ? `su bloque «${t.bl}»`
+          : DP_DUCHA.test(t.capa)
+            ? `su capa «${t.capa}»`
+            : null;
+    if (!m && (por === null || no.has(t.e))) return;
     const [a, b, c, d] = dpCaja(t),
       o = g.get(t.e);
-    if (!o) g.set(t.e, { e: t.e, m, caja: [a, b, c, d] });
+    if (!o) g.set(t.e, { e: t.e, m, por, caja: [a, b, c, d] });
     else o.caja = [Math.min(o.caja[0], a), Math.min(o.caja[1], b), Math.max(o.caja[2], c), Math.max(o.caja[3], d)];
   });
   return [...g.values()];
+}
+/* Los rectángulos de las duchas y tinas se ven en el plano solo con la ventana Revisión abierta o con «Ver duchas y
+   tinas» (clic derecho en un lugar vacío); al marcar una se encienden, para ver lo marcado */
+let DP_VER_DUCHAS = false;
+const dpVerDuchas = () => DP_VER_DUCHAS || !$("revDlg").hidden;
+// La ducha o tina (la más pequeña) cuyo rectángulo contiene el punto, o null
+const dpDuchaEn = (x, y) =>
+  dpDuchas()
+    .filter(u => dpDistCaja(x, y, u.caja) === 0)
+    .sort(
+      (p, q) => (p.caja[2] - p.caja[0]) * (p.caja[3] - p.caja[1]) - (q.caja[2] - q.caja[0]) * (q.caja[3] - q.caja[1])
+    )[0] || null;
+/* Marca (si = true) o quita objetos de la arquitectura como ducha o tina. Quitar una que se reconoce por el nombre de
+   su bloque o su capa la deja en EPL.noduchas, para que no vuelva a reconocerse; marcarla la saca de esa lista */
+function dpMarcarDucha(objs, si) {
+  const s = new Set(EPL.duchas || []),
+    no = new Set(EPL.noduchas || []),
+    ids = new Set(objs),
+    auto = new Set(
+      PL_MOD.trazos.filter(t => ids.has(t.e) && (DP_DUCHA.test(t.bl || "") || DP_DUCHA.test(t.capa))).map(t => t.e)
+    );
+  ids.forEach(e => {
+    if (si) {
+      s.add(e);
+      no.delete(e);
+    } else {
+      s.delete(e);
+      if (auto.has(e)) no.add(e);
+    }
+  });
+  if (s.size) EPL.duchas = [...s].sort((a, b) => a - b);
+  else delete EPL.duchas;
+  if (no.size) EPL.noduchas = [...no].sort((a, b) => a - b);
+  else delete EPL.noduchas;
+  if (si) DP_VER_DUCHAS = true;
+}
+// Nombre del ambiente (el más pequeño) que contiene el punto, o ""
+function dpAmbienteDe(x, y) {
+  const D = dsD();
+  if (!D) return "";
+  const a = D.els
+    .filter(e => e.t === "lin" && e.ar && e.ar.amb && e.pts.length >= 6 && plDentro(x, y, e.pts))
+    .sort((p, q) => plAreaPol(p.pts) - plAreaPol(q.pts))[0];
+  return a ? a.ar.n || (ambTipo(a.ar.amb) || { n: "Ambiente" }).n : "";
 }
 // Distancia de un punto al rectángulo (0 si está dentro), en unidades del dibujo
 const dpDistCaja = (x, y, [a, b, c, d]) => Math.hypot(Math.max(a - x, 0, x - c), Math.max(b - y, 0, y - d));
@@ -642,19 +695,26 @@ function dpVerifNorma(add) {
         );
     });
 }
-// Duchas y tinas reconocidas: un rectángulo celeste (las marcadas a mano, con línea continua)
+/* Duchas y tinas: un rectángulo celeste (las marcadas a mano, con línea continua; las reconocidas por su nombre, con
+   línea de trazos) con el rótulo «Ducha o tina» cuando cabe. No se imprime ni se exporta: es solo una ayuda en pantalla */
 function dpDibDuchas(g, d) {
-  if (!PL_MOD || !EPL || (!(EPL.duchas || []).length && $("revDlg").hidden)) return;
+  if (!PL_MOD || !EPL || !dpVerDuchas()) return;
   g.save();
   g.strokeStyle = "#0288d1";
   g.fillStyle = "rgba(2, 136, 209, 0.08)";
   g.lineWidth = 1.5 * d;
+  g.font = `600 ${9.5 * d}px "IBM Plex Sans", Arial, sans-serif`;
   dpDuchas().forEach(u => {
     const [x0, y0] = plAPant(u.caja[0], u.caja[3]),
       [x1, y1] = plAPant(u.caja[2], u.caja[1]);
     g.setLineDash(u.m ? [] : [4 * d, 3 * d]);
     g.fillRect(x0, y0, x1 - x0, y1 - y0);
     g.strokeRect(x0, y0, x1 - x0, y1 - y0);
+    if (x1 - x0 > 70 * d) {
+      g.fillStyle = "#0288d1";
+      g.fillText("Ducha o tina", x0 + 3 * d, y0 - 3 * d);
+      g.fillStyle = "rgba(2, 136, 209, 0.08)";
+    }
   });
   g.restore();
 }

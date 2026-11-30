@@ -79,6 +79,10 @@
 :root[data-theme="dark"] .rev-dato b {
   color: var(--dl-ink);
 }
+:root[data-theme="dark"] .rev-sub {
+  border-color: var(--dl-line);
+  color: #8fc1f0;
+}
 :root[data-theme="dark"] .si-nota,
 :root[data-theme="dark"] .bi-ed,
 :root[data-theme="dark"] .atj-t th,

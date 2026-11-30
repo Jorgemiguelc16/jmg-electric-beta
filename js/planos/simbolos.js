@@ -162,6 +162,7 @@ function simboloDGE(o, k, x, y, z = 1) {
     toma3: () => toma(3, ""),
     coc: () => toma(3, "C"),
     aire: () => toma(2, "A"),
+    tomaEm: () => toma(2, "E"),
     aire3: () => toma(3, "A"),
     fza: () => toma(2, "F"),
     fza3: () => toma(3, "F"),

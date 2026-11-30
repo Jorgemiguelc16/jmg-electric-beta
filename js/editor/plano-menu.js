@@ -36,6 +36,10 @@ function edMenuAbrir(e) {
       DS_SEL.clear();
       PL_ASEL.clear();
       DS_SEL.add(id);
+    } else if (!id && !DS_SEL.size && dpVerDuchas() && dpDuchaEn(p[0], p[1])) {
+      // Dentro del rectángulo de una ducha o tina (a la vista): se elige esa ducha o tina, para poder quitarla
+      PL_ASEL.clear();
+      PL_ASEL.add(dpDuchaEn(p[0], p[1]).e);
     } else if (!id && !DS_SEL.size) {
       // Sobre la arquitectura (una línea o un texto): si ya estaba elegido se conserva la selección; si no, se elige solo
       const r = (8 * plDpr()) / PLV.s,
@@ -176,7 +180,8 @@ function edMenuAbrir(e) {
     tit(`Arquitectura · ${na} objeto${na > 1 ? "s" : ""}`);
     b("borrar", "Borrar (se oculta; el DXF no cambia)", "Supr");
     // Ducha o tina para la verificación del baño (CNE-U 150-702(14), 150-700(13) y 170-326)
-    const duc = new Set(EPL.duchas || []);
+    // (las marcadas a mano y las reconocidas por el nombre de su bloque o su capa: todas se pueden quitar)
+    const duc = new Set(dpDuchas().map(u => u.e));
     if ([...PL_ASEL].some(e => !duc.has(e))) b("ducha", "Es una ducha o tina");
     if ([...PL_ASEL].some(e => duc.has(e))) b("noducha", "No es una ducha o tina");
     if (t) {
@@ -192,6 +197,8 @@ function edMenuAbrir(e) {
     sep();
     b("ajustar", "Ajustar a la pantalla");
     if (EPL.ocultas.length) b("mostrar", "Mostrar todas las capas");
+    if ($("revDlg").hidden && dpDuchas().length)
+      b("verduchas", DP_VER_DUCHAS ? "Ocultar las duchas y tinas" : "Ver las duchas y tinas");
     if (PL_BORR.size)
       b(
         "restaurar",
@@ -542,12 +549,14 @@ function edMenuAccion(a) {
     return toast(r.gap ? `Unidas con un tramo recto de ${plFm(r.gap)} m` : "Unidas en una sola");
   }
   if (a === "todorecto") return dsCurvar("recto");
+  if (a === "verduchas") {
+    DP_VER_DUCHAS = !DP_VER_DUCHAS;
+    return plSobreDibujar();
+  }
   if (a === "ducha" || a === "noducha") {
-    const s = new Set(EPL.duchas || []);
-    PL_ASEL.forEach(e => (a === "ducha" ? s.add(e) : s.delete(e)));
-    if (s.size) EPL.duchas = [...s];
-    else delete EPL.duchas;
+    dpMarcarDucha([...PL_ASEL], a === "ducha");
     edCambio();
+    plSobreDibujar();
     if (!$("revDlg").hidden) revRender();
     return toast(
       a === "ducha"

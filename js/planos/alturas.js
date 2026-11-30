@@ -15,6 +15,7 @@ const ZONA_ALT = {
   braq: "Alumbrado",
   luz: "Alumbrado",
   emer: "Alumbrado",
+  tomaEm: "Alumbrado",
   toma: "Tomacorrientes",
   tomaC: "Tomacorrientes",
   terma: "Fuerza y equipos",
@@ -47,7 +48,11 @@ function salidasAltura(r) {
     add("braq", "Salida de alumbrado en pared (braquete)", "Braquete", "09-93-52", a.braq);
     add("luz", "Salida de alumbrado en techo (centro de luz)", "Centro de luz", "09-93-51", a.techo);
   }
-  if (hay(/emergencia/)) add("emer", "Luminaria de emergencia", "Emergencia", "09-93-67", a.braq);
+  if (hay(/emergencia/)) {
+    add("emer", "Luminaria de emergencia", "Emergencia", "09-93-67", a.braq);
+    // Su tomacorriente, encima de ella (criterio del proyectista)
+    add("tomaEm", "Tomacorriente para luminaria de emergencia", "Toma emerg.", "09-93-13 · E", a.tomaEm ?? 2.2);
+  }
   if (tx.some(t => /tomacorriente/.test(t) && !/cocina|lavander/.test(t)))
     add("toma", "Tomacorriente con toma de tierra", "Tomacorriente", "09-93-17", a.toma, A120.toma);
   if (hay(/tomacorriente.*(cocina|lavander)/))
@@ -280,6 +285,7 @@ function alturas(r) {
       return [17, 7];
     },
     tomaC: (x, y) => APA.toma(x, y),
+    tomaEm: (x, y) => APA.toma(x, y),
     terma: (x, y) => {
       // Terma eléctrica: tanque con termostato y tuberías de agua
       R(x - 13, y - 22, 26, 44, { fi: "#fff", sw: 1.3 });
@@ -304,7 +310,7 @@ function alturas(r) {
   };
   // Tubería (referencial): alumbrado y mandos por el techo; tomacorrientes y fuerza por el piso; el tablero, por ambos
   const yDe = s => (s.k === "luz" ? yT + 12 : Y(Math.min(Math.max(s.h, 0), a.techo))),
-    PORT = ["int", "braq", "emer", "aire", "itc", "tab"],
+    PORT = ["int", "braq", "emer", "tomaEm", "aire", "itc", "tab"],
     PORP = ["med", "tab", "toma", "tomaC", "terma", "coc", "fza"];
   const dib = [];
   S.forEach(s => {

@@ -646,6 +646,9 @@ function unifilar(r, op = {}) {
     L(X + 14, yb, X + 14, yb + 180, 1.2, "#2f7a4b", "5 3");
     tierra(X + 14, yb + 180);
     T(X + 8, yb + 172, `PAT · 1×${r.Selec} mm² Cu · R ≤ 25 Ω`, { s: 7.5, f: "#2f7a4b", rot: -90 });
+    // Hasta dónde llegan los textos de cada suministro (ancho aproximado de Arial: 0.56 del tamaño por carácter)
+    let xTxt = 0;
+    const ancho = (t, sz) => String(t).length * sz * 0.56;
     feeders.forEach((f, i) => {
       const fx = X + 170 + i * CF,
         tb = r.tabs.find(t => t.feeder === r.alims.indexOf(f)),
@@ -664,22 +667,38 @@ function unifilar(r, op = {}) {
       T(fx + 12, yb + 76, `${f.s.tri ? 3 : 2}×${f.itm} A`, { s: 8.5, b: 1 });
       L(fx, yb + 84, fx, yb + 196);
       arrow(fx, yb + 206);
-      T(fx + 8, yb + 116, cond(f.s.n, f.S, f.St), { s: 8, b: 1 });
-      T(fx + 8, yb + 128, `Cu · ${tub(f.tubo)} · L ${fmt(f.L, 0)} m`, { s: 8, f: GR });
-      T(fx + 8, yb + 140, `I ${fmt(f.I, 1)} A · ΔV ${fmt(f.dVp, 2)} %`, { s: 8, f: GR });
+      const tx = [
+        cond(f.s.n, f.S, f.St),
+        `Cu · ${tub(f.tubo)} · L ${fmt(f.L, 0)} m`,
+        `I ${fmt(f.I, 1)} A · ΔV ${fmt(f.dVp, 2)} %`
+      ];
+      tx.forEach((t, j) => T(fx + 8, yb + 116 + 12 * j, t, { s: 8, b: j ? 0 : 1, f: j ? GR : INK }));
+      xTxt = Math.max(xTxt, ...tx.map((t, j) => fx + 8 + ancho(t, 8) * (j ? 1 : 1.08)));
+      /* Caja del tablero: su nombre y, debajo, el tipo de unidad (en una o dos líneas, achicado si no cabe en la
+         caja) y la cantidad */
+      const bw = 144,
+        desc = f.pKey === "servP" ? "Servicios generales" : r.T[f.ti].nombre,
+        pie = f.pKey === "servP" ? "" : `${cant} unidad${cant > 1 ? "es" : ""}`,
+        lin = (() => {
+          const t = String(desc || "");
+          if (ancho(t, 8) <= bw - 10) return [t];
+          // En dos líneas, por el espacio más cercano a la mitad
+          const sp = [...t.matchAll(/ /g)].map(m => m.index),
+            k = sp.length ? sp.reduce((a, b) => (Math.abs(b - t.length / 2) < Math.abs(a - t.length / 2) ? b : a)) : -1;
+          return k > 0 ? [t.slice(0, k), t.slice(k + 1)] : [t];
+        })(),
+        bh = 26 + lin.length * 10 + (pie ? 10 : 0);
       o.push(
-        `<rect x="${fx - 72}" y="${yb + 208}" width="144" height="40" fill="#f3f6f9" stroke="${NAVY}" stroke-width="1.3"/>`
+        `<rect x="${fx - bw / 2}" y="${yb + 208}" width="${bw}" height="${bh}" fill="#f3f6f9" stroke="${NAVY}" stroke-width="1.3"/>`
       );
       T(fx, yb + 225, tb ? tb.tab : "", { s: 11, b: 1, a: "middle", f: NAVY });
-      T(
-        fx,
-        yb + 240,
-        f.pKey === "servP" ? "Servicios generales" : `${r.T[f.ti].nombre} · ${cant} unidad${cant > 1 ? "es" : ""}`,
-        { s: 8, a: "middle", f: GR }
-      );
+      [...lin, pie].filter(Boolean).forEach((t, j) => {
+        const sz = Math.min(8, ((bw - 10) / Math.max(1, ancho(t, 8))) * 8);
+        T(fx, yb + 238 + 10 * j, t, { s: +sz.toFixed(2), a: "middle", f: GR });
+      });
     });
-    W = xe + 40;
-    y = yb + 270;
+    W = Math.max(xe + 40, xTxt + 16);
+    y = yb + 280;
     detalle(TABS);
   }
   W = Math.max(W, 780);

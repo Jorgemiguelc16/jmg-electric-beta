@@ -264,6 +264,21 @@ export default ({
         ex.d === 0,
       "el expediente lleva la lámina de planta (IE-04) y el unifilar pasa a IE-05"
     );
+    // La lámina del diseño sale con sus colores (sin el filtro gris del estilo formal, que la volvería imagen)
+    const gris = readFileSync(join(raiz, "css", "expediente.css"), "utf8").match(/[^}]*\{\s*filter: grayscale/)[0];
+    ok(
+      (ex.ex.match(/class="ex-sec ex-plano[^"]*ex-dis"/g) || []).length === 1 && /:not\(\.ex-dis\)/.test(gris),
+      "en el expediente formal, la lámina del diseño no pasa a grises (las de la plataforma sí)"
+    );
+    // Cuadro de circuitos: sin descripción propia, la de sus cargas (los interruptores no cuentan como carga)
+    ok(
+      (
+        await J(`(() => { const a = k => ({ k });
+        return [dpDescCir([a("luz"), a("int")], 1, 0, 0), dpDescCir([a("toma")], 0, 1, 0), dpDescCir([a("luz"), a("toma")], 1, 1, 0), dpDescCir([], 0, 0, 0)]; })()`)
+      ).join("|") === "Alumbrado|Tomacorrientes|Alumbrado y tomacorrientes|—" &&
+        (await J("dsFilasCua().filter(f => f.c).every(f => f.d)")),
+      "el cuadro de circuitos describe cada circuito por sus cargas cuando no tiene descripción"
+    );
     ok(
       /Metrado y presupuesto/.test(ex.ex) &&
         /Presupuesto referencial/.test(ex.ex) &&

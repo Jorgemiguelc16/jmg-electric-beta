@@ -4,6 +4,13 @@
    cargan en orden desde index.html (ver GUIA-DEL-CODIGO.md). */
 /* ---------- Herramientas: distancia, recorrido, longitud de objetos, escala y plantas ---------- */
 function plHerr(h) {
+  // Marcar un área con las áreas ocultas: se vuelven a mostrar, para ver lo que se marca
+  if (/^area/.test(h || "") && dsD() && !dsCapa("E-AREAS").vis) {
+    dsCapa("E-AREAS").vis = true;
+    toast("Las áreas estaban ocultas: se muestran para marcar la nueva");
+    dsCinta();
+    plDibujar();
+  }
   PLH.h = h;
   PLH.pts = [];
   PLH.sel = [];

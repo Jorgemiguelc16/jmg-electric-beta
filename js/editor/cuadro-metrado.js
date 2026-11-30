@@ -57,7 +57,10 @@ function dsFilasCua0() {
           g = n => arts.filter(e => DS_CAT[e.k].g === n).length,
           l = g("Iluminación"),
           tm = g("Tomacorrientes"),
-          ot = arts.length - l - tm,
+          // Interruptores, pulsadores y cajas: no son cargas, se cuentan aparte
+          it = g("Interruptores") + g("Pulsadores y control"),
+          cj = g("Cajas y canalización"),
+          ot = arts.length - l - tm - it - cj,
           mt = tubs.filter(t => t.modo !== "piso").reduce((s, t) => s + dsLargo(t), 0) * f,
           mp = tubs.filter(t => t.modo === "piso").reduce((s, t) => s + dsLargo(t), 0) * f;
         ts += arts.length;
@@ -65,10 +68,11 @@ function dsFilasCua0() {
         tp += mp;
         out.push({
           c: o.n,
-          d: o.d || "",
+          d: o.d || dpDescCir(arts, l, tm, ot),
           sal:
-            [l ? l + " alum." : "", tm ? tm + " toma." : "", ot ? ot + " otras" : ""].filter(Boolean).join(" · ") ||
-            "—",
+            [l ? l + " alum." : "", tm ? tm + " toma." : "", it ? it + " int." : "", ot ? ot + " otras" : ""]
+              .filter(Boolean)
+              .join(" · ") || "—",
           tub: [mt ? fmt(mt, 1) + " T" : "", mp ? fmt(mp, 1) + " P" : ""].filter(Boolean).join(" · ") || "—",
           cond: dpModa(tubs.map(t => dpCond(t.cond))) || "—",
           dia: dpModa(tubs.map(t => t.dia)) || "—"
@@ -77,6 +81,36 @@ function dsFilasCua0() {
       out.push({ tot: true, sal: ts + " salidas", tub: fmt(tt + tp, 1) + " m" });
     });
   return out;
+}
+/* Descripción de un circuito sin la suya (en «Circuitos del tablero»): según las cargas que lleva (los interruptores
+   y las cajas no cuentan). Alumbrado, tomacorrientes o los dos; con otras cargas, el nombre del artefacto si es uno
+   solo, o «Fuerza y otras cargas» */
+function dpDescCir(arts, l, tm, ot) {
+  if (!arts.length) return "—";
+  const otros = [
+    ...new Set(
+      arts
+        .filter(
+          e =>
+            ![
+              "Iluminación",
+              "Tomacorrientes",
+              "Interruptores",
+              "Pulsadores y control",
+              "Cajas y canalización"
+            ].includes(DS_CAT[e.k].g)
+        )
+        .map(e => e.k)
+    )
+  ];
+  if (!l && !tm && !ot) return "—";
+  if (ot && !l && !tm) return otros.length === 1 ? DS_CAT[otros[0]].n : "Fuerza y otras cargas";
+  const p = [
+    l ? "Alumbrado" : "",
+    tm ? (l ? "tomacorrientes" : "Tomacorrientes") : "",
+    ot ? "otras cargas" : ""
+  ].filter(Boolean);
+  return p.length > 1 ? p.slice(0, -1).join(", ") + " y " + p[p.length - 1] : p[0];
 }
 // Tamaño del cuadro en el dibujo; con filas, el de esa parte (la lámina lo reparte en columnas por tablero)
 function dsTamCua(filas = dsFilasCua()) {

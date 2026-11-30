@@ -758,6 +758,14 @@
   display: block;
   color: #66737f;
 }
+/* Duchas y tinas del plano, al final de la revisión */
+.rev-sub {
+  margin-top: 10px;
+  padding: 5px 6px;
+  border-bottom: 1px solid #d5dde5;
+  font: 600 11.5px/1.4 var(--f-body);
+  color: #0277bd;
+}
 .rev-ok {
   padding: 30px 10px;
   text-align: center;

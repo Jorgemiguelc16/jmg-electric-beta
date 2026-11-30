@@ -116,7 +116,8 @@ function ctx(p = estado()) {
       med: Math.max(0, n("hMed")),
       toma: Math.max(0, n("hToma")),
       fza: Math.max(0, n("hFza")),
-      aire: Math.max(0, n("hAire"))
+      aire: Math.max(0, n("hAire")),
+      tomaEm: n("hTomaEm") || 2.2
     }
   };
 }

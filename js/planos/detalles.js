@@ -41,6 +41,7 @@ function detalles(r) {
         hay("luz") && ["luz", "Salida de alumbrado adosada o colgada en techo", "09-93-51"],
         hay("braq") && ["braq", "Salida de alumbrado adosada en pared (braquete)", "09-93-52"],
         hay("emer") && ["emer", "Luminaria de alumbrado de emergencia", "09-93-67"],
+        hay("emer") && ["tomaEm", "Tomacorriente para luminaria de emergencia (letra E)", "09-93-13"],
         hay("int") && ["int", "Interruptor unipolar", "09-93-30"]
       ]
     ],

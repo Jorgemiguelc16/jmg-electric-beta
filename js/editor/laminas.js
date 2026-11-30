@@ -674,11 +674,15 @@ function laSvg(op = laOp(), lista) {
   /* El plano a la escala de la lámina; la leyenda y el cuadro, aparte, con el factor del papel (la escala del dibujo
      dividida por él) y la leyenda con el ancho de la columna (más ancha la descripción) */
   const lw0 = DS_LEY.w[1],
+    cw0 = DS_CUA.w[1],
     lf0 = DS_LEY.fila,
     base = { cx, cy, s, zona: [z[0], z[1], z[2], z[3]], ocl: op.ocl };
   let items;
   try {
     DS_LEY.w[1] += Math.max(0, d.RW / k - c.leyW);
+    // El cuadro de circuitos, del mismo ancho que la columna (si va todo en ella), más ancha la descripción
+    if (d.cuas.length && d.cuas.every(u => Math.abs(u.x - (d.mx1 - 4 - d.RW)) < 1e-6))
+      DS_CUA.w[1] += Math.max(0, d.RW / k - DS_CUA.w.reduce((x, y) => x + y, 0));
     DS_LEY.fila = LA_LEY_FILA;
     items = [
       ...laCon(escD, op.ocl, () => laGrabar({ ...base, arq: true, colorArq: op.arq })),
@@ -686,6 +690,7 @@ function laSvg(op = laOp(), lista) {
     ];
   } finally {
     DS_LEY.w[1] = lw0;
+    DS_CUA.w[1] = cw0;
     DS_LEY.fila = lf0;
   }
   // Del lienzo de grabación al papel (mm), con el centro de la zona en el centro del área

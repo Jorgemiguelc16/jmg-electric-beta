@@ -232,6 +232,8 @@ const PL_ART = {
   bmed: ["", "med"],
   pat: ["", 0],
   timbre: ["", "braq"],
+  // Tomacorriente de la luminaria de emergencia: sin carga propia (la de la luminaria), a su propia altura
+  tomaEm: ["", "tomaEm"],
   ...Object.fromEntries(["telG", "telTP", "telTV", "telFX", "telM", "telFM", "telTX"].map(k => [k, ["", "toma"]]))
 };
 // Los demás (interruptores, pulsadores, interfono, relojes…) van a la altura de los interruptores

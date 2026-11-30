@@ -587,20 +587,27 @@ function dsDibLeyenda(g, el, col, s, lw) {
   g.strokeRect(X0, Y0, W * s, H * s);
   linea(0, L.tit, xw, L.tit);
   linea(0, L.tit + L.cab, xw, L.tit + L.cab);
-  linea(x1, L.tit, x1, H / m);
-  linea(x2, L.tit, x2, H / m);
+  /* Las notas (criterio del proyectista, tablero trifásico, tipos de luminaria) van al pie, a todo el ancho y sin
+     columnas: no son símbolos */
+  const nN = filas.some(f => f.nota) ? filas.findIndex(f => f.nota) : filas.length,
+    yN = filas.length ? L.tit + L.cab + nN * L.fila : H / m;
+  linea(x1, L.tit, x1, yN);
+  linea(x2, L.tit, x2, yN);
   texto(el.tit || "LEYENDA", xw / 2, L.tit / 2, "center", "700 ");
-  texto("SÍMBOLO", x1 / 2, L.tit + L.cab / 2, "center", "600 ");
-  texto("DESCRIPCIÓN", x1 + 2, L.tit + L.cab / 2, "left", "600 ");
+  texto("SÍMBOLO", x1 / 2, L.tit + L.cab / 2, "center", "600 ", x1 - 2);
+  texto("DESCRIPCIÓN", x1 + 2, L.tit + L.cab / 2, "left", "600 ", L.w[1] - 4);
   texto("CÓDIGO DGE", (x2 + xw) / 2, L.tit + L.cab / 2, "center", "600 ", L.w[2] - 2);
   filas.forEach((f, i) => {
     const y = L.tit + L.cab + i * L.fila,
       yc = y + L.fila / 2;
+    if (f.nota) {
+      if (i === nN) linea(0, y, xw, y);
+      return texto(f.n, 2, yc, "left", "italic ", xw - 4);
+    }
     if (i) linea(0, y, xw, y);
     texto(f.n, x1 + 2, yc, "left", "", L.w[1] - 4);
     if (f.c) texto(f.c, (x2 + xw) / 2, yc, "center", "", L.w[2] - 2);
     const [Xc, Yc] = P(x1 / 2, yc);
-    if (f.nota) return;
     if (f.k) {
       const c = plColorDis(dsColorEl({ t: "sim", k: f.k }, dsCapa(DS_SIS[DS_CAT[f.k].s].capa)));
       dsDibSim(g, f.k, Xc, Yc, 0, Math.min(dsUk(f.k) * s, ((L.fila - 2) * m * s) / 20), c, PL_FONDO, lw);
