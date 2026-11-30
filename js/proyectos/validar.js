@@ -496,9 +496,26 @@ function disValido(v) {
       ? {
           crit: {
             sal: Number.isInteger(v.crit.sal) ? Math.max(1, Math.min(100, v.crit.sal)) : 12,
-            cur: Number.isFinite(v.crit.cur) ? Math.max(90, Math.min(720, v.crit.cur)) : 360
+            cur: Number.isFinite(v.crit.cur) ? Math.max(90, Math.min(720, v.crit.cur)) : 360,
+            // Alcance desde la ducha para los interruptores (criterio de la revisión; antes se perdía al abrir)
+            ...(Number.isFinite(v.crit.duc) ? { duc: Math.max(0, Math.min(3, v.crit.duc)) } : {})
           }
         }
+      : {}),
+    // Grupos con nombre de la selección avanzada (js/editor/seleccion.js): nombre y elementos que aún existen
+    ...(Array.isArray(v.grp) && v.grp.length
+      ? (() => {
+          const ids = new Set((Array.isArray(v.els) ? v.els : []).map(e => e && e.id)),
+            grp = v.grp
+              .filter(g => g && typeof g.n === "string" && Array.isArray(g.ids))
+              .slice(0, 30)
+              .map(g => ({
+                n: g.n.replace(/[<>]/g, "").trim().slice(0, 40),
+                ids: [...new Set(g.ids.filter(id => typeof id === "string" && ids.has(id)))].slice(0, 20000)
+              }))
+              .filter(g => g.n && g.ids.length);
+          return grp.length ? { grp } : {};
+        })()
       : {})
   };
 }

@@ -46,19 +46,19 @@
         h.setAttribute("data-paleta", "grafito");
       })();
     </script>
-    <link rel="stylesheet" href="css/sitio.css?v=3.3.2-b2" />
-    <link rel="stylesheet" href="css/aplicacion.css?v=3.3.2-b2" />
-    <link rel="stylesheet" href="css/expediente.css?v=3.3.2-b2" />
-    <link rel="stylesheet" href="css/temas.css?v=3.3.2-b2" />
-    <link rel="stylesheet" href="css/paletas.css?v=3.3.2-b2" />
-    <link rel="stylesheet" href="css/barra-centro.css?v=3.3.2-b2" />
-    <link rel="stylesheet" href="css/acceso.css?v=3.3.2-b2" />
-    <link rel="stylesheet" href="css/admin.css?v=3.3.2-b2" />
-    <link rel="stylesheet" href="css/ventanas.css?v=3.3.2-b2" />
-    <link rel="stylesheet" href="css/fichas.css?v=3.3.2-b2" />
-    <link rel="stylesheet" href="css/plano.css?v=3.3.2-b2" />
-    <link rel="stylesheet" href="css/plano-diseno.css?v=3.3.2-b2" />
-    <link rel="stylesheet" href="css/plano-oscuro.css?v=3.3.2-b2" />
+    <link rel="stylesheet" href="css/sitio.css?v=3.3.2-b3" />
+    <link rel="stylesheet" href="css/aplicacion.css?v=3.3.2-b3" />
+    <link rel="stylesheet" href="css/expediente.css?v=3.3.2-b3" />
+    <link rel="stylesheet" href="css/temas.css?v=3.3.2-b3" />
+    <link rel="stylesheet" href="css/paletas.css?v=3.3.2-b3" />
+    <link rel="stylesheet" href="css/barra-centro.css?v=3.3.2-b3" />
+    <link rel="stylesheet" href="css/acceso.css?v=3.3.2-b3" />
+    <link rel="stylesheet" href="css/admin.css?v=3.3.2-b3" />
+    <link rel="stylesheet" href="css/ventanas.css?v=3.3.2-b3" />
+    <link rel="stylesheet" href="css/fichas.css?v=3.3.2-b3" />
+    <link rel="stylesheet" href="css/plano.css?v=3.3.2-b3" />
+    <link rel="stylesheet" href="css/plano-diseno.css?v=3.3.2-b3" />
+    <link rel="stylesheet" href="css/plano-oscuro.css?v=3.3.2-b3" />
   </head>
   <body class="sin-acceso">
     <svg width="0" height="0" style="position: absolute" aria-hidden="true">
@@ -3739,7 +3739,7 @@
                   type="button"
                   class="rb"
                   data-pl="sel"
-                  title="Clic elige; arrastrar un elemento lo mueve; arrastrar en un lugar vacío hace un marco de selección (de izquierda a derecha, lo que queda dentro; al revés, lo que toca). Mayús suma a la selección"
+                  title="Clic elige; arrastrar un elemento lo mueve; arrastrar en un lugar vacío hace un marco de selección (de izquierda a derecha, lo que queda dentro; al revés, lo que toca). Ctrl o Mayús + clic suma o quita de la selección, para cambiar varios a la vez en Propiedades"
                   ><svg
                     viewBox="0 0 24 24"
                     fill="none"
@@ -6707,6 +6707,80 @@
         >
       </div>
     </div>
+    <!-- Buscar y reemplazar en el diseño (js/editor/seleccion.js) -->
+    <div class="welcome vw-ov" id="brDlg" hidden>
+      <div class="vw br-box" role="dialog" aria-modal="true" aria-labelledby="brT">
+        <div class="vw-bar"
+          ><svg class="vw-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" aria-hidden="true">
+            <circle cx="6.5" cy="6.5" r="4" />
+            <path d="m9.5 9.5 4 4M3 15h4" /></svg
+          ><span id="brT">Buscar y reemplazar</span
+          ><button type="button" data-br="max" title="Maximizar o restaurar" aria-label="Maximizar o restaurar"
+            ><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.1">
+              <rect x="1.5" y="1.5" width="9" height="9" /></svg></button
+          ><button type="button" class="vw-x" data-br="cerrar" title="Cerrar (Esc)" aria-label="Cerrar">×</button></div
+        >
+        <div class="br-cuerpo">
+          <fieldset class="fc-g"
+            ><legend>Buscar</legend
+            ><label class="fc-f fc-e"
+              ><span>Tipo</span
+              ><select id="brTipo"></select></label
+            ><label class="fc-f fc-e"
+              ><span>Circuito</span
+              ><select id="brCir"></select></label
+            ><label class="fc-f fc-e"
+              ><span>Potencia</span
+              ><span class="br-u"
+                ><input type="number" id="brPot" min="0" step="1" placeholder="cualquiera" /><i>W o VA</i></span
+              ></label
+            ><label class="fc-f fc-e" id="brPlL"
+              ><span>Planta</span
+              ><select id="brPl"></select></label
+            ><label class="br-chk" id="brSoloSelL"
+              ><input type="checkbox" id="brSoloSel" /> Solo entre los elementos elegidos</label
+            ></fieldset
+          >
+          <div class="br-res"><b id="brN"></b><div class="br-det" id="brDet"></div></div>
+          <fieldset class="fc-g"
+            ><legend>Reemplazar por <small>vacío: no cambia</small></legend
+            ><label class="fc-f fc-e"
+              ><span>Circuito</span
+              ><select id="brRCir"></select></label
+            ><label class="fc-f fc-e"
+              ><span>Potencia</span
+              ><span class="br-u"><input type="number" id="brRPot" min="0" step="1" /><i>W o VA</i></span></label
+            ><label class="fc-f fc-e"
+              ><span>Altura de montaje</span
+              ><span class="br-u"><input type="number" id="brRH" min="0" max="10" step="0.05" /><i>m</i></span></label
+            ><label class="fc-f fc-e" id="brRLtL"
+              ><span>Tipo de luminaria</span
+              ><select id="brRLt"></select></label
+            ><label class="fc-f fc-e"
+              ><span>Encendido</span><input type="text" id="brREnc" maxlength="15" placeholder="a, b…" /></label
+            ><label class="fc-f fc-e"
+              ><span>Capa</span
+              ><select id="brRCapa"></select></label
+            ><p class="hint"
+              >Cada elemento toma solo lo que le corresponde: la potencia si la tiene, la altura si va en el muro, el
+              tipo de luminaria si es de alumbrado y el encendido si lo admite. Ctrl+Z lo deshace.</p
+            ></fieldset
+          >
+        </div>
+        <div class="vw-pie"
+          ><button
+            class="vw-btn"
+            type="button"
+            data-br="elegir"
+            id="brElegir"
+            title="Cierra la ventana y elige lo que coincide (para verlo o cambiarlo en Propiedades)"
+            >Elegirlos</button
+          ><span class="vw-nota"></span
+          ><button class="vw-btn def" type="button" data-br="reemplazar" id="brReemplazar">Reemplazar</button
+          ><button class="vw-btn" type="button" data-br="cerrar">Cerrar</button></div
+        >
+      </div>
+    </div>
     <!-- Biblioteca de símbolos de la Norma DGE del editor de diseño (js/editor/diseno-*.js) -->
     <div class="welcome vw-ov" id="bibDlg" hidden>
       <div class="vw bi-box" role="dialog" aria-modal="true" aria-labelledby="biT">
@@ -7030,102 +7104,103 @@
         </div></div
       >
     </div>
-    <script src="js/base/logo.js?v=3.3.2-b2"></script>
-    <script src="js/base/tablas-cne.js?v=3.3.2-b2"></script>
-    <script src="js/base/textos.js?v=3.3.2-b2"></script>
-    <script src="js/base/datos.js?v=3.3.2-b2"></script>
-    <script src="js/calculo/calculo.js?v=3.3.2-b2"></script>
-    <script src="js/calculo/calculo-conductores.js?v=3.3.2-b2"></script>
-    <script src="js/calculo/calculo-demanda.js?v=3.3.2-b2"></script>
-    <script src="js/calculo/calculo-tierra-fases.js?v=3.3.2-b2"></script>
-    <script src="js/calculo/calculo-plano.js?v=3.3.2-b2"></script>
-    <script src="js/calculo/iluminacion.js?v=3.3.2-b2"></script>
-    <script src="js/calculo/calculo-vivienda.js?v=3.3.2-b2"></script>
-    <script src="js/calculo/calculo-edificio.js?v=3.3.2-b2"></script>
-    <script src="js/calculo/verificaciones.js?v=3.3.2-b2"></script>
-    <script src="js/resultados/resultados.js?v=3.3.2-b2"></script>
-    <script src="js/resultados/metrado.js?v=3.3.2-b2"></script>
-    <script src="js/resultados/presupuesto.js?v=3.3.2-b2"></script>
-    <script src="js/planos/dibujo.js?v=3.3.2-b2"></script>
-    <script src="js/planos/unifilar.js?v=3.3.2-b2"></script>
-    <script src="js/planos/rotulo.js?v=3.3.2-b2"></script>
-    <script src="js/planos/dxf-base.js?v=3.3.2-b2"></script>
-    <script src="js/planos/exportar-planos.js?v=3.3.2-b2"></script>
-    <script src="js/planos/simbolos.js?v=3.3.2-b2"></script>
-    <script src="js/planos/alturas.js?v=3.3.2-b2"></script>
-    <script src="js/planos/detalles.js?v=3.3.2-b2"></script>
-    <script src="js/planos/tableros.js?v=3.3.2-b2"></script>
-    <script src="js/planos/medidores.js?v=3.3.2-b2"></script>
-    <script src="js/planos/tablerogeneral.js?v=3.3.2-b2"></script>
-    <script src="js/exportar/expediente.js?v=3.3.2-b2"></script>
-    <script src="js/interfaz/interfaz.js?v=3.3.2-b2"></script>
-    <script src="js/exportar/excel.js?v=3.3.2-b2"></script>
-    <script src="js/exportar/excel-anexos.js?v=3.3.2-b2"></script>
-    <script src="js/exportar/excel-memoria.js?v=3.3.2-b2"></script>
-    <script src="js/exportar/excel-calculos.js?v=3.3.2-b2"></script>
-    <script src="js/exportar/excel-resumen.js?v=3.3.2-b2"></script>
-    <script src="js/exportar/excel-planos.js?v=3.3.2-b2"></script>
-    <script src="js/exportar/excel-metrado.js?v=3.3.2-b2"></script>
-    <script src="js/exportar/excel-presupuesto.js?v=3.3.2-b2"></script>
-    <script src="js/exportar/descargas.js?v=3.3.2-b2"></script>
-    <script src="js/interfaz/sitio.js?v=3.3.2-b2"></script>
-    <script src="js/proyectos/proyectos.js?v=3.3.2-b2"></script>
-    <script src="js/proyectos/validar.js?v=3.3.2-b2"></script>
-    <script src="js/proyectos/almacen.js?v=3.3.2-b2"></script>
-    <script src="js/proyectos/biblioteca.js?v=3.3.2-b2"></script>
-    <script src="js/interfaz/herramientas.js?v=3.3.2-b2"></script>
-    <script src="js/proyectos/archivo.js?v=3.3.2-b2"></script>
-    <script src="js/proyectos/respaldo.js?v=3.3.2-b2"></script>
-    <script src="js/interfaz/app.js?v=3.3.2-b2"></script>
-    <script src="js/ventanas/ventana.js?v=3.3.2-b2"></script>
-    <script src="js/ventanas/conductores.js?v=3.3.2-b2"></script>
-    <script src="js/ventanas/ficha.js?v=3.3.2-b2"></script>
-    <script src="js/ventanas/longitudes.js?v=3.3.2-b2"></script>
-    <script src="js/ventanas/precios.js?v=3.3.2-b2"></script>
-    <script src="js/ventanas/materiales.js?v=3.3.2-b2"></script>
-    <script src="js/ventanas/ficha-tablero.js?v=3.3.2-b2"></script>
-    <script src="js/ventanas/tabla-cargas.js?v=3.3.2-b2"></script>
-    <script src="js/ventanas/parametros.js?v=3.3.2-b2"></script>
-    <script src="js/ventanas/departamentos.js?v=3.3.2-b2"></script>
-    <script src="js/ventanas/datos-proyecto.js?v=3.3.2-b2"></script>
-    <script src="js/interfaz/panel.js?v=3.3.2-b2"></script>
-    <script src="js/interfaz/menus-cinta.js?v=3.3.2-b2"></script>
-    <script src="js/editor/dxf.js?v=3.3.2-b2"></script>
-    <script src="js/editor/plano-archivo.js?v=3.3.2-b2"></script
-    ><script src="js/editor/plano-vista.js?v=3.3.2-b2"></script
-    ><script src="js/editor/plano-herramientas.js?v=3.3.2-b2"></script
-    ><script src="js/editor/plano-comandos.js?v=3.3.2-b2"></script
-    ><script src="js/editor/plano-menu.js?v=3.3.2-b2"></script>
-    <script src="js/editor/diseno-catalogo.js?v=3.3.2-b2"></script
-    ><script src="js/editor/diseno-geometria.js?v=3.3.2-b2"></script
-    ><script src="js/editor/diseno-conexiones.js?v=3.3.2-b2"></script
-    ><script src="js/editor/diseno-dibujo.js?v=3.3.2-b2"></script
-    ><script src="js/editor/diseno-herramientas.js?v=3.3.2-b2"></script
-    ><script src="js/editor/diseno-edicion.js?v=3.3.2-b2"></script
-    ><script src="js/editor/diseno-propiedades.js?v=3.3.2-b2"></script
-    ><script src="js/editor/diseno-cinta.js?v=3.3.2-b2"></script
-    ><script src="js/editor/diseno-revision.js?v=3.3.2-b2"></script
-    ><script src="js/editor/laminas.js?v=3.3.2-b2"></script>
-    <script src="js/editor/laminas-dxf.js?v=3.3.2-b2"></script>
-    <script src="js/editor/laminas-ventana.js?v=3.3.2-b2"></script
-    ><script src="js/editor/plantas-areas.js?v=3.3.2-b2"></script
-    ><script src="js/editor/ambientes.js?v=3.3.2-b2"></script
-    ><script src="js/editor/arquitectura.js?v=3.3.2-b2"></script
-    ><script src="js/editor/luminarias.js?v=3.3.2-b2"></script
-    ><script src="js/editor/datos-calculo.js?v=3.3.2-b2"></script
-    ><script src="js/editor/bloques-plantillas.js?v=3.3.2-b2"></script
-    ><script src="js/editor/cuadro-metrado.js?v=3.3.2-b2"></script
-    ><script src="js/editor/repartir-pasos.js?v=3.3.2-b2"></script
-    ><script src="js/editor/iluminacion-ventana.js?v=3.3.2-b2"></script>
-    <script src="js/editor/capas.js?v=3.3.2-b2"></script>
-    <script src="js/interfaz/centro.js?v=3.3.2-b2"></script>
-    <script src="js/interfaz/inicio.js?v=3.3.2-b2"></script>
-    <script src="js/interfaz/tema.js?v=3.3.2-b2"></script>
+    <script src="js/base/logo.js?v=3.3.2-b3"></script>
+    <script src="js/base/tablas-cne.js?v=3.3.2-b3"></script>
+    <script src="js/base/textos.js?v=3.3.2-b3"></script>
+    <script src="js/base/datos.js?v=3.3.2-b3"></script>
+    <script src="js/calculo/calculo.js?v=3.3.2-b3"></script>
+    <script src="js/calculo/calculo-conductores.js?v=3.3.2-b3"></script>
+    <script src="js/calculo/calculo-demanda.js?v=3.3.2-b3"></script>
+    <script src="js/calculo/calculo-tierra-fases.js?v=3.3.2-b3"></script>
+    <script src="js/calculo/calculo-plano.js?v=3.3.2-b3"></script>
+    <script src="js/calculo/iluminacion.js?v=3.3.2-b3"></script>
+    <script src="js/calculo/calculo-vivienda.js?v=3.3.2-b3"></script>
+    <script src="js/calculo/calculo-edificio.js?v=3.3.2-b3"></script>
+    <script src="js/calculo/verificaciones.js?v=3.3.2-b3"></script>
+    <script src="js/resultados/resultados.js?v=3.3.2-b3"></script>
+    <script src="js/resultados/metrado.js?v=3.3.2-b3"></script>
+    <script src="js/resultados/presupuesto.js?v=3.3.2-b3"></script>
+    <script src="js/planos/dibujo.js?v=3.3.2-b3"></script>
+    <script src="js/planos/unifilar.js?v=3.3.2-b3"></script>
+    <script src="js/planos/rotulo.js?v=3.3.2-b3"></script>
+    <script src="js/planos/dxf-base.js?v=3.3.2-b3"></script>
+    <script src="js/planos/exportar-planos.js?v=3.3.2-b3"></script>
+    <script src="js/planos/simbolos.js?v=3.3.2-b3"></script>
+    <script src="js/planos/alturas.js?v=3.3.2-b3"></script>
+    <script src="js/planos/detalles.js?v=3.3.2-b3"></script>
+    <script src="js/planos/tableros.js?v=3.3.2-b3"></script>
+    <script src="js/planos/medidores.js?v=3.3.2-b3"></script>
+    <script src="js/planos/tablerogeneral.js?v=3.3.2-b3"></script>
+    <script src="js/exportar/expediente.js?v=3.3.2-b3"></script>
+    <script src="js/interfaz/interfaz.js?v=3.3.2-b3"></script>
+    <script src="js/exportar/excel.js?v=3.3.2-b3"></script>
+    <script src="js/exportar/excel-anexos.js?v=3.3.2-b3"></script>
+    <script src="js/exportar/excel-memoria.js?v=3.3.2-b3"></script>
+    <script src="js/exportar/excel-calculos.js?v=3.3.2-b3"></script>
+    <script src="js/exportar/excel-resumen.js?v=3.3.2-b3"></script>
+    <script src="js/exportar/excel-planos.js?v=3.3.2-b3"></script>
+    <script src="js/exportar/excel-metrado.js?v=3.3.2-b3"></script>
+    <script src="js/exportar/excel-presupuesto.js?v=3.3.2-b3"></script>
+    <script src="js/exportar/descargas.js?v=3.3.2-b3"></script>
+    <script src="js/interfaz/sitio.js?v=3.3.2-b3"></script>
+    <script src="js/proyectos/proyectos.js?v=3.3.2-b3"></script>
+    <script src="js/proyectos/validar.js?v=3.3.2-b3"></script>
+    <script src="js/proyectos/almacen.js?v=3.3.2-b3"></script>
+    <script src="js/proyectos/biblioteca.js?v=3.3.2-b3"></script>
+    <script src="js/interfaz/herramientas.js?v=3.3.2-b3"></script>
+    <script src="js/proyectos/archivo.js?v=3.3.2-b3"></script>
+    <script src="js/proyectos/respaldo.js?v=3.3.2-b3"></script>
+    <script src="js/interfaz/app.js?v=3.3.2-b3"></script>
+    <script src="js/ventanas/ventana.js?v=3.3.2-b3"></script>
+    <script src="js/ventanas/conductores.js?v=3.3.2-b3"></script>
+    <script src="js/ventanas/ficha.js?v=3.3.2-b3"></script>
+    <script src="js/ventanas/longitudes.js?v=3.3.2-b3"></script>
+    <script src="js/ventanas/precios.js?v=3.3.2-b3"></script>
+    <script src="js/ventanas/materiales.js?v=3.3.2-b3"></script>
+    <script src="js/ventanas/ficha-tablero.js?v=3.3.2-b3"></script>
+    <script src="js/ventanas/tabla-cargas.js?v=3.3.2-b3"></script>
+    <script src="js/ventanas/parametros.js?v=3.3.2-b3"></script>
+    <script src="js/ventanas/departamentos.js?v=3.3.2-b3"></script>
+    <script src="js/ventanas/datos-proyecto.js?v=3.3.2-b3"></script>
+    <script src="js/interfaz/panel.js?v=3.3.2-b3"></script>
+    <script src="js/interfaz/menus-cinta.js?v=3.3.2-b3"></script>
+    <script src="js/editor/dxf.js?v=3.3.2-b3"></script>
+    <script src="js/editor/plano-archivo.js?v=3.3.2-b3"></script
+    ><script src="js/editor/plano-vista.js?v=3.3.2-b3"></script
+    ><script src="js/editor/plano-herramientas.js?v=3.3.2-b3"></script
+    ><script src="js/editor/plano-comandos.js?v=3.3.2-b3"></script
+    ><script src="js/editor/plano-menu.js?v=3.3.2-b3"></script>
+    <script src="js/editor/diseno-catalogo.js?v=3.3.2-b3"></script
+    ><script src="js/editor/diseno-geometria.js?v=3.3.2-b3"></script
+    ><script src="js/editor/diseno-conexiones.js?v=3.3.2-b3"></script
+    ><script src="js/editor/diseno-dibujo.js?v=3.3.2-b3"></script
+    ><script src="js/editor/diseno-herramientas.js?v=3.3.2-b3"></script
+    ><script src="js/editor/diseno-edicion.js?v=3.3.2-b3"></script
+    ><script src="js/editor/diseno-propiedades.js?v=3.3.2-b3"></script
+    ><script src="js/editor/diseno-cinta.js?v=3.3.2-b3"></script
+    ><script src="js/editor/diseno-revision.js?v=3.3.2-b3"></script
+    ><script src="js/editor/seleccion.js?v=3.3.2-b3"></script
+    ><script src="js/editor/laminas.js?v=3.3.2-b3"></script>
+    <script src="js/editor/laminas-dxf.js?v=3.3.2-b3"></script>
+    <script src="js/editor/laminas-ventana.js?v=3.3.2-b3"></script
+    ><script src="js/editor/plantas-areas.js?v=3.3.2-b3"></script
+    ><script src="js/editor/ambientes.js?v=3.3.2-b3"></script
+    ><script src="js/editor/arquitectura.js?v=3.3.2-b3"></script
+    ><script src="js/editor/luminarias.js?v=3.3.2-b3"></script
+    ><script src="js/editor/datos-calculo.js?v=3.3.2-b3"></script
+    ><script src="js/editor/bloques-plantillas.js?v=3.3.2-b3"></script
+    ><script src="js/editor/cuadro-metrado.js?v=3.3.2-b3"></script
+    ><script src="js/editor/repartir-pasos.js?v=3.3.2-b3"></script
+    ><script src="js/editor/iluminacion-ventana.js?v=3.3.2-b3"></script>
+    <script src="js/editor/capas.js?v=3.3.2-b3"></script>
+    <script src="js/interfaz/centro.js?v=3.3.2-b3"></script>
+    <script src="js/interfaz/inicio.js?v=3.3.2-b3"></script>
+    <script src="js/interfaz/tema.js?v=3.3.2-b3"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-    <script src="js/cuenta/nube.js?v=3.3.2-b2"></script>
-    <script src="js/cuenta/acceso.js?v=3.3.2-b2"></script>
-    <script src="js/cuenta/admin.js?v=3.3.2-b2"></script>
+    <script src="js/cuenta/nube.js?v=3.3.2-b3"></script>
+    <script src="js/cuenta/acceso.js?v=3.3.2-b3"></script>
+    <script src="js/cuenta/admin.js?v=3.3.2-b3"></script>
   </body>
 </html>

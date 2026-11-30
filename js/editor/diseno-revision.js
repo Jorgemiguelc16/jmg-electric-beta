@@ -517,11 +517,15 @@ const TA_VW = ventanaMovil(document.querySelector("#tabDlg .vw"), "jmg-electric-
   minW: 380,
   minH: 300
 });
-let TA_ID = null;
+/* TA_ORD: orden de los circuitos en la ventana (el circuito original de cada fila); con ▲ ▼ se reordenan y, al
+   aceptar, se renumeran en todo lo conectado (dsRenumerar, js/editor/seleccion.js) */
+let TA_ID = null,
+  TA_ORD = [];
 function tabAbrir(id) {
   const el = dsD() && dsD().els.find(e => e.id === id);
   if (!el || el.k !== "tab") return;
   TA_ID = id;
+  TA_ORD = Array.from({ length: el.nc || 0 }, (v, i) => i);
   $("taNom").value = el.nom || "";
   $("taN").value = el.nc || 6;
   $("taFs").value = el.fs === 3 ? "3" : el.fs === 1 ? "1" : "";
@@ -561,18 +565,22 @@ function tabLista(cd, ct) {
     prevT = [...$("taLista").querySelectorAll("select")].map(i => i.value),
     d = cd || prev,
     tt = ct || prevT,
+    // Circuito original de cada fila (después de reordenar con ▲ ▼)
+    org = i => TA_ORD[i] ?? i,
     // Tipo automático: el de las salidas conectadas a cada circuito
     auto = i => {
       const c = { al: 0, to: 0, esp: 0 };
       dsD().els.forEach(e => {
-        const k = e.tab === TA_ID && e.cir === "C-" + (i + 1) && dsClase(e);
+        const k = e.tab === TA_ID && e.cir === "C-" + (org(i) + 1) && dsClase(e);
         if (k) c[k]++;
       });
       return c.esp && !c.al && !c.to ? "esp" : c.al > c.to ? "al" : c.to ? "tg" : "";
     };
   $("taLista").innerHTML = Array.from({ length: n }, (v, i) => {
     const a = auto(i);
-    return `<div class="ta-fila"><b>C-${i + 1}</b><select aria-label="Tipo del circuito C-${i + 1}" title="Tipo del circuito, para el cálculo"><option value="">${a ? "Auto: " + PL_TCIR[a].toLowerCase() : "Automático"}</option>${Object.entries(
+    const mov =
+      org(i) !== i ? ` <small class="ta-era" title="Antes era C-${org(i) + 1}">era C-${org(i) + 1}</small>` : "";
+    return `<div class="ta-fila"><b>C-${i + 1}${mov}</b><span class="ta-mov"><button type="button" data-tam="${i}|-1" title="Subir (cambia su número con el de arriba)" aria-label="Subir C-${i + 1}"${i ? "" : " disabled"}>▲</button><button type="button" data-tam="${i}|1" title="Bajar (cambia su número con el de abajo)" aria-label="Bajar C-${i + 1}"${i < n - 1 ? "" : " disabled"}>▼</button></span><select aria-label="Tipo del circuito C-${i + 1}" title="Tipo del circuito, para el cálculo"><option value="">${a ? "Auto: " + PL_TCIR[a].toLowerCase() : "Automático"}</option>${Object.entries(
       PL_TCIR
     )
       .map(([k, t]) => `<option value="${k}"${tt[i] === k ? " selected" : ""}>${t}</option>`)
@@ -612,6 +620,13 @@ function tabAceptar() {
     return toast(`${el.nom}: tablero general, solo alimentadores (dibújelos con la tubería «Alimentador»)`);
   }
   delete el.gen;
+  // Circuitos reordenados con ▲ ▼: se renumeran en todo lo conectado y en el cálculo (fases y secciones elegidas)
+  const mapa = {};
+  for (let i = 0; i < n; i++) {
+    const o = TA_ORD[i] ?? i;
+    if (o !== i && o < (el.nc || 0)) mapa["C-" + (o + 1)] = "C-" + (i + 1);
+  }
+  if (Object.keys(mapa).length) dsRenumerar(el, mapa);
   el.nc = n;
   if ($("taFs").value) el.fs = +$("taFs").value;
   else delete el.fs;
@@ -627,6 +642,23 @@ function tabAceptar() {
   edCambio();
   toast(`${el.nom}: ${n} circuito${n > 1 ? "s" : ""} (C-1 a C-${n}). Empiece cada tubería en su salida`);
 }
+// ▲ ▼: intercambia dos circuitos de lugar (con su descripción y su tipo)
+$("taLista").addEventListener("click", e => {
+  const b = e.target.closest("[data-tam]");
+  if (!b) return;
+  const [i, d] = b.dataset.tam.split("|").map(Number),
+    j = i + d,
+    cd = [...$("taLista").querySelectorAll("input")].map(x => x.value),
+    ct = [...$("taLista").querySelectorAll("select")].map(x => x.value);
+  if (j < 0 || j >= cd.length) return;
+  [cd[i], cd[j]] = [cd[j], cd[i]];
+  [ct[i], ct[j]] = [ct[j], ct[i]];
+  const a = TA_ORD[i] ?? i;
+  TA_ORD[i] = TA_ORD[j] ?? j;
+  TA_ORD[j] = a;
+  tabLista(cd, ct);
+  tabEsquema();
+});
 $("taN").addEventListener("input", () => {
   tabLista();
   tabEsquema();

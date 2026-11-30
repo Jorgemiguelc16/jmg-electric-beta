@@ -243,6 +243,8 @@ const PL_VER = {
   AC1032: "2018"
 };
 function edProps() {
+  // Selección anterior (js/editor/seleccion.js)
+  if (typeof dsRecordarSel === "function") dsRecordarSel();
   const c = $("edPropC"),
     m = PL_MOD;
   const fila = (k, v) => `<div class="ed-pf"><span>${k}</span><b>${v}</b></div>`;
@@ -383,15 +385,19 @@ plLienzo.addEventListener("pointerdown", e => {
   if (PLH.h) return;
   // Seleccionar: un pinzamiento de lo seleccionado edita; un elemento del diseño se elige y se prepara para moverlo;
   // si no, marco de selección
-  const ag = dsD() && DS_SEL.size ? dsAgarreEn(X, Y) : null;
+  // Con Ctrl o Mayús (sumar a la selección) no se toman los pinzamientos: el clic elige o quita el elemento
+  const ag = dsD() && DS_SEL.size && !(e.shiftKey || e.ctrlKey || e.metaKey) ? dsAgarreEn(X, Y) : null;
   if (ag) {
     PLH.agarre = { ...ag, orig: JSON.stringify(dsD().els.find(el => el.id === ag.id)), mov: false };
     return;
   }
+  /* Ctrl + clic o Shift + clic: agrega a la selección (o quita si ya estaba), para cambiar varios a la vez en
+     Propiedades; también con el marco de selección */
   const p = plADib(X, Y),
-    id = dsD() ? dsHit(p[0], p[1], (6 * plDpr()) / PLV.s) : null;
-  if (id) dsPresionar(id, p, e.shiftKey);
-  else PLH.marco = { X0: X, Y0: Y, X1: X, Y1: Y, mov: false, shift: e.shiftKey };
+    id = dsD() ? dsHit(p[0], p[1], (6 * plDpr()) / PLV.s) : null,
+    suma = e.shiftKey || e.ctrlKey || e.metaKey;
+  if (id) dsPresionar(id, p, suma);
+  else PLH.marco = { X0: X, Y0: Y, X1: X, Y1: Y, mov: false, shift: suma };
 });
 plLienzo.addEventListener("pointermove", e => {
   if (!PL_MOD) return;
@@ -545,6 +551,11 @@ addEventListener("keydown", e => {
   if (ctrl && k === "f" && PL_MOD) {
     e.preventDefault();
     return buAbrir();
+  }
+  // Buscar y reemplazar en el diseño (js/editor/seleccion.js)
+  if (ctrl && k === "h" && PL_MOD && dsD()) {
+    e.preventDefault();
+    return brAbrir();
   }
   if (ctrl && k === "x") {
     if (!PL_MOD) return;

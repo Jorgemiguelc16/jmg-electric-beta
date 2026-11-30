@@ -190,7 +190,7 @@ function dsPuntoAdistancia(L) {
 
 /* ---------- Selección, mover, girar, copiar, pegar y borrar ---------- */
 const dsSel = () => (dsD() ? dsD().els.filter(el => DS_SEL.has(el.id)) : []);
-// Clic sobre un elemento: lo selecciona (con Mayús se suma o se quita) y prepara el arrastre para moverlo
+// Clic sobre un elemento: lo selecciona (con Ctrl o Mayús se suma o se quita) y prepara el arrastre para moverlo
 function dsPresionar(id, p, suma) {
   if (suma) {
     if (DS_SEL.has(id)) DS_SEL.delete(id);

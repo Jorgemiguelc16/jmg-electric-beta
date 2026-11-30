@@ -1005,4 +1005,121 @@ export default ({
       );
     }
   );
+
+  prueba("Editor de diseño: Ctrl + clic suma luminarias a la selección y se cambian todas a la vez", async ok => {
+    await ejemplo("uni");
+    await abrirPlano();
+    const ids = await J(`(() => { const X = ${OX}, Y = ${OY};
+      return [2, 4, 6].map(dx => dsAgregar({ t: "sim", k: "luz", x: X + dx, y: Y + 4, r: 0, capa: "E-ALUMBRADO" }).id); })()`);
+    await ev("edCambio(); plSobreDibujar(); 1");
+    // Clic en la pantalla sobre un elemento, con o sin Ctrl
+    const clicEl = async (id, mod = 0) => {
+      const [x, y] =
+        await J(`(() => { const el = dsD().els.find(e => e.id === "${id}"), [X, Y] = plAPant(el.x, el.y), r = plBase.getBoundingClientRect();
+        return [r.left + (X * r.width) / plBase.width, r.top + (Y * r.height) / plBase.height]; })()`);
+      for (const type of ["mousePressed", "mouseReleased"])
+        await cdp("Input.dispatchMouseEvent", {
+          type,
+          x,
+          y,
+          button: "left",
+          buttons: type === "mousePressed" ? 1 : 0,
+          clickCount: 1,
+          modifiers: mod
+        });
+      await esperar(450);
+    };
+    await clicEl(ids[0]);
+    await clicEl(ids[1], 2);
+    await clicEl(ids[2], 2);
+    ok((await J("DS_SEL.size")) === 3, "Ctrl + clic suma a la selección sin soltar las anteriores");
+    ok(/3 elementos seleccionados/.test(await ev("$('edPropC').textContent")), "Propiedades: los 3 a la vez");
+    await clicEl(ids[1], 2);
+    ok(
+      (await J("DS_SEL.size")) === 2 && !(await J(`DS_SEL.has("${ids[1]}")`)),
+      "Ctrl + clic sobre uno elegido lo quita"
+    );
+    await clicEl(ids[1]);
+    ok((await J("DS_SEL.size")) === 1 && (await J(`DS_SEL.has("${ids[1]}")`)), "un clic sin Ctrl elige solo ese");
+    await clic('[data-ed="cancelar"]');
+    await ev(
+      "document.querySelector('.welcome:not([hidden]) .vw-btn.def, .welcome:not([hidden]) .btn:not(.sec)')?.click(); 1"
+    );
+  });
+
+  prueba("Selección avanzada: filtros, anterior, invertir, grupos, propiedades, reemplazar y renumerar", async ok => {
+    await ejemplo("uni");
+    await abrirPlano();
+    const R = await J(`(() => { const X = ${OX}, Y = ${OY};
+      const tb = dsAgregar({ t: "sim", k: "tab", x: X + 0.5, y: Y + 0.5, r: 0, capa: "E-TABLEROS", nom: "TG", nc: 3 }),
+        s = (k, x, cir, o = {}) => dsAgregar({ t: "sim", k, x: X + x, y: Y + 3, r: 0, capa: k === "luz" ? "E-ALUMBRADO" : "E-TOMACORRIENTES", ...(cir ? { cir, tab: tb.id } : {}), ...o }).id;
+      return { tb: tb.id, l1: s("luz", 1, "C-1"), l2: s("luz", 2, "C-1"), l3: s("luz", 3, "C-2"), t1: s("toma", 4, "C-1"), l4: s("luz", 5, "") }; })()`);
+    await ev("edCambio(); 1");
+    const sel = () => J("[...DS_SEL].sort()");
+    await ev(`dsSelFiltro("tipoCir", dsD().els.find(e => e.id === "${R.l1}")); 1`);
+    ok((await sel()).join() === [R.l1, R.l2].sort().join(), "… del mismo tipo y circuito: las luminarias del C-1");
+    await ev(`dsSelFiltro("cir", dsD().els.find(e => e.id === "${R.l1}")); 1`);
+    ok(
+      (await sel()).includes(R.t1) && !(await sel()).includes(R.l3),
+      "Todo el circuito C-1 (luminarias y tomacorriente)"
+    );
+    await ev('dsSelFiltro("sinCir"); 1');
+    ok((await sel()).includes(R.l4) && !(await sel()).includes(R.l1), "Lo que no tiene circuito");
+    await ev("dsSelAnterior(); 1");
+    ok((await sel()).includes(R.t1), "Selección anterior: vuelve la del circuito");
+    await ev(`DS_SEL.clear(); DS_SEL.add("${R.l1}"); edProps(); dsSelInvertir(); 1`);
+    ok(!(await sel()).includes(R.l1) && (await sel()).includes(R.l2), "Invertir la selección");
+    // Grupos con nombre: se guardan con el proyecto y se validan
+    await ev(`DS_SEL.clear(); DS_SEL.add("${R.l1}"); DS_SEL.add("${R.l3}"); edProps(); dsGuardarGrupo(); 1`);
+    await ev("plPedir.fn('Pista de baile'); 1");
+    await ev("DS_SEL.clear(); dsElegirGrupo(0); 1");
+    ok(
+      (await sel()).join() === [R.l1, R.l3].sort().join() &&
+        (await J("disValido(JSON.parse(JSON.stringify(EPL.dis))).grp[0].n")) === "Pista de baile",
+      "Grupo con nombre: se vuelve a elegir y se guarda"
+    );
+    // Copiar y pegar propiedades
+    await ev(
+      `dsD().els.find(e => e.id === "${R.l1}").p = 18; dsCopiarProps(dsD().els.find(e => e.id === "${R.l1}")); DS_SEL.clear(); DS_SEL.add("${R.l4}"); DS_SEL.add("${R.t1}"); dsPegarProps(); 1`
+    );
+    ok(
+      (await J(`(e => [e.p, e.cir])(dsD().els.find(e => e.id === "${R.l4}"))`)).join() === "18,C-1" &&
+        (await J(`dsD().els.find(e => e.id === "${R.t1}").p ?? null`)) === null,
+      "Pegar propiedades: la luminaria toma potencia y circuito; el tomacorriente no toma los W de la luminaria"
+    );
+    // Buscar y reemplazar
+    await ev(
+      `DS_SEL.clear(); edProps(); brAbrir(); $("brTipo").value = "luz"; $("brCir").value = "${R.tb}|C-1"; brRender(); 1`
+    );
+    ok(/3 elementos coinciden/.test(await ev("$('brN').textContent")), "Buscar: luminarias del C-1");
+    await ev(`$("brRCir").value = "${R.tb}|C-3"; $("brRPot").value = "12"; brRender(); $("brReemplazar").click(); 1`);
+    ok(
+      (await J(
+        `["${R.l1}", "${R.l2}", "${R.l4}"].map(id => (e => e.cir + "/" + e.p)(dsD().els.find(e => e.id === id))).join()`
+      )) === "C-3/12,C-3/12,C-3/12",
+      "Reemplazar: circuito y potencia en todas las que coinciden"
+    );
+    await ev("brCerrar(); 1");
+    // Renumerar: el C-2 pasa a ser C-1 (y viceversa), con la sección elegida del cálculo
+    await ev(
+      `SECF[MODE] = { "TG·C-2": 4 }; tabAbrir("${R.tb}"); document.querySelector('#taLista [data-tam="1|-1"]').click(); 1`
+    );
+    ok(/era C-2/.test(await ev("$('taLista').textContent")), "▲ ▼ en la ventana del tablero (con «era C-2»)");
+    await ev("tabAceptar(); 1");
+    ok(
+      (await J(`dsD().els.find(e => e.id === "${R.l3}").cir`)) === "C-1" &&
+        (await J(`dsD().els.find(e => e.id === "${R.t1}").cir`)) === "C-2" &&
+        (await J("SECF[MODE]['TG·C-1']")) === 4,
+      "Al aceptar, se renumeran lo conectado y la sección elegida del cálculo"
+    );
+    ok(
+      (await J("disValido({ els: [], crit: { sal: 12, cur: 360, duc: 0.8 } }).crit.duc")) === 0.8,
+      "el alcance desde la ducha (criterio) se conserva al abrir el proyecto"
+    );
+    await ev("SECF[MODE] = {}; 1");
+    await clic('[data-ed="cancelar"]');
+    await ev(
+      "document.querySelector('.welcome:not([hidden]) .vw-btn.def, .welcome:not([hidden]) .btn:not(.sec)')?.click(); 1"
+    );
+  });
 };

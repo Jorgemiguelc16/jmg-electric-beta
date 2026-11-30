@@ -167,7 +167,21 @@ function edMenuAbrir(e) {
       b("montante", sel[0].mon ? "Prolongar el montante a otra planta…" : "Crear montante a otra planta…");
     if (sel.length === 1 && sel[0].mon) b("irmon", "Ir al otro extremo del montante");
     if (sel.length === 1 && DP_MON.has(sel[0].k)) b("rotulo", "Rótulo de los alimentadores que pasan");
+    // Selección avanzada (js/editor/seleccion.js): similares con filtro, invertir, grupos y propiedades
+    sep();
+    const s0 = sel[0];
     b("similares", "Seleccionar todos los de este tipo");
+    if (s0 && s0.cir) {
+      b("simcir", `… del mismo tipo en ${esc(s0.cir)}`);
+      b("selcir", `Todo el circuito ${esc(s0.cir)}`);
+    }
+    if (s0 && EPL.plantas.length > 1) b("simpl", "… del mismo tipo en esta planta");
+    b("invertir", "Invertir la selección");
+    b("grupo", "Guardar la selección como grupo…");
+    if (sel.length === 1 && s0.t === "sim") b("pcopiar", "Copiar sus propiedades");
+    if (DS_PINCEL && sel.some(el => el.t === "sim")) b("ppegar", `Pegar las propiedades de «${esc(DS_PINCEL.n)}»`);
+    b("reemplazar", "Buscar y reemplazar…", "Ctrl+H");
+    sep();
     b("encuadrar", "Acercar a lo elegido");
     if (sel.length === 1 && sel[0].k === "tab") b("tablero", "Circuitos del tablero…");
     if (sel.length === 1) b("ventana", "Propiedades…", "doble clic");
@@ -194,6 +208,17 @@ function edMenuAbrir(e) {
     b("todo", "Seleccionar todo el diseño", "Ctrl+A", !!(D && D.els.length));
     b("biblio", "Biblioteca de símbolos…", "B");
     b("ley", "Insertar la leyenda aquí", "", !!(D && D.els.length));
+    // Selección avanzada (js/editor/seleccion.js)
+    if (D && D.els.length) {
+      sep();
+      b("anterior", "Selección anterior", "", DS_ANT.length > 0);
+      b("sincir", "Seleccionar lo que no tiene circuito");
+      b("reemplazar", "Buscar y reemplazar…", "Ctrl+H");
+      dsGrupos()
+        .slice(0, 10)
+        .forEach((g, i) => b("grp:" + i, `Grupo «${esc(g.n)}» (${g.ids.length})`));
+      if (dsGrupos().length) b("grpquitar", "Quitar un grupo…");
+    }
     sep();
     b("ajustar", "Ajustar a la pantalla");
     if (EPL.ocultas.length) b("mostrar", "Mostrar todas las capas");
@@ -598,6 +623,25 @@ function edMenuAccion(a) {
     return edCambio();
   }
   if (a === "similares") return sel.length && dsSelTipo(dsTipo(sel[0]));
+  if (a === "simcir") return dsSelFiltro("tipoCir", sel[0]);
+  if (a === "selcir") return dsSelFiltro("cir", sel[0]);
+  if (a === "simpl") return dsSelFiltro("tipoPlanta", sel[0]);
+  if (a === "sincir") return dsSelFiltro("sinCir");
+  if (a === "invertir") return dsSelInvertir();
+  if (a === "anterior") return dsSelAnterior();
+  if (a === "grupo") return dsGuardarGrupo();
+  if (a.startsWith("grp:")) return dsElegirGrupo(+a.slice(4));
+  if (a === "grpquitar")
+    return plPedir("Grupo que quita (nombre o número)", "", v => {
+      plPedir(null);
+      const G = dsGrupos(),
+        i = /^\d+$/.test(String(v).trim()) ? +v - 1 : G.findIndex(g => g.n === String(v).trim());
+      if (!G[i]) return toast("No hay un grupo con ese nombre");
+      dsQuitarGrupo(i);
+    });
+  if (a === "pcopiar") return dsCopiarProps(sel[0]);
+  if (a === "ppegar") return dsPegarProps();
+  if (a === "reemplazar") return brAbrir();
   if (a === "encuadrar") {
     const bb = sel.map(dsBBox),
       x0 = Math.min(...bb.map(q => q[0])),
