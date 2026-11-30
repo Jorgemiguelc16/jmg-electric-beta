@@ -338,6 +338,7 @@ $("ws").addEventListener("click", e => {
   if (a === "nuevo") asistente(true, MODE);
   else if (a === "lux") luxAbrir();
   else if (a === "precios") preciosUnitarios(true);
+  else if (a === "materiales") materiales(true);
   else if (a === "json") $("btnSave").click();
   else if (a === "guardar") guardarAhora();
   else if (a === "salir") cerrarWS(false);

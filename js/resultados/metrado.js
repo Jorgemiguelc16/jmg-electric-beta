@@ -73,9 +73,26 @@ function medidaGabinete(polos, moldeada = false, pvc = false) {
    más polos (no hay medida de catálogo de PVC para más de 24) */
 function gabineteDe(r, tb, polos) {
   const el = ((r.teq || {})[tb.tab] || {}).gab || "",
-    pvc = polos <= 24 && (el === "pvc" || (!el && tb.tab !== "TSG"));
+    // Sin elección en la ficha: el criterio de Parámetros › Materiales (por defecto, PVC salvo en el TSG)
+    def = ((r.c && r.c.mat) || {}).tab || "auto",
+    pvc = polos <= 24 && (el ? el === "pvc" : def === "pvc" || (def === "auto" && tb.tab !== "TSG"));
   return { ...medidaGabinete(polos, false, pvc), tipo: pvc ? "pvc" : "metal", elegido: el };
 }
+/* Textos de los materiales del metrado (Parámetros › Materiales). Los de fierro galvanizado, PVC-SAP y tomacorriente
+   doble son los de siempre: los precios unitarios ya puestos (guardados por la descripción) siguen valiendo */
+const MAT_TXT = {
+  caja: { fg: "de fierro galvanizado", pvc: "de PVC" },
+  tubo: { sap: "PVC-SAP", sel: "PVC-SEL" },
+  toma: { doble: "Tomacorriente doble con toma de tierra", simple: "Tomacorriente simple con toma de tierra" }
+};
+const matDe = c => ({
+  cajaSal: "fg",
+  cajaPaso: "fg",
+  tubo: "sap",
+  tab: "auto",
+  toma: "doble",
+  ...((c && c.mat) || {})
+});
 function metrado(r) {
   const c = r.c,
     D = c.desig ? ` ${c.desig}` : "";
@@ -175,29 +192,32 @@ function metrado(r) {
       1,
       "Norma DGE, 301.C"
     );
+  const mt = matDe(c),
+    cs = MAT_TXT.caja[mt.cajaSal],
+    cp = MAT_TXT.caja[mt.cajaPaso];
   sec("OE.5.2.1", "SALIDAS");
-  it("Salida para alumbrado: caja octogonal de fierro galvanizado 100 × 40 mm", "Und.", al);
-  it("Salida para tomacorrientes: caja rectangular de fierro galvanizado 100 × 55 × 50 mm", "Und.", to);
+  it(`Salida para alumbrado: caja octogonal ${cs} 100 × 40 mm`, "Und.", al);
+  it(`Salida para tomacorrientes: caja rectangular ${cs} 100 × 55 × 50 mm`, "Und.", to);
   it(
-    "Salida para interruptores: caja rectangular de fierro galvanizado 100 × 55 × 50 mm",
+    `Salida para interruptores: caja rectangular ${cs} 100 × 55 × 50 mm`,
     "Und.",
     inter,
     "Estimado: una por cada 2 salidas de alumbrado"
   );
   it(
-    "Salida de fuerza para carga especial: caja rectangular de fierro galvanizado 100 × 55 × 50 mm",
+    `Salida de fuerza para carga especial: caja rectangular ${cs} 100 × 55 × 50 mm`,
     "Und.",
     esp,
     "Ducha, cocina, bomba u otra carga"
   );
-  it("Caja de paso cuadrada de fierro galvanizado 100 × 100 × 50 mm", "Und.", nCirc, "Estimado: una por circuito");
+  it(`Caja de paso cuadrada ${cp} 100 × 100 × 50 mm`, "Und.", nCirc, "Estimado: una por circuito");
   sec("OE.5.2.2", "CANALIZACIONES, CONDUCTOS O TUBERÍAS");
   Object.keys(tubo)
     .sort((a, b) => parseFloat(a) - parseFloat(b))
     .forEach(k => {
       const m = Math.ceil(tubo[k]);
       it(
-        `Tubería PVC-SAP de ${tubDesc[k]}`,
+        `Tubería ${MAT_TXT.tubo[mt.tubo]} de ${tubDesc[k]}`,
         "m",
         m,
         `Incluye accesorios: ${Math.ceil(curv[k])} curvas y ${Math.ceil(m / 3)} uniones (estimado, tubos de 3 m)`
@@ -306,7 +326,7 @@ function metrado(r) {
     "Autonomía de 1½ h y 10 lx en el suelo (A.130, Art. 40)"
   );
   sec("C", "COMPLEMENTOS (NO CODIFICADOS EN LA NORMA)");
-  it("Tomacorriente doble con toma de tierra, 16 A, 250 V", "Und.", to);
+  it(`${MAT_TXT.toma[mt.toma]}, 16 A, 250 V`, "Und.", to);
   it("Interruptor unipolar simple, 10 A, 250 V", "Und.", inter, "Estimado: uno por cada 2 salidas de alumbrado");
   return P.filter((x, i, a) => !x.sec || (a[i + 1] && !a[i + 1].sec));
 }

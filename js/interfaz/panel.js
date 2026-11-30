@@ -47,7 +47,7 @@ function enfocar(sel) {
     if (!el) return;
     el.scrollIntoView({ block: "center" });
     el.focus({ preventScroll: true });
-    const c = el.closest("label,td,.dp-c,.tc-c");
+    const c = el.closest(".pp-c,label,td,.dp-c,.tc-c");
     if (c) {
       c.classList.add("resalta");
       setTimeout(() => c.classList.remove("resalta"), 1600);
@@ -75,7 +75,8 @@ const FS_PARAM = {
   "fs-p-met": "pat",
   "fs-p-pozo": "pat",
   "fs-p-alt": "alt",
-  "fs-p-bm": "bm"
+  "fs-p-bm": "bm",
+  "fs-p-mat": "mat"
 };
 /* Abre la ventana de un dato del proyecto y lo enfoca. id es el del campo del formulario (por ejemplo «met» o
    «area») o, en una lista, «lista_campo_i» (por ejemplo «cargas_p_0» o «tipos_cant_1»). */

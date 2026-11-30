@@ -75,3 +75,60 @@ function puertaMetalica(o, x, y, w, h, { s, ys, tab, nom, sNom = 7 }) {
   if (yS + 50 < y + h - 70)
     for (let k = 0; k < 6; k++) R(xc - rj / 2, y + h - 70 + k * 8, rj, 3.5, { fi: "#c9ced5", st: "", sw: 0 });
 }
+/* Cuadro técnico de las láminas (cuadro de cargas, de materiales, de suministros…), con el mismo estilo en todas:
+   marco exterior azul, banda del título, encabezado de columnas sobre fondo gris azulado con una línea más gruesa
+   debajo, separadores de columna, filas alternadas y filas de grupo. En x, y; cols: [{ t, w, a }] con el ancho en
+   puntos y la alineación (start, middle o end); filas: arreglos de celdas (texto o { t, b, f }) o { grp: texto }.
+   Un texto que no cabe en su columna se achica. Devuelve el alto. */
+function cuadroSvg(o, x, y, { tit = "", cols, filas, rh = 15, s = 7.2, nota = "" }) {
+  const { L, T, R } = trazos(o),
+    { INK, NAVY, GR, LN } = PAL,
+    w = cols.reduce((a, c) => a + c.w, 0),
+    xs = cols.reduce((a, c, i) => (a.push(a[i] + c.w), a), [x]),
+    tx = (i, a) => (a === "middle" ? (xs[i] + xs[i + 1]) / 2 : a === "end" ? xs[i + 1] - 6 : xs[i] + 6),
+    // Tamaño de letra para que el texto quepa en el ancho dado (Arial: unos 0.55 del tamaño por carácter)
+    cabe = (t, ancho, sz) => Math.max(4.6, Math.min(sz, ancho / Math.max(1, String(t).length * 0.55)));
+  let yy = y;
+  if (tit) {
+    R(x, yy, w, 18, { st: "", fi: NAVY });
+    T(x + w / 2, yy + 12.4, tit, { s: cabe(tit, w - 12, 8.2), b: 1, a: "middle", f: "#fff" });
+    yy += 18;
+  }
+  const y0 = yy;
+  if (cols.some(c => c.t)) {
+    R(x, yy, w, 15, { st: "", fi: "#e6ecf3" });
+    cols.forEach((c, i) => T(tx(i, c.a), yy + 10.3, c.t, { s: cabe(c.t, c.w - 8, 6.6), b: 1, a: c.a, f: GR }));
+    yy += 15;
+    L(x, yy, x + w, yy, 0.9, NAVY);
+  }
+  let k = 0;
+  filas.forEach(f => {
+    if (f.grp) {
+      R(x, yy, w, rh, { st: "", fi: "#eef2f6" });
+      T(x + 6, yy + rh / 2 + 2.6, f.grp, { s: cabe(f.grp, w - 12, 6.8), b: 1, f: NAVY });
+    } else {
+      R(x, yy, w, rh, { st: "", fi: k++ % 2 ? "#f7f9fb" : "#fff" });
+      f.forEach((cel, i) => {
+        const c = cols[i],
+          v = cel && typeof cel === "object" ? cel : { t: cel };
+        if (!c || v.t == null || v.t === "") return;
+        T(tx(i, c.a), yy + rh / 2 + s * 0.36, v.t, {
+          s: cabe(v.t, c.w - 10, s),
+          b: v.b ? 1 : 0,
+          a: c.a,
+          f: v.f || INK
+        });
+      });
+    }
+    yy += rh;
+    L(x, yy, x + w, yy, 0.5, LN);
+  });
+  // Separadores de columna (desde el encabezado) y el marco
+  xs.slice(1, -1).forEach(xx => L(xx, y0, xx, yy, 0.5, LN));
+  R(x, y, w, yy - y, { st: NAVY, sw: 1.1 });
+  if (nota) {
+    T(x + 2, yy + 10, nota, { s: 6.4, f: GR, it: 1 });
+    yy += 13;
+  }
+  return yy - y;
+}

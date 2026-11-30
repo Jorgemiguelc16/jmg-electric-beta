@@ -395,14 +395,14 @@ function expediente(r, estilo = "formal", lamsDis = []) {
     ]);
     B += sub("Tuberías y cajas");
     B += et("Tuberías", [
-      `PVC-SAP (pesado), ${c.met === "A1" ? "empotrado en muros y losas" : "según el método de instalación " + c.met}. Diámetros utilizados: ${tubos.join(", ")}.`,
+      `${matDe(c).tubo === "sel" ? "PVC-SEL (liviano)" : "PVC-SAP (pesado)"}, ${c.met === "A1" ? "empotrado en muros y losas" : "según el método de instalación " + c.met}. Diámetros utilizados: ${tubos.join(", ")}.`,
       "Curvas de fábrica o ejecutadas en frío sin reducir la sección; uniones y conectores del mismo material, con pegamento para PVC.",
       "Ocupación máxima del 40 % de la sección interior del tubo."
     ]);
     B += et("Cajas", [
-      "Octogonales de fierro galvanizado de 100 × 40 mm para salidas de alumbrado.",
-      "Rectangulares de fierro galvanizado de 100 × 55 × 50 mm para tomacorrientes, interruptores y salidas de fuerza.",
-      "Cuadradas de pase de 100 × 100 × 50 mm donde lo requiera el recorrido."
+      `Octogonales ${MAT_TXT.caja[matDe(c).cajaSal]} de 100 × 40 mm para salidas de alumbrado.`,
+      `Rectangulares ${MAT_TXT.caja[matDe(c).cajaSal]} de 100 × 55 × 50 mm para tomacorrientes, interruptores y salidas de fuerza.`,
+      `Cuadradas de pase ${MAT_TXT.caja[matDe(c).cajaPaso]} de 100 × 100 × 50 mm donde lo requiera el recorrido.`
     ]);
     B += sub("Tableros y protecciones");
     B += et("Tableros de distribución", [

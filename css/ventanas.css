@@ -1506,3 +1506,236 @@
   height: auto;
   margin: 0;
 }
+/* Materiales del metrado (js/ventanas/materiales.js): tarjetas por grupo con sus opciones y la vista previa de las
+   partidas, y el resumen al costado */
+.mt-cuerpo {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  background: var(--dl-bg);
+}
+.mt-main {
+  flex: 1;
+  min-width: 0;
+  overflow: auto;
+  padding: 12px 14px;
+  display: grid;
+  gap: 12px;
+  align-content: start;
+}
+.mt-g {
+  background: var(--dl-cell);
+  border: 1px solid var(--dl-grid2);
+  border-radius: 8px;
+  padding: 12px 14px 10px;
+  box-shadow: 0 1px 2px rgba(20, 48, 79, 0.06);
+}
+.mt-g.mod {
+  border-color: var(--dl-acc);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--dl-acc) 18%, transparent);
+}
+.mt-g header {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 9px;
+}
+.mt-g header > div {
+  flex: 1;
+}
+.mt-g h3 {
+  margin: 0;
+  font: 600 13.5px/1.3 var(--f-body);
+  color: var(--dl-ink);
+}
+.mt-g header p {
+  margin: 2px 0 0;
+  font: 11.5px/1.4 var(--f-body);
+  color: var(--dl-ink2);
+}
+.mt-pend {
+  padding: 2px 8px;
+  border-radius: 10px;
+  background: var(--dl-acc);
+  color: #fff;
+  font: 600 10.5px var(--f-body);
+  white-space: nowrap;
+}
+.mt-ops {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 8px;
+}
+.mt-op {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  text-align: left;
+  padding: 9px 10px;
+  border: 1px solid var(--dl-grid2);
+  border-radius: 7px;
+  background: var(--dl-btn);
+  color: var(--dl-ink);
+  cursor: pointer;
+  transition:
+    border-color 0.12s,
+    box-shadow 0.12s,
+    background 0.12s;
+}
+.mt-op:hover {
+  border-color: var(--dl-edge);
+  background: var(--dl-hover);
+}
+.mt-op.on {
+  border-color: var(--dl-acc);
+  background: color-mix(in srgb, var(--dl-acc) 9%, var(--dl-cell));
+  box-shadow: inset 0 0 0 1px var(--dl-acc);
+}
+.mt-op b {
+  display: block;
+  font: 600 12.5px/1.3 var(--f-body);
+}
+.mt-op small {
+  display: block;
+  margin-top: 2px;
+  font: 11px/1.4 var(--f-body);
+  color: var(--dl-ink2);
+}
+.mt-op.on b::after {
+  content: " ✓";
+  color: var(--dl-acc);
+}
+/* Muestra del material: color y textura */
+.mt-sw {
+  flex: none;
+  display: inline-block;
+  width: 30px;
+  height: 30px;
+  border-radius: 5px;
+  border: 1px solid rgba(0, 0, 0, 0.18);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.5),
+    0 1px 2px rgba(0, 0, 0, 0.12);
+}
+.mt-res .mt-sw {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  margin-right: 6px;
+  vertical-align: -2px;
+  box-shadow: none;
+}
+.mt-sw-metal {
+  background: repeating-linear-gradient(115deg, rgba(255, 255, 255, 0.28) 0 2px, transparent 2px 6px),
+    linear-gradient(150deg, #dfe4e9, #9aa5b1 55%, #c7cfd7);
+}
+.mt-sw-pvc {
+  background: linear-gradient(150deg, #ffb26b, #e8762b 60%, #f39a52);
+}
+.mt-sw-sap {
+  background: radial-gradient(circle at 50% 50%, transparent 7px, #e8762b 7.5px, #c95f1a 11px, transparent 11.5px),
+    linear-gradient(150deg, #fbe3cf, #f4c7a1);
+}
+.mt-sw-sel {
+  background: radial-gradient(circle at 50% 50%, transparent 9px, #f39a52 9.5px, #e8762b 11px, transparent 11.5px),
+    linear-gradient(150deg, #fdf0e4, #f8dcc3);
+}
+.mt-sw-mixto {
+  background: linear-gradient(135deg, #f39a52 0 50%, #aeb8c2 50% 100%);
+}
+.mt-sw-toma2,
+.mt-sw-toma1 {
+  background: radial-gradient(circle at 50% 30%, #4b5866 2.2px, transparent 2.6px),
+    radial-gradient(circle at 50% 70%, #4b5866 2.2px, transparent 2.6px), linear-gradient(150deg, #ffffff, #e3e7eb);
+}
+.mt-sw-toma1 {
+  background: radial-gradient(circle at 50% 50%, #4b5866 2.4px, transparent 2.8px),
+    linear-gradient(150deg, #ffffff, #e3e7eb);
+}
+.mt-tab {
+  width: 100%;
+  margin-top: 10px;
+  table-layout: fixed;
+  border-collapse: collapse;
+  font: 11.5px/1.4 var(--f-body);
+  color: var(--dl-ink);
+}
+.mt-g .mt-tab th {
+  text-align: left;
+  padding: 4px 6px;
+  font-weight: 600;
+  color: var(--dl-ink2);
+  border-bottom: 1px solid var(--dl-grid2);
+  background: var(--dl-th);
+}
+.mt-g .mt-tab td {
+  padding: 4px 6px;
+  border-bottom: 1px solid var(--dl-grid);
+  font: 11.5px/1.4 var(--f-body);
+  text-align: left;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  color: var(--dl-ink);
+}
+.mt-g .mt-tab th:first-child {
+  width: 82px;
+}
+.mt-g .mt-tab td:first-child {
+  font-family: var(--f-mono, monospace);
+  color: var(--dl-ink2);
+}
+.mt-g .mt-tab td:last-child,
+.mt-g .mt-tab th:last-child {
+  width: 90px;
+  text-align: right;
+  white-space: nowrap;
+}
+.mt-tab tr.nuevo td {
+  background: color-mix(in srgb, var(--dl-acc) 11%, transparent);
+}
+.mt-vacio {
+  margin: 8px 0 0;
+  font: italic 11.5px var(--f-body);
+  color: var(--dl-ink2);
+}
+.mt-res {
+  width: 270px;
+  flex: none;
+  overflow: auto;
+  padding: 12px 14px;
+  border-left: 1px solid var(--dl-grid2);
+  background: var(--dl-bar);
+  font: 11.5px/1.45 var(--f-body);
+  color: var(--dl-ink);
+}
+.mt-res h4 {
+  margin: 0 0 6px;
+  font: 600 10.5px var(--f-body);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--dl-ink2);
+}
+.mt-res dl {
+  margin: 0 0 14px;
+}
+.mt-res dt {
+  color: var(--dl-ink2);
+  font-size: 10.5px;
+}
+.mt-res dd {
+  margin: 0 0 6px;
+  font-weight: 600;
+}
+.mt-res dd.mod {
+  color: var(--dl-acc);
+}
+.mt-nota {
+  margin: 0 0 10px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: var(--dl-grp);
+  color: var(--dl-ink);
+}
+.vw-pie .mt-def {
+  margin-right: auto;
+}

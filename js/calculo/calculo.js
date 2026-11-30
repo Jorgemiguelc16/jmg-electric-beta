@@ -75,6 +75,15 @@ function ctx(p = estado()) {
     // Tipo de cable (Regla 020-126): «auto» según el uso del edificio, o el que fija el proyectista (criterio)
     cableTipo: ["lsoh", "llama"].includes(g("cableTipo")) ? g("cableTipo") : "auto",
     pDesp: Math.max(0, n("pDesp")),
+    /* Materiales del metrado (Parámetros › Materiales, criterio del proyectista): solo describen las partidas del
+       metrado, del presupuesto y de las especificaciones; no cambian el cálculo */
+    mat: {
+      cajaSal: g("matCajaSal") === "pvc" ? "pvc" : "fg",
+      cajaPaso: g("matCajaPaso") === "pvc" ? "pvc" : "fg",
+      tubo: g("matTubo") === "sel" ? "sel" : "sap",
+      tab: ["pvc", "metal"].includes(g("matTab")) ? g("matTab") : "auto",
+      toma: g("matToma") === "simple" ? "simple" : "doble"
+    },
     // Detalle del pozo de tierra (js/planos/detalles.js) y metrado: medidas en m, materiales por pozo
     pozo: {
       d: Math.max(0, n("pzD")),

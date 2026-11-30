@@ -139,36 +139,124 @@ function detalles(r) {
     k = Math.min((hp + 42) / Htot, (hp + 34) / (p.Lv + cab)),
     yR0 = yG + cab * k,
     yR1 = yR0 + p.Lv * k;
-  // Terreno, caja de registro con su tapa y hoyo
-  L(px + 14, yG, px + pw - 14, yG, 1.4);
-  for (let x = px + 22; x < px + pw - 20; x += 9) if (x < cx - 40 || x > cx + 40) L(x, yG + 2, x - 6, yG + 8, 0.6, GR);
-  R(cx - 34, yG, 68, 42, { fi: "#e6e9ed", sw: 1.2 });
-  R(cx - 25, yG, 50, 33, { fi: "#fff", sw: 1 });
-  R(cx - 32, yG - 6, 64, 6, { fi: "#d5dae0", sw: 1.1 });
-  L(cx - 55, yH, cx - 55, yB, 1.2);
-  L(cx + 55, yH, cx + 55, yB, 1.2);
-  L(cx - 55, yB, cx + 55, yB, 1.2);
-  L(cx - 55, yH, cx - 34, yH, 1.2);
-  L(cx + 34, yH, cx + 55, yH, 1.2);
-  // Relleno de tierra cernida (puntos) y capas del tratamiento
+  /* Corte del pozo, dibujado con detalle (solo líneas, rectángulos, círculos, elipses y polígonos, que el DXF
+     conserva): terreno natural achurado a los costados, caja de registro de concreto con su tapa, tubo PVC que entra
+     por su pared, hoyo con el relleno de tierra cernida y las capas del tratamiento, varilla de cobre con su punta y
+     conector tipo Anderson; a la derecha, la conexión ampliada (A conductor, B conector, C electrodo) */
+  const CON = "#c9ced5",
+    BRONCE = "#b8894a",
+    TIE = "#8a6a4a",
+    pol = (pts, fi, st = "", sw = 0.6) =>
+      o.push(
+        `<polygon points="${pts.map(v => px2(v)).join(" ")}" fill="${fi}"${st ? ` stroke="${st}" stroke-width="${sw}"` : ""}/>`
+      ),
+    elip = (x, y, rx, ry, fi, st = INK, sw = 0.8) =>
+      o.push(
+        `<ellipse cx="${px2(x)}" cy="${px2(y)}" rx="${px2(rx)}" ry="${px2(ry)}" fill="${fi}" stroke="${st}" stroke-width="${sw}"/>`
+      );
   let sd = 7;
   const rnd = () => (sd = (sd * 9301 + 49297) % 233280) / 233280;
-  for (let i = 0; i < 70; i++) C(cx - 50 + rnd() * 100, yH + 6 + rnd() * (hp - 12), 0.8, { fi: GR, st: "" });
-  const capas = trat ? [yH + hp * 0.3, yH + hp * 0.68] : [];
-  capas.forEach(yc => {
-    R(cx - 55, yc, 110, 12, { st: CU, fi: "#f2d3ad", sw: 0.6 });
-    for (let x = cx - 50; x < cx + 52; x += 7) L(x, yc + 10, x + 4, yc + 2, 0.6, CU);
+  // Medio ancho del hoyo y de la caja de registro (exterior) y espesor de la pared de la caja
+  const HW = 58,
+    CW = 40,
+    EP = 8;
+  // Terreno natural a los costados del hoyo y de la caja (achurado de suelo)
+  L(px + 14, yG, cx - CW, yG, 1.6);
+  L(cx + CW, yG, px + pw - 14, yG, 1.6);
+  for (let x = px + 20; x < px + pw - 20; x += 10)
+    if (x < cx - CW - 6 || x > cx + CW + 6) {
+      L(x, yG + 2, x - 7, yG + 9, 0.6, TIE);
+      if ((x / 10) % 3 < 1) C(x - 2, yG + 13, 0.7, { fi: TIE, st: "" });
+    }
+  for (let y = yG + 18; y < yB - 4; y += 13) {
+    const xi = y < yH ? cx - CW : cx - HW,
+      xd = y < yH ? cx + CW : cx + HW;
+    L(xi - 4, y, xi - 13, y + 9, 0.6, TIE);
+    L(xi - 14, y + 4, xi - 21, y + 11, 0.6, TIE);
+    L(xd + 4, y + 9, xd + 13, y, 0.6, TIE);
+    L(xd + 14, y + 11, xd + 21, y + 4, 0.6, TIE);
+  }
+  // Hoyo: paredes y fondo; relleno de tierra negra cernida (punteado)
+  R(cx - HW, yH, 2 * HW, hp, { fi: "#f4efe7", st: "" });
+  L(cx - HW, yH, cx - HW, yB, 1.3);
+  L(cx + HW, yH, cx + HW, yB, 1.3);
+  L(cx - HW, yB, cx + HW, yB, 1.3);
+  for (let i = 0; i < 150; i++)
+    C(cx - HW + 3 + rnd() * (2 * HW - 6), yH + 4 + rnd() * (hp - 8), 0.55 + rnd() * 0.4, { fi: "#6b5a48", st: "" });
+  // Capas del tratamiento: sal industrial (granos claros) y carbón vegetal (trozos negros)
+  const capas = trat ? [yH + hp * 0.3, yH + hp * 0.66] : [];
+  capas.forEach((yc, j) => {
+    R(cx - HW, yc, 2 * HW, 13, { fi: j ? "#d9d6d0" : "#fbfbf8", st: GR, sw: 0.5 });
+    for (let i = 0; i < (j ? 16 : 34); i++) {
+      const x = cx - HW + 4 + rnd() * (2 * HW - 12),
+        y = yc + 3 + rnd() * 7;
+      if (j) pol([x, y, x + 3 + rnd() * 2, y - 1.5, x + 5, y + 2, x + 1, y + 3.5], "#26282b");
+      else C(x, y, 0.9, { fi: "#fff", st: GR, sw: 0.4 });
+    }
   });
-  // Varilla de cobre con su punta, conector y conductor al tablero por el tubo PVC
-  R(cx - 2.5, yR0, 5, yR1 - yR0, { st: "", fi: CU });
-  TRI(cx - 2.5, yR1, cx + 2.5, yR1, cx, yR1 + 6, CU);
-  R(cx - 5, yR0 - 3, 10, 8, { st: "", fi: "#1f2328" });
-  const yT = yG + 14;
-  L(cx + 5, yR0 + 1, cx + 30, yT, 1.4, CU);
-  L(cx + 30, yT - 3, px + 330, yT - 3, 0.9, GR);
-  L(cx + 30, yT + 3, px + 330, yT + 3, 0.9, GR);
-  L(cx + 30, yT, px + 330, yT, 1.4, CU);
-  T(px + 334, yT + 3, "Al tablero", { s: 7.2, f: GR });
+  // Caja de registro de concreto (paredes con agregado) y su tapa, al nivel del terreno
+  [
+    [cx - CW, cx - CW + EP],
+    [cx + CW - EP, cx + CW]
+  ].forEach(([a, b]) => {
+    R(a, yG, b - a, yH - yG, { fi: CON, st: INK, sw: 1 });
+    for (let i = 0; i < 6; i++) {
+      const x = a + 1.5 + rnd() * (b - a - 3),
+        y = yG + 3 + rnd() * (yH - yG - 6);
+      TRI(x, y, x + 2, y + 1, x + 0.6, y + 2.2, "#7d8794");
+    }
+  });
+  R(cx - CW + EP, yG, 2 * (CW - EP), yH - yG, { fi: "#fbfcfd", st: "" });
+  R(cx - CW - 2, yG - 7, 2 * CW + 4, 7, { fi: "#aeb6c0", st: INK, sw: 1.1 });
+  for (let x = cx - CW + 4; x < cx + CW; x += 8) TRI(x, yG - 5.5, x + 2, yG - 4.5, x + 0.6, yG - 3, "#6b7480");
+  R(cx - 9, yG - 10, 18, 3, { fi: "#5a6470", st: "" });
+  // Varilla de cobre (con su brillo) y su punta
+  R(cx - 3, yR0, 6, yR1 - yR0, { st: "#6f3f16", fi: CU, sw: 0.6 });
+  R(cx - 1.4, yR0 + 2, 1.1, yR1 - yR0 - 4, { st: "", fi: "#e0a86e" });
+  TRI(cx - 3, yR1, cx + 3, yR1, cx, yR1 + 8, CU);
+  // Conector de bronce tipo Anderson en la cabeza de la varilla, con su perno
+  R(cx - 7, yR0 - 2, 14, 10, { fi: BRONCE, st: INK, sw: 0.9 });
+  R(cx + 7, yR0 + 0.5, 5, 5, { fi: "#7a5a2e", st: INK, sw: 0.7 });
+  // Tubo PVC por la pared de la caja y conductor desnudo al tablero
+  const yT = yG + 16,
+    xT = px + 330;
+  R(cx + CW - EP - 4, yT - 4, xT - (cx + CW - EP - 4), 8, { fi: "#e9edf1", st: GR, sw: 0.8 });
+  L(cx + 4, yR0 - 1, cx + 12, yT, 1.5, CU);
+  L(cx + 12, yT, xT, yT, 1.5, CU);
+  T(xT + 4, yT + 3, "Al tablero", { s: 7.2, f: GR });
+  // Marca de la conexión, ampliada en el detalle A
+  o.push(
+    `<circle cx="${px2(cx)}" cy="${px2(yR0 + 3)}" r="13" fill="none" stroke="${NAVY}" stroke-width="0.8" stroke-dasharray="3 2"/>`
+  );
+  const ax = px + pw - 76,
+    ay = yG + 222,
+    ar = 56;
+  L(cx + 13, yR0 + 3, ax - ar, ay, 0.6, NAVY, "3 2");
+  C(ax, ay, ar, { fi: "#fbfcfd", st: NAVY, sw: 1 });
+  T(ax, ay - ar - 6, "DETALLE A · CONEXIÓN", { s: 7, b: 1, a: "middle", f: NAVY });
+  // Electrodo (C) en cilindro, conductor (A) a su lado y conector (B) que abraza a los dos, con su perno
+  R(ax - 7, ay - 40, 14, 84, { fi: CU, st: "#6f3f16", sw: 0.7 });
+  R(ax - 3.5, ay - 38, 2.2, 80, { fi: "#e0a86e", st: "" });
+  elip(ax, ay - 40, 7, 2.6, "#d99a5c", "#6f3f16", 0.7);
+  R(ax - 15, ay - 46, 5, 64, { fi: "#d08a4a", st: "#6f3f16", sw: 0.6 });
+  elip(ax - 12.5, ay - 46, 2.5, 1, "#e9b07a", "#6f3f16", 0.5);
+  R(ax - 19, ay - 6, 30, 20, { fi: BRONCE, st: INK, sw: 0.9 });
+  elip(ax - 4, ay - 6, 15, 3.6, "#d7ae6e", INK, 0.8);
+  R(ax + 11, ay - 1, 11, 9, { fi: "#7a5a2e", st: INK, sw: 0.8 });
+  R(ax + 22, ay + 1, 4, 5, { fi: "#5b4422", st: INK, sw: 0.6 });
+  const letra = (l, x, y, tx, ty) => {
+    L(x, y, tx, ty, 0.6, GR);
+    C(tx, ty, 5.5, { fi: "#fff", st: NAVY, sw: 0.9 });
+    T(tx, ty + 2.6, l, { s: 7, b: 1, a: "middle", f: NAVY });
+  };
+  letra("A", ax - 12.5, ay - 30, ax - 38, ay - 30);
+  letra("B", ax - 19, ay + 6, ax - 40, ay + 14);
+  letra("C", ax + 7, ay + 30, ax + 34, ay + 30);
+  [
+    ["A", "Conductor desnudo de cobre"],
+    ["B", "Conector de bronce tipo Anderson"],
+    ["C", "Electrodo (varilla) de cobre"]
+  ].forEach(([l, t], i) => T(ax - ar, ay + ar + 12 + i * 10, `${l}  ${t}`, { s: 6.8, f: GR }));
   // Cotas: varilla (del cálculo) y, si se indicaron, profundidad y diámetro del hoyo
   const cotaV = (x, ya, yb, t) => {
     L(x, ya, x, yb, 0.7, GR);
@@ -178,14 +266,14 @@ function detalles(r) {
       `<text x="${px2(x - 4)}" y="${px2((ya + yb) / 2)}" font-size="7.4" font-weight="700" text-anchor="middle" fill="${INK}" transform="rotate(-90 ${px2(x - 4)} ${px2((ya + yb) / 2)})">${esc(t)}</text>`
     );
   };
-  cotaV(cx - 70, yR0, yR1, `Varilla ${fmt(p.Lv, 2)} m`);
-  if (pz.h) cotaV(cx - 92, yG, yG + pz.h * k, `Hoyo ${fmt(pz.h, 2)} m`);
+  cotaV(cx - 92, yR0, yR1, `Varilla ${fmt(p.Lv, 2)} m`);
+  if (pz.h) cotaV(cx - 114, yG, yG + pz.h * k, `Hoyo ${fmt(pz.h, 2)} m`);
   // Profundidad que alcanza la punta de la varilla (Regla 060-702(3)(d): al menos 2.5 m)
-  cotaV(pz.h ? cx - 114 : cx - 92, yG, yR1, `Profundidad ${fmt(p.prof ?? cab + p.Lv, 2)} m`);
+  cotaV(pz.h ? cx - 136 : cx - 114, yG, yR1, `Profundidad ${fmt(p.prof ?? cab + p.Lv, 2)} m`);
   if (pz.d) {
-    L(cx - 55, yB + 14, cx + 55, yB + 14, 0.7, GR);
-    L(cx - 58, yB + 17, cx - 52, yB + 11, 0.9, GR);
-    L(cx + 52, yB + 17, cx + 58, yB + 11, 0.9, GR);
+    L(cx - HW, yB + 14, cx + HW, yB + 14, 0.7, GR);
+    L(cx - HW - 3, yB + 17, cx - HW + 3, yB + 11, 0.9, GR);
+    L(cx + HW - 3, yB + 17, cx + HW + 3, yB + 11, 0.9, GR);
     T(cx, yB + 11, `Ø ${fmt(pz.d, 2)} m`, { s: 7.4, b: 1, a: "middle" });
   }
   T(px + 18, yG - 4, "Nivel del terreno", { s: 6.8, f: GR });
@@ -216,14 +304,14 @@ function detalles(r) {
     T(bx + 10, by + 3, M.find(m => m[0] === n)[4], { s: 6.8, f: GR });
   };
   const bx = cx + 112;
-  balon(7, cx - 100, yG - 20, cx - 30, yG - 4);
-  balon(8, bx, yG - 16, cx + 100, yT - 3);
+  balon(7, cx - 100, yG - 20, cx - 30, yG - 6);
+  balon(8, bx, yG - 16, cx + 100, yT - 4);
   balon(3, bx, yG + 44, cx + 5, yR0 + 1);
-  balon(1, bx, yG + 68, cx + 18, yR0 + (yT - yR0) / 2);
+  balon(1, bx, yG + 68, cx + 60, yT);
   balon(2, bx, yH + hp * 0.5, cx + 3, yH + hp * 0.5);
   if (trat) {
-    balon(4, bx, capas[0] + 6, cx + 55, capas[0] + 6);
-    balon(5, bx, capas[1] + 6, cx + 55, capas[1] + 6);
+    balon(4, bx, capas[0] + 6, cx + HW - 4, capas[0] + 6);
+    balon(5, bx, capas[1] + 6, cx + HW - 4, capas[1] + 6);
   }
   balon(6, bx, yB - 20, cx + 40, yB - 30);
   // Datos del cálculo
@@ -238,23 +326,24 @@ function detalles(r) {
     `Punta a ${fmt(p.prof ?? cab + p.Lv, 2)} m (mín. 2.5 m)`,
     "Reglas 060-702 y 060-712"
   ].forEach((t, i) => T(dx + 8, yG + 62 + i * 11, t, { s: 7.2 }));
-  // Cuadro de materiales (cantidades totales para todos los pozos)
+  // Cuadro de materiales (cantidades totales para todos los pozos), con el cuadro técnico común de las láminas
   let my = yB + 30;
-  R(px, my, pw, 16, { st: LN, fi: "#e3e9f0", sw: 0.8 });
-  [
-    ["ÍTEM", px + 18, "middle"],
-    ["CANT.", px + 62, "end"],
-    ["UND.", px + 72, "start"],
-    [`DESCRIPCIÓN${nV > 1 ? ` · ${nV} POZOS` : ""}`, px + 106, "start"]
-  ].forEach(([t, x, a]) => T(x, my + 11, t, { s: 6.6, b: 1, a, f: GR }));
-  my += 16;
-  M.forEach(([n, q, u, d]) => {
-    R(px, my, pw, 15, { st: LN, fi: "#fff", sw: 0.8 });
-    T(px + 18, my + 10.5, String(n), { s: 7.4, b: 1, a: "middle", f: NAVY });
-    T(px + 62, my + 10.5, fmt(q, Number.isInteger(+q.toFixed(2)) ? 0 : 1), { s: 7.4, b: 1, a: "end" });
-    T(px + 72, my + 10.5, u, { s: 7.2, f: GR });
-    T(px + 106, my + 10.5, d, { s: 7.4 });
-    my += 15;
+  my += cuadroSvg(o, px, my, {
+    tit: `CUADRO DE MATERIALES DEL POZO DE PUESTA A TIERRA${nV > 1 ? ` · ${nV} POZOS` : ""}`,
+    cols: [
+      { t: "ÍTEM", w: 38, a: "middle" },
+      { t: "CANT.", w: 50, a: "end" },
+      { t: "UND.", w: 42, a: "middle" },
+      { t: "DESCRIPCIÓN", w: pw - 130, a: "start" }
+    ],
+    filas: M.map(([n, q, u, d]) => [
+      { t: String(n), b: 1, f: NAVY },
+      { t: fmt(q, Number.isInteger(+q.toFixed(2)) ? 0 : 1), b: 1 },
+      { t: u, f: GR },
+      d
+    ]),
+    rh: 15,
+    s: 7.4
   });
 
   /* ---------- Notas y rótulo ---------- */

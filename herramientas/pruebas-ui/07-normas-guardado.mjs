@@ -432,4 +432,83 @@ export default ({
       `(() => { const L = libLoad(); Object.keys(L).filter(k => /Prueba de guardado/.test(L[k].p_nombre)).forEach(k => delete L[k]); libSave(L); return 1; })()`
     );
   });
+
+  prueba("Materiales del metrado: ventana con vista previa, aplicar, presupuesto y expediente", async ok => {
+    await ejemplo("multi");
+    await ev("abrirWS(); 1");
+    const M0 = await J("metrado(LAST).filter(x => !x.sec).map(x => x.desc)");
+    ok(
+      M0.some(d => /caja octogonal de fierro galvanizado/.test(d)) && M0.some(d => /^Tubería PVC-SAP/.test(d)),
+      "por defecto, los materiales de siempre (fierro galvanizado y PVC-SAP)"
+    );
+    await clic('[data-act="materiales"]');
+    ok(
+      await ev("!$('mtDlg').hidden && document.querySelectorAll('#mtMain .mt-g').length === 5"),
+      "abre con sus 5 grupos"
+    );
+    await ev(
+      "document.querySelector('[data-mt=matCajaSal][data-mv=pvc]').click(); document.querySelector('[data-mt=matTubo][data-mv=sel]').click(); 1"
+    );
+    ok(
+      (await ev("$('matCajaSal').value")) === "fg" &&
+        /caja octogonal de PVC/.test(await ev("$('mtMain').textContent")) &&
+        (await J("document.querySelectorAll('#mtMain tr.nuevo').length")) > 0,
+      "vista previa sin tocar el proyecto hasta aplicar"
+    );
+    await ev("document.querySelector('[data-mta=ok]').click(); 1");
+    const M1 = await J("metrado(LAST).filter(x => !x.sec).map(x => x.desc)");
+    ok(
+      (await ev("$('mtDlg').hidden && PROY.matCajaSal === 'pvc' && PROY.matTubo === 'sel'")) &&
+        M1.some(d => /caja octogonal de PVC/.test(d)) &&
+        M1.some(d => /^Tubería PVC-SEL/.test(d)) &&
+        !M1.some(d => /Caja de paso cuadrada de PVC/.test(d)),
+      "al aceptar, el metrado usa los materiales elegidos (las cajas de paso siguen de fierro galvanizado)"
+    );
+    ok(
+      /PVC-SEL \(liviano\)/.test(await ev("expediente(LAST, 'formal')")) &&
+        /Octogonales de PVC/.test(await ev("expediente(LAST, 'formal')")),
+      "las especificaciones del expediente usan los materiales elegidos"
+    );
+    ok(
+      (await J(
+        "gabineteDe({ ...LAST, c: { ...LAST.c, mat: { ...LAST.c.mat, tab: 'metal' } }, teq: {} }, { tab: 'TD-A' }, 12).tipo"
+      )) === "metal" &&
+        (await J("gabineteDe({ ...LAST, teq: { TSG: { gab: 'pvc' } } }, { tab: 'TSG' }, 12).tipo")) === "pvc",
+      "gabinete: el criterio general y la elección de la ficha, que manda"
+    );
+    await deshacer();
+    ok((await ev("PROY.matCajaSal")) === "fg", "se deshace como cualquier dato");
+    ok(
+      await ev("[...document.querySelectorAll('#ppTabs [data-ppt]')].some(b => b.dataset.ppt === 'mat')"),
+      "también están en Parámetros › Materiales"
+    );
+  });
+
+  prueba("Parámetros: tarjetas con norma o criterio, buscador, restablecer y efecto en el cálculo", async ok => {
+    await ejemplo("uni");
+    await ev("parametros(true); document.querySelector('[data-ppt=cond]').click(); 1");
+    ok(
+      (await J("document.querySelectorAll('#ppBody .pp-c').length")) >= 9 &&
+        /Tabla 5A/.test(await ev("document.querySelector('[data-ppc=temp] .pp-tag').textContent")) &&
+        /Plataforma/.test(await ev("document.querySelector('[data-ppc=temp] .pp-c-pie').textContent")),
+      "cada parámetro en su tarjeta con su norma, su explicación y el valor de la plataforma"
+    );
+    await poner("[data-pp=temp]", 40);
+    await esperar(350);
+    ok(
+      /Temperatura ambiente/.test(await ev("$('ppImp').textContent")) &&
+        /Con los cambios/.test(await ev("$('ppImp').textContent")) &&
+        (await ev("document.querySelector('[data-ppt=cond] em')?.textContent")) === "1",
+      "el cambio pendiente: en la lista, en el efecto en el cálculo y en el contador de la sección"
+    );
+    await ev("document.querySelector('[data-ppr=temp]').click(); 1");
+    ok(!(await J("'temp' in PP_PEND")), "«Restablecer» vuelve al valor de la plataforma");
+    await poner("#ppBus", "altura");
+    ok(
+      /Resultados de «altura»/.test(await ev("$('ppCab').textContent")) &&
+        (await J("document.querySelectorAll('#ppBody .pp-c').length")) > 3,
+      "el buscador encuentra parámetros en todas las secciones"
+    );
+    await ev("parametros(false); 1");
+  });
 };

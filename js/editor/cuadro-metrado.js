@@ -142,7 +142,7 @@ function dsDibCuadro(g, el, col, s, lw) {
     g.lineTo(X1, Y1);
     g.stroke();
   };
-  const texto = (t, a, b, al, peso = "", ancho = 0) => {
+  const texto = (t, a, b, al, peso = "", ancho = 0, color = col) => {
     if (hp < 3 || !t) return;
     const [X, Y] = P(a, b);
     g.font = `${peso}${hp / 0.72}px Arial, sans-serif`;
@@ -151,11 +151,17 @@ function dsDibCuadro(g, el, col, s, lw) {
     if (ancho && w > max) g.font = `${peso}${((hp / 0.72) * max) / w}px Arial, sans-serif`;
     g.textAlign = al;
     g.textBaseline = "middle";
-    g.fillStyle = col;
+    g.fillStyle = color;
     g.fillText(t, X, Y);
   };
   let y = C.tit;
-  texto(el.tit || "CUADRO DE CIRCUITOS", W / 2, C.tit / 2, "center", "700 ", W - 4);
+  // Banda del título rellena, con el texto en el color del fondo (cuadro técnico, como la leyenda)
+  {
+    const [X0, Y0] = P(0, 0);
+    g.fillStyle = col;
+    g.fillRect(X0, Y0, W * m * s, C.tit * m * s);
+  }
+  texto(el.tit || "CUADRO DE CIRCUITOS", W / 2, C.tit / 2, "center", "700 ", W - 4, PL_FONDO);
   linea(0, C.tit, W, C.tit);
   const cab = ["CIRC.", "DESCRIPCIÓN", "SALIDAS", "TUBERÍA (m)", "CONDUCTORES", "Ø (mm)"];
   filas.forEach(f => {
@@ -166,7 +172,10 @@ function dsDibCuadro(g, el, col, s, lw) {
       linea(0, y, W, y);
       cab.forEach((t, i) => texto(t, xs[i] + C.w[i] / 2, y + C.cab / 2, "center", "600 ", C.w[i] - 1));
       y += C.cab;
+      // Línea más gruesa bajo el encabezado de columnas
+      g.lineWidth = lw * 1.8;
       linea(0, y, W, y);
+      g.lineWidth = lw;
       return;
     }
     const v = f.tot ? ["", "Total", f.sal, f.tub, "", ""] : [f.c, f.d, f.sal, f.tub, f.cond, String(f.dia)];

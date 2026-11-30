@@ -81,7 +81,7 @@ function bancoMedidores(r) {
     bm = c.bm,
     o = [],
     { L, T, R } = trazos(o);
-  const { INK, NAVY, CU, GR, LN, VE } = PAL,
+  const { INK, NAVY, CU, GR, VE } = PAL,
     W = 1123;
   // Fases en sus colores (js/planos/dibujo.js); en esta lámina el neutro va en gris
   const COLF = { R: COND.R, S: COND.S, T: COND.T, N: "#8a9199" };
@@ -324,25 +324,8 @@ function bancoMedidores(r) {
   /* ---------- Cuadro de suministros y calibres de la concesionaria ---------- */
   let yC = Math.max(yFinA, yBal) + 10;
   o.push(`<g data-capa="E-CUADROS">`);
-  titulo(20, yC, W - 40, "CUADRO DE SUMINISTROS DEL BANCO DE MEDIDORES");
-  yC += 18;
-  const cols = [
-    ["N.°", 20, 36, "middle"],
-    ["Suministro", 56, 190, "start"],
-    ["Conexión", 246, 70, "start"],
-    ["Caja", 316, 40, "start"],
-    ["MD (kW)", 356, 60, "end"],
-    ["Fase", 416, 50, "middle"],
-    ["ITM", 466, 60, "middle"],
-    ["Conductor de la instalación interna", 526, 210, "start"],
-    [`Calibre según ${bm.conc === "Luz del Sur" ? "Luz del Sur" : "Luz del Sur (referencia)"}`, 736, 200, "start"],
-    ["Estado", 936, 167, "start"]
-  ];
-  const tx = ([, x, w, a]) => (a === "middle" ? x + w / 2 : a === "end" ? x + w - 6 : x + 6);
-  R(20, yC, W - 40, 15, { st: LN, fi: "#e3e9f0", sw: 0.8 });
-  cols.forEach(cl => T(tx(cl), yC + 10.5, cl[0], { s: 6.8, b: 1, a: cl[3], f: GR }));
-  yC += 15;
-  M.forEach((m, i) => {
+  // Cuadros con el estilo técnico común de las láminas (js/planos/dibujo.js)
+  const filasS = M.map((m, i) => {
     const v = calibreConc(m.tri, m.kW),
       S = m.a.S;
     const txt = v.fuera
@@ -357,59 +340,63 @@ function bancoMedidores(r) {
           : v.dudoso
             ? ["Ver nota 4", CU]
             : ["Cumple", VE];
-    R(20, yC, W - 40, 14, { st: LN, fi: i % 2 ? "#fff" : "#f7f9fb", sw: 0.6 });
-    const val = [
-      m.med || String(i + 1),
-      m.tab === "TSG"
-        ? "TSG · Servicios generales"
-        : // El tipo, si el nombre del suministro no lo dice ya (DISCOTECA-1 es del tipo DISCOTECA; A-1, del Tipo A)
-          `${m.nom}${m.nom.startsWith(m.tipo) ? "" : " · " + m.tipo} (${m.tab})`,
+    return [
+      { t: m.med || String(i + 1), b: 1, f: NAVY },
+      {
+        t:
+          m.tab === "TSG"
+            ? "TSG · Servicios generales"
+            : // El tipo, si el nombre del suministro no lo dice ya (DISCOTECA-1 es del tipo DISCOTECA; A-1, del Tipo A)
+              `${m.nom}${m.nom.startsWith(m.tipo) ? "" : " · " + m.tipo} (${m.tab})`,
+        b: 1
+      },
       m.tri ? "Trifásica" : "Monofásica",
       m.tri ? "LTR" : "LRM",
       fmt(m.kW, 2),
-      m.fase,
+      { t: m.fase, b: 1, f: m.fase.length === 1 ? COLF[m.fase] || INK : INK },
       `${m.a.s.tri ? 3 : 2}×${m.a.itm} A`,
       `${m.a.s.tri ? 4 : 2}-1×${S} + 1×${m.a.St}(T) mm²${c.desig ? " " + c.desig : ""}`,
       txt,
-      est[0]
+      { t: est[0], b: 1, f: est[1] }
     ];
-    cols.forEach((cl, j) => {
-      // Cada texto dentro de su columna
-      const [t, s] = cabe(val[j], cl[2] - 10, 6.8);
-      T(tx(cl), yC + 10, t, {
-        s,
-        b: j === 1 || j === 9,
-        a: cl[3],
-        f: j === 9 ? est[1] : j === 5 && m.fase.length === 1 ? COLF[m.fase] || INK : INK
-      });
-    });
-    yC += 14;
+  });
+  yC += cuadroSvg(o, 20, yC, {
+    tit: "CUADRO DE SUMINISTROS DEL BANCO DE MEDIDORES",
+    cols: [
+      { t: "N.°", w: 36, a: "middle" },
+      { t: "SUMINISTRO", w: 190, a: "start" },
+      { t: "CONEXIÓN", w: 70, a: "start" },
+      { t: "CAJA", w: 40, a: "middle" },
+      { t: "MD (kW)", w: 60, a: "end" },
+      { t: "FASE", w: 50, a: "middle" },
+      { t: "ITM", w: 60, a: "middle" },
+      { t: "CONDUCTOR DE LA INSTALACIÓN INTERNA", w: 210, a: "start" },
+      {
+        t: `CALIBRE SEGÚN ${bm.conc === "Luz del Sur" ? "LUZ DEL SUR" : "LUZ DEL SUR (REFERENCIA)"}`,
+        w: 200,
+        a: "start"
+      },
+      { t: "ESTADO", w: W - 40 - 916, a: "start" }
+    ],
+    filas: filasS,
+    rh: 14,
+    s: 6.8
   });
   // Tabla de la concesionaria, transcrita
   yC += 14;
-  T(20, yC, "CALIBRE DE INSTALACIÓN INTERNA · LUZ DEL SUR (plano «Banco de medidores en 2 filas»)", {
-    s: 7.6,
-    b: 1,
-    f: NAVY
-  });
-  yC += 6;
-  const cc = [
-    ["Conexión", 20, 110],
-    ["Potencia", 130, 90],
-    ["Sección", 220, 90],
-    ["AWG", 310, 70],
-    ["mm²", 380, 60],
-    ["Tipo", 440, 70]
-  ];
-  R(20, yC, 490, 14, { st: LN, fi: "#e3e9f0", sw: 0.8 });
-  cc.forEach(([t, x]) => T(x + 6, yC + 10, t, { s: 6.6, b: 1, f: GR }));
-  yC += 14;
-  CALIBRE_LDS.forEach((x, i) => {
-    R(20, yC, 490, 12.5, { st: LN, fi: i % 2 ? "#fff" : "#f7f9fb", sw: 0.5 });
-    [x[0], `hasta ${x[1]} kW`, x[2], x[3], String(x[4]), x[5]].forEach((t, j) =>
-      T(cc[j][1] + 6, yC + 9, t, { s: 6.6 })
-    );
-    yC += 12.5;
+  yC += cuadroSvg(o, 20, yC, {
+    tit: "CALIBRE DE INSTALACIÓN INTERNA · LUZ DEL SUR (PLANO «BANCO DE MEDIDORES EN 2 FILAS»)",
+    cols: [
+      { t: "CONEXIÓN", w: 110, a: "start" },
+      { t: "POTENCIA", w: 90, a: "start" },
+      { t: "SECCIÓN", w: 90, a: "start" },
+      { t: "AWG", w: 70, a: "middle" },
+      { t: "mm²", w: 60, a: "end" },
+      { t: "TIPO", w: 70, a: "middle" }
+    ],
+    filas: CALIBRE_LDS.map(x => [x[0], `hasta ${x[1]} kW`, x[2], x[3], String(x[4]), x[5]]),
+    rh: 12.5,
+    s: 6.6
   });
   o.push(`</g>`);
 

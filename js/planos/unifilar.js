@@ -713,19 +713,21 @@ function unifilar(r, op = {}) {
     ["Capacidad de ruptura general", `${a0.pdc} kA`],
     ...(multi ? [["Suministros", `${r.units.length} dptos. + servicios generales`]] : [])
   ];
-  const bx = W - 300,
-    bw = 280,
-    rh = 17;
-  if (CAB) o.push(`<rect x="${bx}" y="10" width="${bw}" height="${rh}" fill="${NAVY}"/>`);
-  if (CAB) T(bx + bw / 2, 22, "CUADRO DE CARGAS · EM.010, ART. 8", { s: 8.5, b: 1, a: "middle", f: "#fff" });
-  (CAB ? datos : []).forEach(([k, v], i) => {
-    const yy = 10 + rh * (i + 1);
-    o.push(
-      `<rect x="${bx}" y="${yy}" width="${bw}" height="${rh}" fill="${i % 2 ? "#fff" : "#f3f6f9"}" stroke="#bfc8d2" stroke-width=".8"/>`
-    );
-    T(bx + 8, yy + 12, k, { s: 8.2, f: GR });
-    T(bx + bw - 8, yy + 12, v, { s: 8.5, b: 1, a: "end" });
-  });
+  // Cuadro de cargas arriba a la derecha (cuadro técnico común de las láminas, js/planos/dibujo.js)
+  if (CAB)
+    cuadroSvg(o, W - 300, 10, {
+      tit: "CUADRO DE CARGAS · EM.010, ART. 8",
+      cols: [
+        { t: "CONCEPTO", w: 150, a: "start" },
+        { t: "VALOR", w: 130, a: "end" }
+      ],
+      filas: datos.map(([k, v]) => [
+        { t: k, f: PAL.GR },
+        { t: v, b: 1 }
+      ]),
+      rh: 16,
+      s: 8
+    });
   // Leyenda y rótulo
   // Equipos marcados en algún tablero: se agregan a la leyenda con su símbolo y código DGE
   const conEq = new Set(TABS.flatMap(t => equiposDe(r, t.tab).map(([k]) => k))),

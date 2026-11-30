@@ -571,7 +571,7 @@ function dsDibLeyenda(g, el, col, s, lw) {
     g.stroke();
   };
   // Texto que se achica si no cabe en su columna (ancho en mm)
-  const texto = (t, a, b, al, peso = "", ancho = 0) => {
+  const texto = (t, a, b, al, peso = "", ancho = 0, color = col) => {
     if (hp < 3) return;
     const [X, Y] = P(a, b);
     g.font = `${peso}${hp / 0.72}px Arial, sans-serif`;
@@ -580,23 +580,28 @@ function dsDibLeyenda(g, el, col, s, lw) {
     if (ancho && w > max) g.font = `${peso}${((hp / 0.72) * max) / w}px Arial, sans-serif`;
     g.textAlign = al;
     g.textBaseline = "middle";
-    g.fillStyle = col;
+    g.fillStyle = color;
     g.fillText(t, X, Y);
   };
+  // Cuadro técnico: banda del título rellena (con el texto en el color del fondo), marco y encabezado marcado
   const [X0, Y0] = P(0, 0);
+  g.fillStyle = col;
+  g.fillRect(X0, Y0, W * s, L.tit * m * s);
   g.strokeRect(X0, Y0, W * s, H * s);
   linea(0, L.tit, xw, L.tit);
+  g.lineWidth = lw * 1.8;
   linea(0, L.tit + L.cab, xw, L.tit + L.cab);
+  g.lineWidth = lw;
   /* Las notas (criterio del proyectista, tablero trifásico, tipos de luminaria) van al pie, a todo el ancho y sin
      columnas: no son símbolos */
   const nN = filas.some(f => f.nota) ? filas.findIndex(f => f.nota) : filas.length,
     yN = filas.length ? L.tit + L.cab + nN * L.fila : H / m;
   linea(x1, L.tit, x1, yN);
   linea(x2, L.tit, x2, yN);
-  texto(el.tit || "LEYENDA", xw / 2, L.tit / 2, "center", "700 ");
-  texto("SÍMBOLO", x1 / 2, L.tit + L.cab / 2, "center", "600 ", x1 - 2);
+  texto(el.tit || "LEYENDA", xw / 2, L.tit / 2, "center", "700 ", xw - 4, PL_FONDO);
+  texto("SÍMBOLO", x1 / 2, L.tit + L.cab / 2, "center", "600 ", x1 - 4);
   texto("DESCRIPCIÓN", x1 + 2, L.tit + L.cab / 2, "left", "600 ", L.w[1] - 4);
-  texto("CÓDIGO DGE", (x2 + xw) / 2, L.tit + L.cab / 2, "center", "600 ", L.w[2] - 2);
+  texto("CÓDIGO DGE", (x2 + xw) / 2, L.tit + L.cab / 2, "center", "600 ", L.w[2] - 5);
   filas.forEach((f, i) => {
     const y = L.tit + L.cab + i * L.fila,
       yc = y + L.fila / 2;

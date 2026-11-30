@@ -8,7 +8,11 @@ const postcss = require("postcss");
 const { raiz, archivosCss } = require("./estilos");
 
 // ex-jmg: estilo a color del expediente (ex-${estilo}); p-a, p-u, p-n: prioridad de las tareas de la agenda (p-${x.p})
-const CONSERVAR = new Set(["ex-f", "ex-formal", "ex-color", "ex-jmg", "p-a", "p-u", "p-n"]);
+const CONSERVAR = new Set([
+  ...["ex-f", "ex-formal", "ex-color", "ex-jmg", "p-a", "p-u", "p-n"],
+  // Muestras de los materiales (js/ventanas/materiales.js: mt-sw-${sw})
+  ...["mt-sw-metal", "mt-sw-pvc", "mt-sw-sap", "mt-sw-sel", "mt-sw-mixto", "mt-sw-toma1", "mt-sw-toma2"]
+]);
 const leer = f => fs.readFileSync(path.join(raiz, f), "utf8");
 const textos =
   leer("index.html") +
