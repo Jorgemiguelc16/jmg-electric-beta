@@ -181,6 +181,7 @@ function edMenuAbrir(e) {
     if (sel.length === 1 && s0.t === "sim") b("pcopiar", "Copiar sus propiedades");
     if (DS_PINCEL && sel.some(el => el.t === "sim")) b("ppegar", `Pegar las propiedades de «${esc(DS_PINCEL.n)}»`);
     b("reemplazar", "Buscar y reemplazar…", "Ctrl+H");
+    if (sel.some(el => el.t === "sim" && plArt(el.k)[0])) b("potencias", "Potencias del diseño…");
     sep();
     b("encuadrar", "Acercar a lo elegido");
     if (sel.length === 1 && sel[0].k === "tab") b("tablero", "Circuitos del tablero…");
@@ -214,6 +215,7 @@ function edMenuAbrir(e) {
       b("anterior", "Selección anterior", "", DS_ANT.length > 0);
       b("sincir", "Seleccionar lo que no tiene circuito");
       b("reemplazar", "Buscar y reemplazar…", "Ctrl+H");
+      b("potencias", "Potencias del diseño…");
       dsGrupos()
         .slice(0, 10)
         .forEach((g, i) => b("grp:" + i, `Grupo «${esc(g.n)}» (${g.ids.length})`));
@@ -642,6 +644,7 @@ function edMenuAccion(a) {
   if (a === "pcopiar") return dsCopiarProps(sel[0]);
   if (a === "ppegar") return dsPegarProps();
   if (a === "reemplazar") return brAbrir();
+  if (a === "potencias") return potencias(true);
   if (a === "encuadrar") {
     const bb = sel.map(dsBBox),
       x0 = Math.min(...bb.map(q => q[0])),
@@ -914,6 +917,8 @@ $("editor").addEventListener("click", e => {
   if (a === "rep" || a === "rmur") return dpIniciarRep(a);
   if (a === "metrado") return metAbrir();
   if (a === "calc") return dcAbrir();
+  if (a === "potencias") return potencias(true);
+  if (a === "reemplazar") return brAbrir();
   if (a === "lums") return lumAbrir();
   if (a === "muros") return murAbrir();
   if (a === "amb") return ambAbrir();

@@ -1122,4 +1122,68 @@ export default ({
       "document.querySelector('.welcome:not([hidden]) .vw-btn.def, .welcome:not([hidden]) .btn:not(.sec)')?.click(); 1"
     );
   });
+
+  prueba("Potencias del diseño: por tablero y circuito, grupos, salidas sueltas, marcar y aplicar", async ok => {
+    await ejemplo("uni");
+    await abrirPlano();
+    const R = await J(`(() => { const X = ${OX}, Y = ${OY};
+      const tb = dsAgregar({ t: "sim", k: "tab", x: X + 0.5, y: Y + 0.5, r: 0, capa: "E-TABLEROS", nom: "TG", nc: 2 }),
+        s = (k, x, cir, o = {}) => dsAgregar({ t: "sim", k, x: X + x, y: Y + 3, r: 0, capa: "E-ALUMBRADO", cir, tab: tb.id, ...o }).id;
+      return { tb: tb.id, a: s("luz", 1, "C-1"), b: s("luz", 2, "C-1"), c: s("luz", 3, "C-2", { p: 18 }), t: s("toma", 4, "C-2") }; })()`);
+    await ev("edCambio(); potencias(true); 1");
+    ok(
+      /TG/.test(await ev("$('poArbol').textContent")) &&
+        (await J("document.querySelectorAll('#poTabla tr.po-g').length")) === 3,
+      "árbol de tableros y circuitos; salidas agrupadas por artefacto y potencia"
+    );
+    // Un circuito: sus salidas
+    await ev(`document.querySelector('[data-poa="${R.tb}|C-1"]').click(); 1`);
+    ok((await J("poDelAlcance().length")) === 2, "el alcance de un circuito muestra solo sus salidas");
+    // Cambiar la potencia del grupo y aplicar
+    await ev(
+      `(i => { i.value = "15"; i.dispatchEvent(new Event("change", { bubbles: true })); })(document.querySelector("[data-pogv]")); 1`
+    );
+    ok(/→/.test(await ev("$('poRes').textContent")), "la carga conectada antes y después");
+    await ev("document.querySelector('[data-pob=apply]').click(); 1");
+    ok(
+      (await J(`["${R.a}", "${R.b}"].map(id => dsD().els.find(e => e.id === id).p).join()`)) === "15,15",
+      "cambiar la potencia de un grupo la pone a todas sus salidas"
+    );
+    // Todo el diseño: marcar el grupo de 18 W y volver a la de Parámetros
+    await ev(
+      `document.querySelector('[data-poa="*"]').click(); PO_MARC = new Set(["${R.c}"]); poRender(); document.querySelector('[data-pob=base]').click(); document.querySelector('[data-pob=ok]').click(); 1`
+    );
+    ok(
+      (await J(`dsD().els.find(e => e.id === "${R.c}").p ?? null`)) === null && (await ev("$('poDlg').hidden")),
+      "«Volver a la de su tipo o Parámetros» quita la potencia propia"
+    );
+    // Árbol: filtrar, plegar y «Ver en el plano»
+    await ev("potencias(true); 1");
+    await poner("#poFil", "C-2");
+    ok(
+      (await J(
+        "[...document.querySelectorAll('#poArbol .po-cir')].map(b => b.querySelector('b').textContent).join()"
+      )) === "C-2",
+      "el filtro deja solo los circuitos que coinciden"
+    );
+    await poner("#poFil", "");
+    await ev(`document.querySelector('[data-pop="${R.tb}"]').click(); 1`);
+    ok((await J("document.querySelectorAll('#poArbol .po-cir').length")) === 0, "un tablero se pliega");
+    await ev(
+      `document.querySelector('[data-pox="abrir"]').click(); document.querySelector('[data-poa="${R.tb}|C-2"]').click(); 1`
+    );
+    ok(
+      /2 salidas · 1 de alumbrado · 1 tomacorriente/.test(await ev("$('poCab').textContent")),
+      "resumen de lo que tiene el circuito"
+    );
+    await ev("document.querySelector('[data-pob=verplano]').click(); 1");
+    ok(
+      (await ev("$('poDlg').hidden")) && (await J("[...DS_SEL].sort().join()")) === [R.c, R.t].sort().join(),
+      "«Ver en el plano» elige sus salidas en el plano"
+    );
+    await clic('[data-ed="cancelar"]');
+    await ev(
+      "document.querySelector('.welcome:not([hidden]) .vw-btn.def, .welcome:not([hidden]) .btn:not(.sec)')?.click(); 1"
+    );
+  });
 };
