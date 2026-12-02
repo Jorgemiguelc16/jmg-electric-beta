@@ -33,7 +33,23 @@ function laDxf(conArq, partes) {
     z = laZona({ zona: "todo" }),
     cx = (z[0] + z[2]) / 2,
     cy = (z[1] + z[3]) / 2,
-    items = laGrabar({ cx, cy, s, zona: plExtUtil(), arq: conArq, colorArq: "color" }),
+    items = (() => {
+      // Los colores del diseño, para el fondo oscuro de AutoCAD
+      PL_DXF = true;
+      try {
+        return laGrabar({ cx, cy, s, zona: plExtUtil(), arq: conArq, colorArq: "color" });
+      } finally {
+        PL_DXF = false;
+      }
+    })(),
+    /* Color exacto (420), solo dentro del DXF del arquitecto y desde AutoCAD 2004; si no, el más cercano de los 255 */
+    tc = hex => {
+      const h = laHex(hex),
+        v = plRgb(h);
+      return partes === "exacto" && !v.every(x => x < 60) && !v.every(x => x > 250)
+        ? [420, parseInt(h.slice(1), 16)]
+        : [];
+    },
     Wc = plW() / 2,
     Hc = plH() / 2,
     // Del lienzo de grabación a las coordenadas del dibujo
@@ -84,16 +100,17 @@ function laDxf(conArq, partes) {
         col = laAci(it.col);
       if (it.circ && it.p.length > 20) {
         const r = f(it.circ[2] / s);
-        if (+r > 0) ent([0, "CIRCLE", 8, ly, 6, lt, 62, col, 10, f(X(it.circ[0])), 20, f(Y(it.circ[1])), 40, r]);
+        if (+r > 0)
+          ent([0, "CIRCLE", 8, ly, 6, lt, 62, col, ...tc(it.col), 10, f(X(it.circ[0])), 20, f(Y(it.circ[1])), 40, r]);
         return;
       }
       const P = it.p.map(p => [f(X(p[0])), f(Y(p[1]))]).filter(p => p[0] !== null && p[1] !== null);
       if (P.length < 2) return;
       if (P.length === 2 && !it.c) {
-        ent([0, "LINE", 8, ly, 6, lt, 62, col, 10, P[0][0], 20, P[0][1], 11, P[1][0], 21, P[1][1]]);
+        ent([0, "LINE", 8, ly, 6, lt, 62, col, ...tc(it.col), 10, P[0][0], 20, P[0][1], 11, P[1][0], 21, P[1][1]]);
         return;
       }
-      E.push(0, "POLYLINE", 8, ly, 6, lt, 62, col, 66, 1, 10, "0.0", 20, "0.0", 70, it.c ? 1 : 0);
+      E.push(0, "POLYLINE", 8, ly, 6, lt, 62, col, ...tc(it.col), 66, 1, 10, "0.0", 20, "0.0", 70, it.c ? 1 : 0);
       P.forEach(p => E.push(0, "VERTEX", 8, ly, 10, p[0], 20, p[1]));
       E.push(0, "SEQEND", 8, ly);
     } else if (it.t === "f") {
@@ -106,7 +123,7 @@ function laDxf(conArq, partes) {
             x = X(pp.circ[0]),
             y = Y(pp.circ[1]);
           if (!(r > 0) || f(x) === null || f(y) === null) return;
-          E.push(0, "POLYLINE", 8, ly, 62, col, 66, 1, 10, "0.0", 20, "0.0", 70, 1, 40, f(r), 41, f(r));
+          E.push(0, "POLYLINE", 8, ly, 62, col, ...tc(it.col), 66, 1, 10, "0.0", 20, "0.0", 70, 1, 40, f(r), 41, f(r));
           E.push(0, "VERTEX", 8, ly, 10, f(x - r / 2), 20, f(y), 42, "1.0");
           E.push(0, "VERTEX", 8, ly, 10, f(x + r / 2), 20, f(y), 42, "1.0");
           E.push(0, "SEQEND", 8, ly);
@@ -120,6 +137,7 @@ function laDxf(conArq, partes) {
             ly,
             62,
             col,
+            ...tc(it.col),
             10,
             f(X(p[0][0])),
             20,
@@ -155,6 +173,7 @@ function laDxf(conArq, partes) {
         ly,
         62,
         laAci(it.col),
+        ...tc(it.col),
         7,
         "JMG_ARIAL",
         10,
@@ -421,7 +440,7 @@ function laEntsModernos(E) {
         const v = val(g, c);
         return v === undefined ? [] : [c, v];
       }),
-    cab = (t, g) => [t, 8, val(g, 8), ...pick(g, [6, 62])];
+    cab = (t, g) => [t, 8, val(g, 8), ...pick(g, [6, 62, 420])];
   for (let k = 0; k < ents.length; k++) {
     const { t, g } = ents[k];
     if (t === "LINE")
@@ -532,12 +551,42 @@ function laOcultarBorrados(s) {
   }
   return { s: L.join(nl), n };
 }
+/* Capas de arquitectura eliminadas en la plataforma (EPL.capX): quedan apagadas en el archivo (color negativo en la
+   tabla de capas), sin quitar sus objetos; se recuperan encendiéndolas en AutoCAD */
+function laApagarCapas(s, nombres) {
+  const X = new Set(nombres.map(n => n.toUpperCase()));
+  if (!X.size) return s;
+  const nl = s.includes("\r\n") ? "\r\n" : "\n",
+    L = s.split(/\r?\n/),
+    de = t => t.replace(/\\U\+([0-9A-F]{4})/gi, (m, h) => String.fromCharCode(parseInt(h, 16)));
+  let en = false,
+    apagar = false,
+    iCol = -1;
+  const fin = () => {
+    if (en && apagar && iCol >= 0) L[iCol] = String(-Math.abs(parseInt(L[iCol], 10) || 7));
+    apagar = false;
+    iCol = -1;
+  };
+  for (let i = 0; i + 1 < L.length; i += 2) {
+    const c = L[i].trim(),
+      v = L[i + 1].trim();
+    if (c === "0") {
+      fin();
+      en = v === "LAYER";
+      if (v === "SECTION" && L[i + 3] && L[i + 3].trim() === "ENTITIES") break;
+    } else if (en && c === "2") apagar = X.has(de(v).toUpperCase());
+    else if (en && c === "62") iCol = i + 1;
+  }
+  return L.join(nl);
+}
 function laDxfCompleto(s, { esc = dsD().escala, hojas = [], op = {} } = {}) {
   if (s.startsWith("AutoCAD Binary DXF")) return null;
   const ob = laOcultarBorrados(s);
-  s = ob.s;
+  s = laApagarCapas(ob.s, EPL.capX || []);
   const ltsA = +(/\$LTSCALE\s*\r?\n\s*40\s*\r?\n\s*([-\d.eE]+)/.exec(s) || [])[1] || 1,
-    { E, capas } = laCon(esc, null, () => laDxf(false, true)),
+    { E, capas } = laCon(esc, null, () =>
+      laDxf(false, ((/\$ACADVER\s*\r?\n\s*1\s*\r?\n\s*(AC\d+)/.exec(s) || [])[1] || "") >= "AC1018" ? "exacto" : true)
+    ),
     u = esc / 1000 / EPL.f,
     ents = laEntsModernos(E),
     cps = [...capas, ...(ob.n ? [["JMG-ARQ-BORRADO", -8, 1]] : [])];

@@ -171,6 +171,10 @@ function planoValido(v) {
     ...(Array.isArray(v.noduchas) && v.noduchas.length
       ? { noduchas: [...new Set(v.noduchas.filter(i => Number.isInteger(i) && i >= 0 && i < 1e7))].slice(0, 5000) }
       : {}),
+    // Capas de la arquitectura eliminadas (siempre ocultas; el archivo no cambia)
+    ...(Array.isArray(v.capX) && v.capX.length
+      ? { capX: [...new Set(v.capX.filter(x => typeof x === "string"))].slice(0, 5000) }
+      : {}),
     // Objetos de la arquitectura borrados de la vista (su número de objeto en el DXF; el archivo no cambia)
     ...(Array.isArray(v.borr) && v.borr.length
       ? { borr: [...new Set(v.borr.filter(i => Number.isInteger(i) && i >= 0 && i < 1e7))].slice(0, 500000) }
@@ -425,6 +429,17 @@ function disValido(v) {
     ...(v.nsal === true ? { nsal: true } : {}),
     // Tuberías a interruptor con el color de siempre (por defecto, con su color propio)
     ...(v.intCol === false ? { intCol: false } : {}),
+    // Colores de los circuitos («tablero|circuito» → color) y con qué se colorea el diseño (js/editor/colores.js)
+    ...(["capa", "tipo", "cir"].includes(v.color) ? { color: v.color } : {}),
+    ...(v.colCir && typeof v.colCir === "object"
+      ? (() => {
+          const L = Object.entries(v.colCir)
+            .filter(([k, c]) => k.length < 80 && /^[^|<>]+\|[^|<>]+$/.test(k) && /^#[0-9a-f]{6}$/i.test(c))
+            .slice(0, 5000)
+            .map(([k, c]) => [k, c.toLowerCase()]);
+          return L.length ? { colCir: Object.fromEntries(L) } : {};
+        })()
+      : {}),
     // Catálogo de luminarias del proyecto: tipo (L1, L2…), descripción, potencia, control y si es de emergencia
     ...(Array.isArray(v.lums) && v.lums.length
       ? {

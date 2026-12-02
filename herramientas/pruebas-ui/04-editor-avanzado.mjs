@@ -453,6 +453,21 @@ export default ({
         /Medidor → TG[\s\S]*del plano/.test(await ev("$('dcC').textContent")),
       "ventana de datos: los tres circuitos y el alimentador del plano"
     );
+    // Secciones: cada tablero en la suya; «Ver» lleva a la vista del plano sin cerrar la ventana
+    await ev(
+      "document.querySelector('#dcNav .dc-tb').click(); document.querySelector('#dcC section:not([hidden]) [data-dcv]').click(); 1"
+    );
+    ok(
+      (await ev("DC_TAB")) === "ver" &&
+        !(await ev("$('dcDlg').hidden")) &&
+        (await J(
+          "(c => { const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 0; i < d.length; i += 16) if (d[i + 2] > 190 && d[i] < 90) n++; return n; })($('dcCan'))"
+        )) > 20,
+      "«Ver en el plano» es una sección propia con los elementos resaltados"
+    );
+    await ev("$('dcC').querySelector('[data-dc=ir]').click(); 1");
+    ok((await ev("$('dcDlg').hidden")) && (await J("DS_SEL.size")) > 1, "«Ir al plano» cierra la ventana y los elige");
+    await ev("dcAbrir(); 1");
     await ev("$('dcUsar').value = '1'; $('dcUsar').dispatchEvent(new Event('change', { bubbles: true })); 1");
     await esperar(120);
     ok((await ev("PROY.calPlano")) === "1", "«Calcular con el diseño» activado en el proyecto");
@@ -1186,4 +1201,130 @@ export default ({
       "document.querySelector('.welcome:not([hidden]) .vw-btn.def, .welcome:not([hidden]) .btn:not(.sec)')?.click(); 1"
     );
   });
+
+  prueba("Lámina de todo el diseño: las plantas juntas, con su nombre y sin símbolos encimados", async ok => {
+    await ejemplo("uni");
+    await abrirPlano();
+    // Dos plantas muy separadas (como en un archivo de arquitectura con varios pisos)
+    const r = await J(`(() => { const X = ${OX}, Y = ${OY};
+      EPL.plantas = [{ n: "1er piso", x0: X - 1, y0: Y - 1, x1: X + 11, y1: Y + 9 }, { n: "2do piso", x0: X + 199, y0: Y - 1, x1: X + 211, y1: Y + 9 }];
+      [2, 202].forEach(dx => dsAgregar({ t: "sim", k: "luz", x: X + dx, y: Y + 4, r: 0, capa: "E-ALUMBRADO" }));
+      dsAgregar({ t: "sim", k: "luz", x: X + 100, y: Y + 4, r: 0, capa: "E-ALUMBRADO" });
+      const l = laSvg({ ...LA_DEF, zona: "todo" });
+      return [l.esc, l.svg.includes("PLANTA 1ER PISO") && l.svg.includes("PLANTA 2DO PISO"), l.aviso, laPartes({ ...LA_DEF, zona: "todo" }).length]; })()`);
+    ok(r[0] <= 75 && r[1], "las plantas van juntas, cada una con su nombre, a una escala de plano");
+    ok(/1 elemento fuera de las plantas/.test(r[2]) && r[3] === 1, "avisa lo que queda fuera de las plantas");
+    await clic('[data-ed="cancelar"]');
+    await ev(
+      "document.querySelector('.welcome:not([hidden]) .vw-btn.def, .welcome:not([hidden]) .btn:not(.sec)')?.click(); 1"
+    );
+  });
+
+  prueba("Capas: eliminar las de arquitectura (varias, desactivadas y clic derecho), restaurar y DXF", async ok => {
+    await ejemplo("uni");
+    await abrirPlano();
+    await clic('#editor [data-pl="capas"]');
+    const filas = () => J("[...document.querySelectorAll('#caTabla tr[data-caa]')].map(x => x.dataset.caa)");
+    const F = await filas(),
+      vis = await J("Object.keys(PL_MOD.capas).filter(n => PL_MOD.capas[n].n && !EPL.ocultas.includes(n))");
+    // Desactivadas: las dos que el archivo trae apagadas
+    await clic("#caApag");
+    ok(
+      (await filas()).length === F.length - 2 && (await J("EPL.capX.sort().join()")) === "CONGELADA,OCULTA",
+      "«Eliminar desactivadas» las quita todas de una vez"
+    );
+    // Varias con Ctrl y Eliminar
+    const [a, b] = vis;
+    await ev(
+      `["${a}", "${b}"].forEach((n, i) => [...document.querySelectorAll("#caTabla tr[data-caa]")].find(x => x.dataset.caa === n).querySelector(".ca-nom").dispatchEvent(new MouseEvent("click", { bubbles: true, ctrlKey: i > 0 }))); 1`
+    );
+    ok((await ev("$('caDel').textContent")) === "Eliminar (2)", "Ctrl + clic elige varias capas");
+    await clic("#caDel");
+    ok(
+      (await filas()).length === F.length - 4 && (await J(`["${a}", "${b}"].every(n => EPL.ocultas.includes(n))`)),
+      "se eliminan las elegidas, también las del plano de arquitectura"
+    );
+    await clic('[data-ca="todas"]');
+    ok((await J("EPL.ocultas.length")) === 4, "«Mostrar todas» no trae de vuelta las eliminadas");
+    ok((await J("planoValido({ ...EPL }).capX.length")) === 4, "se guardan con el proyecto");
+    // DXF: apagadas en la tabla de capas
+    ok(
+      await J(
+        `(() => { const s = ["0","SECTION","2","TABLES","0","LAYER","2","${a}","70","0","62","3","0","LAYER","2","X1","62","5","0","ENDSEC","0","EOF",""].join("\\n"), r = laApagarCapas(s, ["${a}"]).split("\\n"); return r[11] === "-3" && r[17] === "5"; })()`
+      ),
+      "en el DXF quedan apagadas (las demás no cambian)"
+    );
+    await clic("#caRest");
+    ok((await filas()).length === F.length && !(await J("!!EPL.capX")), "«Restaurar eliminadas» las devuelve");
+    await clic('[data-ca="cerrar"]');
+    await clic('[data-ed="cancelar"]');
+    await ev(
+      "document.querySelector('.welcome:not([hidden]) .vw-btn.def, .welcome:not([hidden]) .btn:not(.sec)')?.click(); 1"
+    );
+  });
+
+  prueba(
+    "Colores de circuitos: elegir, paletas, mismos en todos, colores propios, lámina, DXF y guardado",
+    async ok => {
+      await ejemplo("uni");
+      await abrirPlano();
+      const R = await J(`(() => { const X = ${OX}, Y = ${OY},
+      tab = (x, nom) => dsAgregar({ t: "sim", k: "tab", x: X + x, y: Y + 0.5, r: 0, capa: "E-TABLEROS", nom, nc: 2 }).id,
+      a = tab(0.5, "TD-1"), b = tab(8, "TD-2"),
+      l = dsAgregar({ t: "sim", k: "luz", x: X + 3, y: Y + 4, r: 0, capa: "E-ALUMBRADO", cir: "C-1", tab: a, col: "#123456" }).id;
+      return { a, b, l }; })()`);
+      await ev("edCambio(); 1");
+      await clic('#editor [data-pl="capas"]');
+      await clic('[data-cct="cir"]');
+      ok(
+        (await J("document.querySelectorAll('#ccLista [data-ccc]').length")) === 4 && (await ev("$('caPane').hidden")),
+        "pestaña con los circuitos de cada tablero"
+      );
+      await poner(`[data-ccc="${R.a}|C-1"]`, "#ffd400");
+      const col = () => J(`dsColorEl(dsD().els.find(e => e.id === "${R.l}"), dsCapa("E-ALUMBRADO"))`);
+      ok((await col()) === "#123456", "un color propio manda sobre el del circuito");
+      await clic("#ccPropios");
+      ok(
+        (await col()) === "#ffd400" && (await ev("dsModoCol()")) === "cir",
+        "al quitarlo, sigue el color del circuito"
+      );
+      // Los mismos en todos los tableros
+      await poner("#ccTab", R.a);
+      await clic("#ccIgual");
+      ok((await J(`dsColCir("C-1", "${R.b}")`)) === "#ffd400", "los mismos colores en todos los tableros");
+      // AutoCAD: el color exacto; en papel, más oscuro para que se lea
+      ok(
+        (await J("ccComo('#ffd400', true)")) === "#ffd400" && (await J("ccComo('#ffd400', false)")) !== "#ffd400",
+        "en AutoCAD sale el color elegido; en papel se oscurece si es muy claro"
+      );
+      ok(
+        (await J("laDxf(false, 'exacto').E.some((v, i, E) => v === 420 && E[i + 1] === 0xffd400)")) &&
+          !(await J("laDxf(false, true).E.includes(420)")),
+        "el DXF lleva el color exacto (y el más cercano en versiones antiguas)"
+      );
+      ok(
+        (await J(
+          "(() => { PL_DXF = true; const h = plColorDis('#14304f'); PL_DXF = false; return plLum(plRgb(h)); })()"
+        )) > 0.5,
+        "los demás colores oscuros se aclaran en AutoCAD"
+      );
+      await poner("#ccPal", "vivos");
+      ok(
+        (await J(`dsColCir("C-2", "${R.a}")`)) === "#ffd400" &&
+          (await J("Object.keys(disValido(JSON.parse(JSON.stringify(EPL.dis))).colCir).length")) === 4,
+        "paleta aplicada al tablero elegido; se guarda con el proyecto"
+      );
+      await ev(`dsRenumerar(dsD().els.find(e => e.id === "${R.a}"), { "C-1": "C-2", "C-2": "C-1" }); 1`);
+      ok(
+        (await J(`dsColCir("C-1", "${R.a}")`)) === "#ffd400",
+        "al reordenar los circuitos, cada uno conserva su color"
+      );
+      await clic('[data-cct="capas"]');
+      await clic('[data-ca="cerrar"]');
+      await clic('[data-ed="cancelar"]');
+      await ev(
+        "document.querySelector('.welcome:not([hidden]) .vw-btn.def, .welcome:not([hidden]) .btn:not(.sec)')?.click(); 1"
+      );
+    }
+  );
 };

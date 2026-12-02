@@ -24,7 +24,7 @@ function dsCinta() {
   $("dsPaso").value = String(DSU.paso);
   $("dsAlinear").checked = DSU.alinear;
   $("dsGiro").value = String(DSU.giro || 0);
-  $("dsColor").value = DSU.color;
+  $("dsColor").value = dsModoCol();
   $("dsMarcas").checked = DSU.marcas;
   $("dsMarcaEst").value = DSU.marcaEst === "recta" ? "recta" : "incl";
   $("dsCalido").value = String(DSU.calido || 0);
@@ -103,6 +103,10 @@ $("dsColor").addEventListener("change", e => {
   DSU.color = ["capa", "tipo", "cir"].includes(e.target.value) ? e.target.value : "tipo";
   e.target.blur();
   dsGuardarPref();
+  if (dsD() && dsD().color) {
+    dsD().color = DSU.color;
+    edCambio();
+  }
   dsResumen();
   plDibujar();
 });

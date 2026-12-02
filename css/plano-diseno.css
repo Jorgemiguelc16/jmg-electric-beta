@@ -1125,15 +1125,156 @@ input.del-plano,
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
-.dc-como {
-  margin: 12px 0 4px;
-  border-top: 1px solid var(--dl-line, #e2e5ea);
-  padding-top: 6px;
+/* Datos para el cálculo: secciones a la izquierda y la vista del plano */
+.dc-marco {
+  display: flex;
+  flex: 1;
+  min-height: 0;
 }
-.dc-como summary {
+.dc-nav {
+  width: 196px;
+  flex: none;
+  overflow: auto;
+  padding: 8px;
+  border-right: 1px solid var(--dl-grid2);
+  background: var(--dl-bar);
+}
+.dc-nav p {
+  margin: 10px 8px 4px;
+  color: var(--dl-ink2);
+  font: 600 10px var(--f-body);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.dc-nav button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: var(--dl-ink);
+  text-align: left;
+  font: 12.5px var(--f-body);
   cursor: pointer;
-  color: var(--dl-ink2, #3d4752);
-  font: 600 12px var(--f-body);
+}
+.dc-nav button i {
+  width: 16px;
+  color: var(--dl-ink2);
+  font-style: normal;
+  text-align: center;
+}
+.dc-nav button span {
+  flex: 1;
+  min-width: 0;
+}
+.dc-nav button em {
+  color: var(--dl-ink2);
+  font: 10.5px var(--f-body);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.dc-nav button em.bad {
+  padding: 0 6px;
+  border-radius: 8px;
+  background: #c77700;
+  color: #fff;
+}
+.dc-nav button:hover {
+  background: var(--dl-hover);
+}
+.dc-nav button[aria-selected="true"] {
+  background: color-mix(in srgb, var(--dl-acc) 13%, var(--dl-cell));
+  box-shadow: inset 3px 0 0 var(--dl-acc);
+  font-weight: 600;
+}
+.dc-cuerpo section {
+  padding: 4px 6px 10px;
+}
+.dc-cuerpo section[data-dcs="ver"]:not([hidden]) {
+  height: 100%;
+  padding: 0;
+}
+.dc-cuerpo section > h4:first-child {
+  margin-top: 2px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--dl-grid2);
+  font-size: 15px;
+}
+.dc-cuerpo .dc-t td {
+  padding: 5px 8px;
+}
+.dc-cuerpo .dc-t tfoot td {
+  border-top: 1px solid var(--dl-edge);
+  background: var(--dl-alt);
+  font-weight: 600;
+}
+.dc-ver {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+.dc-vb {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding: 4px 0 8px;
+  font: 12px var(--f-body);
+  color: var(--dl-ink2);
+}
+.dc-vb select {
+  margin-left: 6px;
+  max-width: 220px;
+}
+.dc-vsel {
+  color: var(--dl-acc);
+  font-weight: 600;
+}
+.dc-vc {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  border: 1px solid var(--dl-grid2);
+}
+.dc-vc canvas {
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+  object-fit: contain;
+  background: #fff;
+}
+.dc-vc aside {
+  width: 210px;
+  flex: none;
+  overflow: auto;
+  padding: 10px;
+  border-left: 1px solid var(--dl-grid2);
+  background: var(--dl-bar);
+  color: var(--dl-ink);
+  font: 12px var(--f-body);
+}
+.dc-vc aside b,
+.dc-vc aside span {
+  display: block;
+}
+.dc-vc ul {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.dc-vc li {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 0;
+  border-top: 1px solid var(--dl-grid);
+}
+.dc-vc li em {
+  font-style: normal;
+  font-weight: 600;
 }
 /* Sin las flechas propias del campo numérico: ya están los botones − y + */
 .ta-num input::-webkit-outer-spin-button,
@@ -2135,4 +2276,114 @@ input.del-plano,
 }
 .po-res .po-nuevo {
   color: var(--dl-acc);
+}
+/* Administrador de capas: pestañas y colores de circuitos (js/editor/colores.js) */
+.ca-pest {
+  display: flex;
+  gap: 2px;
+  padding: 6px 10px 0;
+  border-bottom: 1px solid var(--dl-grid2);
+  background: var(--dl-bg);
+}
+.ca-pest button {
+  padding: 6px 14px;
+  border: 1px solid transparent;
+  border-bottom: 0;
+  border-radius: 5px 5px 0 0;
+  background: none;
+  color: var(--dl-ink2);
+  font: 12.5px var(--f-body);
+  cursor: pointer;
+}
+.ca-pest button[aria-selected="true"] {
+  border-color: var(--dl-grid2);
+  background: var(--dl-cell);
+  color: var(--dl-ink);
+  font-weight: 600;
+}
+.ca-pane:not([hidden]) {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+.cc-lista {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 10px 14px;
+  background: var(--dl-cell);
+}
+.cc-t {
+  margin-bottom: 16px;
+}
+.cc-t h4 {
+  margin: 0 0 4px;
+  color: var(--dl-ink);
+  font: 600 13.5px var(--f-body);
+}
+.cc-t h4 small,
+.cc-t td small {
+  margin-left: 8px;
+  color: var(--dl-ink2);
+  font-weight: 400;
+}
+.cc-t table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.cc-t th,
+.cc-t td {
+  padding: 4px 8px;
+  border-bottom: 1px solid var(--dl-grid);
+  background: none;
+  color: var(--dl-ink);
+  text-align: left;
+  font: 12px var(--f-body);
+}
+.cc-t th {
+  background: var(--dl-th);
+  color: var(--dl-ink2);
+  font-weight: 600;
+}
+.cc-t .n {
+  text-align: right;
+}
+.cc-t input[type="color"] {
+  width: 44px;
+  height: 24px;
+  padding: 1px;
+  cursor: pointer;
+}
+.cc-mu {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  width: 110px;
+  padding: 4px 8px;
+  border: 1px solid var(--dl-grid2);
+  border-radius: 3px;
+}
+.cc-mu i {
+  flex: 1;
+  height: 2px;
+}
+.cc-mu b {
+  font: 600 12px var(--f-body);
+}
+.cc-ac {
+  text-align: right !important;
+}
+.cc-ac .vw-btn {
+  margin-left: 6px;
+  padding: 1px 8px;
+  font-size: 11px;
+}
+.cc-av {
+  color: #c77700;
+  font-size: 11.5px;
+}
+.cc-vacio {
+  color: var(--dl-ink2);
+  font: italic 12px var(--f-body);
 }

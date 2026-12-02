@@ -4,11 +4,16 @@
    cargan en orden desde index.html (ver GUIA-DEL-CODIGO.md). */
 /* ---------- Datos del diseño para el cálculo (planoCalc, js/calculo/calculo-plano.js) ---------- */
 const DC_VW = ventanaMovil(document.querySelector("#dcDlg .vw"), "jmg-electric-datos-calculo", {
-  w: 1000,
-  h: 600,
-  minW: 520,
-  minH: 320
+  w: 1160,
+  h: 680,
+  minW: 720,
+  minH: 400
 });
+/* Secciones de la ventana (DC_TAB, la elegida): resumen, cada tablero, alimentadores, áreas, cargas especiales,
+   avisos y cómo se mide. «Ver en el plano» es una sección propia: una vista del plano con lo elegido resaltado
+   (un tablero, un circuito o los elementos de un aviso, DC_VER), sin cerrar la ventana. */
+let DC_TAB = "res",
+  DC_VER = { tab: "", cir: "", ids: null, t: "" };
 // Qué hacer con cada aviso
 const DC_AYUDA = {
   pot: "Escriba su potencia en Propiedades (o la de su tipo de luminaria).",
@@ -244,6 +249,8 @@ function dcAvisos() {
 function dcAbrir() {
   if (!EPL || !PL_MOD) return toast("Primero abra el plano de arquitectura en DXF");
   dsAsegurar();
+  DC_TAB = "res";
+  DC_VER = { tab: "", cir: "", ids: null, t: "" };
   $("dcDlg").hidden = false;
   vwFondo();
   DC_VW.abrir();
@@ -254,6 +261,111 @@ function dcCerrar() {
   vwFondo();
 }
 let DC_AV = [];
+const DC_ESCRIBIR = `<p class="dc-nota"><button type="button" class="vw-btn" data-dc="escribir">Escribir en el plano los conductores y diámetros del cálculo</button> Pone en cada tubería sus conductores (fases, neutros y tierra), sus secciones y el diámetro de la tubería según todos los circuitos que lleva (40 % de ocupación). En el tramo que comparten varios alimentadores (del banco a una caja de paso, un montante), los de todos ellos, cada uno con su conductor de protección (criterio del proyectista). En las tuberías de los interruptores, sus retornos (criterio: unipolar 2, doble o de tres vías 3, de cuatro vías 4 conductores, sin tierra).</p>`;
+/* ---------- Ver en el plano ----------
+   Elementos que se resaltan: los de un aviso o enlace (DC_VER.ids) o las salidas del tablero y circuito elegidos */
+function dcVerIds() {
+  if (DC_VER.ids) return DC_VER.ids;
+  return dsD()
+    .els.filter(
+      e =>
+        (e.id === DC_VER.tab && !DC_VER.cir) ||
+        (e.t === "sim" &&
+          plArt(e.k)[0] &&
+          (!DC_VER.tab || e.tab === DC_VER.tab) &&
+          (!DC_VER.cir || e.cir === DC_VER.cir) &&
+          e.tab)
+    )
+    .map(e => e.id);
+}
+function dcVerHtml(tabs) {
+  const tb = tabs.find(t => t.id === DC_VER.tab),
+    ids = new Set(dcVerIds()),
+    els = dsD().els.filter(e => ids.has(e.id)),
+    cta = new Map(),
+    nom = t => dsNomTipo(dsTipo(t));
+  let w = 0;
+  els.forEach(e => {
+    cta.set(nom(e), (cta.get(nom(e)) || 0) + 1);
+    if (e.t === "sim" && plArt(e.k)[0]) w += dsPotEl(e) || 0;
+  });
+  return (
+    `<div class="dc-ver"><div class="dc-vb"><label>Tablero<select id="dcVT"><option value="">Todos</option>${tabs.map(t => `<option value="${t.id}"${t.id === DC_VER.tab ? " selected" : ""}>${esc(t.nom)}</option>`).join("")}</select></label>` +
+    `<label>Circuito<select id="dcVC"${tb ? "" : " disabled"}><option value="">Todos</option>${tb ? tb.circs.map(q => `<option${q.cir === DC_VER.cir ? " selected" : ""} value="${q.cir}">${q.cir}${q.desc ? " · " + esc(q.desc) : ""}</option>`).join("") : ""}</select></label>` +
+    (DC_VER.ids ? `<span class="dc-vsel">${esc(DC_VER.t || "Lo elegido")}</span>` : "") +
+    `<span class="ca-sep"></span><button type="button" class="vw-btn" data-dc="ir"${els.length ? "" : " disabled"} title="Cierra la ventana y elige estos elementos en el editor">Ir al plano</button></div>` +
+    `<div class="dc-vc"><canvas id="dcCan" aria-label="Vista del plano"></canvas><aside><b>${els.length} elemento${els.length === 1 ? "" : "s"}</b>${w ? `<span>${fmt(w, 0)} W conectados</span>` : ""}<ul>${[...cta].map(([t, n]) => `<li>${esc(t)}<em>${n}</em></li>`).join("")}</ul></aside></div></div>`
+  );
+}
+// Dibuja el plano (arquitectura en gris y el diseño) alrededor de lo elegido, con cada elemento resaltado
+function dcVista() {
+  const cv = $("dcCan");
+  if (!cv || !PL_MOD) return;
+  const ids = new Set(dcVerIds()),
+    els = dsD().els.filter(e => ids.has(e.id)),
+    W = plW(),
+    H = plH();
+  cv.width = W;
+  cv.height = H;
+  const g = cv.getContext("2d");
+  g.fillStyle = "#ffffff";
+  g.fillRect(0, 0, W, H);
+  const bb = els.map(dsBBox),
+    z = bb.length
+      ? [
+          Math.min(...bb.map(b => b[0])),
+          Math.min(...bb.map(b => b[1])),
+          Math.max(...bb.map(b => b[2])),
+          Math.max(...bb.map(b => b[3]))
+        ]
+      : plExtUtil(),
+    m = Math.max((z[2] - z[0]) * 0.08, (z[3] - z[1]) * 0.08, 2 / EPL.f),
+    vPLV = { ...PLV },
+    vOsc = PL_OSCURO,
+    vFondo = PL_FONDO,
+    vCol = new Map(PL_COL),
+    vSuel = DSU.sueltos;
+  try {
+    Object.assign(PLV, {
+      cx: (z[0] + z[2]) / 2,
+      cy: (z[1] + z[3]) / 2,
+      s: Math.min(W / (z[2] - z[0] + 2 * m), H / (z[3] - z[1] + 2 * m))
+    });
+    PL_OSCURO = false;
+    PL_FONDO = "#ffffff";
+    PL_COL.clear();
+    DS_EXPORT = true;
+    DSU.sueltos = false;
+    const [x0, y0] = plADib(0, H),
+      [x1, y1] = plADib(W, 0);
+    laArq(g, [x0, y0, x1, y1], "gris");
+    g.globalAlpha = 0.45;
+    dsPintar(g);
+    g.globalAlpha = 1;
+    els.forEach(e => {
+      const [X, Y] = plAPant(...dpCentro(e)),
+        b = dsBBox(e),
+        r = Math.max(9, Math.min(26, (Math.max(b[2] - b[0], b[3] - b[1]) / 2) * PLV.s * 1.3));
+      g.beginPath();
+      if (e.k === "tab") g.rect(X - r, Y - r, 2 * r, 2 * r);
+      else g.arc(X, Y, r, 0, 2 * Math.PI);
+      g.fillStyle = "rgba(31, 111, 214, 0.22)";
+      g.fill();
+      g.lineWidth = 2.5;
+      g.setLineDash([]);
+      g.strokeStyle = e.k === "tab" ? "#c62828" : "#1f6fd6";
+      g.stroke();
+    });
+  } finally {
+    Object.assign(PLV, vPLV);
+    PL_OSCURO = vOsc;
+    PL_FONDO = vFondo;
+    PL_COL.clear();
+    vCol.forEach((v, k) => PL_COL.set(k, v));
+    DS_EXPORT = false;
+    DSU.sueltos = vSuel;
+  }
+}
 function dcRender() {
   if ($("dcDlg").hidden) return;
   const { R, noms } = dcDatos(),
@@ -271,6 +383,12 @@ function dcRender() {
       ? `El cálculo usa el diseño aplicado: <button type="button" class="linkbtn" data-dc="aplicar">aplique los cambios</button> para actualizarlo.`
       : "El cálculo usa este diseño.";
   let h = "";
+  // Secciones: [clave, título, dato al costado, contenido, estado]; cierra() guarda lo escrito hasta aquí
+  const S = [],
+    cierra = (k, t, n = "", est = "") => {
+      if (h) S.push([k, t, n, h, est]);
+      h = "";
+    };
   const tabs = R ? R.tabs : [],
     cr = R ? dcCruce(R, noms) : null,
     ar = R && MODE === "multi" ? dcAreasEdificio(R) : null;
@@ -293,23 +411,34 @@ function dcRender() {
       `</div>`;
     h += cr.html;
   }
+  let pieRes = "";
+  if (L) pieRes = DC_ESCRIBIR;
   if (!tabs.length)
     h +=
       '<p class="rev-ok">El diseño aún no tiene tableros. Ponga el tablero (Biblioteca › Tableros y medición), defina sus circuitos con doble clic y saque las tuberías desde sus salidas.</p>';
+  h += pieRes;
+  cierra("res", "Resumen", cr ? `${cr.np}/${cr.nt}` : "");
   tabs.forEach(tb => {
     const dep = MODE === "multi" && Number.isInteger(tb.dep) ? tipos[tb.dep] : null,
       en = dep || noms.includes(tb.nom),
       dm = R.desdeMed[tb.id];
-    h += `<h4>${esc(tb.nom)}${tb.fs ? ` <small>${tb.fs === 3 ? "trifásico" : "monofásico"}</small>` : ""}<small class="${en ? "" : "bad"}">${dep ? `departamento ${esc(dep.nombre || "")}${tb.depAuto ? " (el único tipo)" : ""}` : en ? "en el cálculo" : MODE === "multi" ? "elija su tipo de departamento con doble clic" : `no está en el cálculo (${noms.join(", ")})`}</small>${dm && tb.nom !== "TG" ? `<small>desde el medidor: ${m(dm.L)} m</small>` : ""} ${ver([tb.id])}</h4>`;
+    h += `<h4>${esc(tb.nom)}${tb.fs ? ` <small>${tb.fs === 3 ? "trifásico" : "monofásico"}</small>` : ""}<small class="${en ? "" : "bad"}">${dep ? `departamento ${esc(dep.nombre || "")}${tb.depAuto ? " (el único tipo)" : ""}` : en ? "en el cálculo" : MODE === "multi" ? "elija su tipo de departamento con doble clic" : `no está en el cálculo (${noms.join(", ")})`}</small>${dm && tb.nom !== "TG" ? `<small>desde el medidor: ${m(dm.L)} m</small>` : ""} ${ver([tb.id, ...tb.circs.flatMap(q => q.sal.map(o => o.id))], "Ver en el plano")}</h4>`;
+    const fin = () =>
+      cierra(
+        "t:" + tb.id,
+        esc(tb.nom),
+        tb.circs.length ? `${fmt(tb.circs.reduce((s, q) => s + q.P, 0) / 1000, 2)} kW` : "",
+        en ? "ok" : "bad"
+      );
     if (!tb.circs.length) {
       h +=
         MODE === "multi" && tb.nom === "TG"
           ? '<p class="dc-nota">Tablero general del edificio: alimenta el banco de medidores y los servicios generales; sus circuitos propios son opcionales.</p>'
           : '<p class="dc-nota">Sin circuitos con carga: defina sus circuitos con doble clic y conecte las salidas.</p>';
-      return;
+      return fin();
     }
     h +=
-      `<table class="dc-t"><thead><tr><th>Circuito</th><th>Tipo</th><th>Salidas</th><th>Carga conectada</th><th>Hasta la salida más alejada</th><th>Agrupados</th>${L ? "<th>ΔV total</th>" : ""}</tr></thead><tbody>` +
+      `<table class="dc-t"><thead><tr><th>Circuito</th><th>Tipo</th><th class="n">Salidas</th><th class="n">Carga conectada</th><th class="n">Hasta la salida más alejada</th><th class="n">Agrupados</th>${L ? '<th class="n">ΔV total</th>' : ""}</tr></thead><tbody>` +
       tb.circs
         .map(q => {
           const qq = L && L.circ.find(x => x.src && x.src.t === "plano" && x.src.tab === tb.id && x.src.cir === q.cir),
@@ -318,7 +447,11 @@ function dcRender() {
           return `<tr><td><b>${q.cir}</b>${q.desc ? `<small>${esc(q.desc)}</small>` : ""}</td><td>${PL_TCIR[q.tipo]}${q.auto ? "<small>automático</small>" : ""}</td><td class="n"><button type="button" class="linkbtn" data-dcv="${q.sal.map(o => o.id).join(",")}" title="Elige y muestra sus salidas">${q.n}</button></td><td class="n">${fmt(q.P, 0)} W<small>${[pd ? `${pd} con la de Parámetros` : "", tp.length ? `tipo ${tp.join(", ")}` : ""].filter(Boolean).join(" · ")}</small></td><td class="n${q.est ? " bad" : ""}">${q.lej ? `<button type="button" class="linkbtn" data-dcv="${q.lej}" title="Ver la salida más alejada">${m(q.L)} m</button>` : `${m(q.L)} m`}<small>${q.est ? "estimada: hay salidas sin tubería" : `${m(q.Lh)} tubería + ${m(q.Lv)} vertical`}</small></td><td class="n">${q.ng}<small>Tabla 5C: ${fmt(fa5C(q.ng), 2)}</small></td>${L ? `<td class="n ${qq && qq.ok ? "ok" : "bad"}">${qq ? m(qq.dVt) + " %" : "—"}</td>` : ""}</tr>`;
         })
         .join("") +
-      "</tbody></table>";
+      `</tbody><tfoot><tr><td>Total</td><td>${tb.circs.length} circuitos</td><td class="n">${tb.circs.reduce((s, q) => s + q.n, 0)}</td><td class="n">${fmt(
+        tb.circs.reduce((s, q) => s + q.P, 0),
+        0
+      )} W</td><td></td><td></td>${L ? "<td></td>" : ""}</tr></tfoot></table>`;
+    fin();
   });
   // Alimentadores
   if (tabs.length) {
@@ -361,6 +494,7 @@ function dcRender() {
             .join("")) +
       "</tbody></table>";
   }
+  cierra("ali", "Alimentadores");
   // Áreas del edificio: por tipo
   if (ar) h += `<h4>Áreas por tipo<small>las que entran a la máxima demanda de cada tipo</small></h4>` + ar.h;
   // Áreas por piso (vivienda y otros usos)
@@ -387,6 +521,7 @@ function dcRender() {
     if (faltan > 0 && MODE === "uni")
       h += `<p class="dc-nota">El plano tiene áreas hasta el ${dpNomPiso(max)}; el cálculo tiene ${pisos.length + 1} piso${pisos.length ? "s" : ""}. <button type="button" class="linkbtn" data-dc="pisos">Agregar ${faltan} piso${faltan > 1 ? "s" : ""} al cálculo</button></p>`;
   }
+  cierra("are", "Áreas", ar && ar.n ? String(ar.n) : "", ar && ar.n ? "bad" : "");
   // Cargas especiales
   if (R && R.cargas.length)
     h +=
@@ -398,6 +533,7 @@ function dcRender() {
         )
         .join("") +
       "</tbody></table>";
+  cierra("esp", "Cargas especiales", R ? String(R.cargas.length) : "");
   // Avisos
   DC_AV = R ? R.avisos : [];
   if (DC_AV.length)
@@ -407,10 +543,25 @@ function dcRender() {
         (a, i) =>
           `<div class="rev-it ${a.t === "error" ? "aviso" : "info"}"><i>${a.t === "info" ? "ℹ" : "⚠"}</i><span>${esc(a.m)}<small>${esc(DC_AYUDA[a.k] || "")}</small></span><span class="pla-b"><button type="button" class="vw-btn" data-dca="${i}">Ver</button></span></div>`
       ).join("");
-  h += `<details class="dc-como"><summary>Cómo se mide · criterio de la plataforma</summary><p class="dc-nota">El recorrido es el camino más corto por las tuberías del circuito, desde el tablero hasta cada salida, con las derivaciones. Se suman los tramos verticales: la tubería por el techo va a la altura del techo (${m(+PROY.hTecho || 2.9)} m) y la del piso a 0 m; en cada artefacto se sube o se baja hasta su altura de montaje (la suya o la de Parámetros › Alturas) y en el tablero desde su borde superior; la tubería por la pared va a la altura del artefacto donde empieza. Cada montante suma la altura de entrepiso (${m(+PROY.hEnt || 3.1)} m) por piso. La potencia de cada salida es la suya o, si no tiene, la de su tipo de luminaria o la de Parámetros (W por salida). La caída de tensión se calcula con la carga conectada del circuito hasta la salida más alejada (Regla 050-102); la sección es la menor que cumple la capacidad y esa caída. Agrupamiento: cada circuito usa el factor de la Tabla 5C (ítem 1) según el mayor número de circuitos que van juntos en alguna de sus tuberías (entre dos columnas de la tabla, la del número mayor). Áreas: en vivienda se suman las techadas por dimensiones interiores (Regla 050-110) y el sótano al 75 %; en otros usos, el contorno exterior (Regla 050-210); el piso de cada área es el de su planta. Los tableros y pisos que no están dibujados se calculan con los datos escritos.</p></details>`;
-  if (L)
-    h += `<p class="dc-nota"><button type="button" class="vw-btn" data-dc="escribir">Escribir en el plano los conductores y diámetros del cálculo</button> Pone en cada tubería sus conductores (fases, neutros y tierra), sus secciones y el diámetro de la tubería según todos los circuitos que lleva (40 % de ocupación). En el tramo que comparten varios alimentadores (del banco a una caja de paso, un montante), los de todos ellos, cada uno con su conductor de protección (criterio del proyectista). En las tuberías de los interruptores, sus retornos (criterio: unipolar 2, doble o de tres vías 3, de cuatro vías 4 conductores, sin tierra).</p>`;
-  $("dcC").innerHTML = h;
+  cierra("av", "Avisos", String(DC_AV.length), "bad");
+  h += `<h4>Cómo se mide<small>criterio de la plataforma</small></h4><p class="dc-nota">El recorrido es el camino más corto por las tuberías del circuito, desde el tablero hasta cada salida, con las derivaciones. Se suman los tramos verticales: la tubería por el techo va a la altura del techo (${m(+PROY.hTecho || 2.9)} m) y la del piso a 0 m; en cada artefacto se sube o se baja hasta su altura de montaje (la suya o la de Parámetros › Alturas) y en el tablero desde su borde superior; la tubería por la pared va a la altura del artefacto donde empieza. Cada montante suma la altura de entrepiso (${m(+PROY.hEnt || 3.1)} m) por piso. La potencia de cada salida es la suya o, si no tiene, la de su tipo de luminaria o la de Parámetros (W por salida). La caída de tensión se calcula con la carga conectada del circuito hasta la salida más alejada (Regla 050-102); la sección es la menor que cumple la capacidad y esa caída. Agrupamiento: cada circuito usa el factor de la Tabla 5C (ítem 1) según el mayor número de circuitos que van juntos en alguna de sus tuberías (entre dos columnas de la tabla, la del número mayor). Áreas: en vivienda se suman las techadas por dimensiones interiores (Regla 050-110) y el sótano al 75 %; en otros usos, el contorno exterior (Regla 050-210); el piso de cada área es el de su planta. Los tableros y pisos que no están dibujados se calculan con los datos escritos.</p>`;
+  cierra("como", "Cómo se mide");
+  // Ver en el plano: sección propia
+  S.push(["ver", "Ver en el plano", "", dcVerHtml(tabs), ""]);
+  if (!S.some(x => x[0] === DC_TAB)) DC_TAB = "res";
+  const ic = { res: "▦", ali: "⎓", are: "▱", esp: "⚡", av: "⚠", como: "?", ver: "◎" },
+    btn = ([k, t, n, , e]) =>
+      `<button type="button" role="tab" data-dct="${k}" aria-selected="${k === DC_TAB}" class="${k.startsWith("t:") ? "dc-tb" : ""}"><i>${ic[k] || "▤"}</i><span>${t}</span>${n ? `<em class="${k === "av" || k === "are" ? e : ""}">${n}</em>` : ""}</button>`,
+    de = f => S.filter(f).map(btn).join("");
+  $("dcNav").innerHTML =
+    de(x => x[0] === "res") +
+    de(x => x[0] === "ver") +
+    (tabs.length ? `<p>Tableros</p>${de(x => x[0].startsWith("t:"))}` : "") +
+    `<p>Más datos</p>${de(x => ["ali", "are", "esp", "av", "como"].includes(x[0]))}`;
+  $("dcC").innerHTML = S.map(
+    ([k, , , c]) => `<section data-dcs="${k}"${k === DC_TAB ? "" : " hidden"}>${c}</section>`
+  ).join("");
+  if (DC_TAB === "ver") dcVista();
 }
 /* Conductores de la tubería de un interruptor (retornos; criterio de la plataforma, editable en la tubería): el
    unipolar lleva la fase y su retorno (2), el bipolar o doble la fase y dos retornos (3), el de tres vías tres
@@ -555,12 +706,35 @@ $("dcDlg").addEventListener("click", e => {
     );
     return dcRender();
   }
-  if (v || a) {
+  const t = e.target.closest("[data-dct]");
+  if (t) {
+    DC_TAB = t.dataset.dct;
+    if (DC_TAB === "ver") DC_VER.ids = null;
+    dcRender();
+    return ($("dcC").scrollTop = 0);
+  }
+  if (b && b.dataset.dc === "ir") {
+    const ids = dcVerIds();
     dcCerrar();
-    dsVerIds(v ? v.dataset.dcv.split(",") : DC_AV[+a.dataset.dca].ids);
+    return dsVerIds(ids);
+  }
+  // «Ver»: la sección Ver en el plano, con esos elementos resaltados
+  if (v || a) {
+    const ids = (v ? v.dataset.dcv.split(",") : DC_AV[+a.dataset.dca].ids) || [],
+      tb = v && dsD().els.find(x => x.id === ids[0] && x.k === "tab");
+    DC_VER = tb
+      ? { tab: tb.id, cir: "", ids: null, t: "" }
+      : { tab: "", cir: "", ids, t: a ? "Elementos del aviso" : `Elementos elegidos (${ids.length})` };
+    DC_TAB = "ver";
+    dcRender();
+    $("dcC").scrollTop = 0;
   }
 });
 $("dcDlg").addEventListener("change", e => {
+  if (e.target.id === "dcVT" || e.target.id === "dcVC") {
+    DC_VER = { tab: $("dcVT").value, cir: e.target.id === "dcVT" ? "" : $("dcVC").value, ids: null, t: "" };
+    return dcRender();
+  }
   if (e.target.id !== "dcUsar") return;
   // Se escribe en el dato del proyecto como si se eligiera allí: el cálculo y el historial lo toman
   const s = $("calPlano");

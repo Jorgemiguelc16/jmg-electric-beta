@@ -664,7 +664,7 @@ function dsDibSalidas(g, el, col, u, lw) {
         const o = S.find(q => q.n === c);
         if (!o) return;
         const [xo, yo] = aPant(o.a, o.b);
-        g.strokeStyle = DSU.color === "cir" && !el.col ? plColorDis(dsColCir(t.cir, el.id)) : col;
+        g.strokeStyle = dsModoCol() === "cir" && !el.col ? plColorDis(dsColCir(t.cir, el.id)) : col;
         g.beginPath();
         g.moveTo(xo, yo);
         g.lineTo(xh, yh);
@@ -672,7 +672,7 @@ function dsDibSalidas(g, el, col, u, lw) {
       });
     });
   S.forEach(o => {
-    const co = DSU.color === "cir" && !el.col ? plColorDis(dsColCir(o.n, el.id)) : col;
+    const co = dsModoCol() === "cir" && !el.col ? plColorDis(dsColCir(o.n, el.id)) : col;
     g.strokeStyle = co;
     const [x0, y0] = aPant(o.a, o.b0),
       [x1, y1] = aPant(o.a, o.b + 1),
@@ -757,9 +757,21 @@ function plRuta(g, p, cerrado) {
   if (cerrado) g.closePath();
 }
 // Color de una capa del diseño, legible sobre el fondo (sin el modo atenuado, que es solo para la arquitectura)
+/* PL_DXF: se arma el DXF, que se ve sobre el fondo oscuro de AutoCAD. Los colores oscuros se aclaran igual que en el
+   editor oscuro. Un color elegido en «Colores de circuitos» sale tal cual (en papel, si es muy claro, más oscuro). */
+let PL_DXF = false;
 function plColorDis(h) {
   let v = plRgb(h);
-  const l = plLum(v);
+  const l = plLum(v),
+    cc = dsD() && dsD().colCir;
+  if (cc && Object.values(cc).includes(h)) {
+    const negro = v.every(x => x < 60);
+    if (PL_DXF) return h;
+    if (PL_OSCURO) return negro ? "#ebebeb" : h;
+    return l > 0.62 ? plHex(v.map(x => Math.round(x * 0.62))) : h;
+  }
+  // El negro queda como negro: en AutoCAD es el color 7, que se ve blanco sobre fondo oscuro
+  if (PL_DXF) return l < 0.55 && !v.every(x => x < 60) ? plHex(v.map(x => x + (235 - x) * (l < 0.25 ? 0.6 : 0.42))) : h;
   if (!PL_OSCURO && l > 0.8) v = [38, 48, 60];
   // Sobre un fondo oscuro, los colores oscuros del diseño se aclaran para leerse bien
   else if (PL_OSCURO && l < 0.55) v = v.map(x => x + (235 - x) * (l < 0.25 ? 0.6 : 0.42));

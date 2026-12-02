@@ -331,6 +331,14 @@ function dsRenumerar(tb, mapa) {
       });
       return n;
     };
+  // Los colores de los circuitos siguen a su circuito
+  if (D.colCir)
+    D.colCir = Object.fromEntries(
+      Object.entries(D.colCir).map(([k, v]) => {
+        const [t, c] = k.split("|");
+        return [t === tb.id ? `${t}|${m(c)}` : k, v];
+      })
+    );
   if (typeof FIX !== "undefined" && FIX[MODE]) FIX[MODE] = remap(FIX[MODE]);
   if (typeof SECF !== "undefined" && SECF[MODE]) SECF[MODE] = remap(SECF[MODE]);
 }

@@ -200,6 +200,8 @@ function edMenuAbrir(e) {
     if ([...PL_ASEL].some(e => !duc.has(e))) b("ducha", "Es una ducha o tina");
     if ([...PL_ASEL].some(e => duc.has(e))) b("noducha", "No es una ducha o tina");
     if (t) {
+      b("selcapa", `Elegir todo lo de la capa ${esc(t.capa)}`);
+      b("elimcapa", `Eliminar la capa ${esc(t.capa)}`);
       b("ocultar", `Ocultar la capa ${esc(t.capa)}`);
       b("aislar", `Aislar la capa ${esc(t.capa)}`);
     }
@@ -223,7 +225,7 @@ function edMenuAbrir(e) {
     }
     sep();
     b("ajustar", "Ajustar a la pantalla");
-    if (EPL.ocultas.length) b("mostrar", "Mostrar todas las capas");
+    if (EPL.ocultas.length > plCapX().size) b("mostrar", "Mostrar todas las capas");
     if ($("revDlg").hidden && dpDuchas().length)
       b("verduchas", DP_VER_DUCHAS ? "Ocultar las duchas y tinas" : "Ver las duchas y tinas");
     if (PL_BORR.size)
@@ -668,6 +670,20 @@ function edMenuAccion(a) {
     edPanGuardar();
     return plPanel();
   }
+  if (a === "selcapa" || a === "elimcapa") {
+    const capa = PL_MOD.trazos[PLH.obj].capa;
+    if (a === "elimcapa") {
+      plEliminarCapas([capa]);
+      plPreparar();
+      edCambio();
+      return toast(`Capa ${capa} eliminada · Ctrl+Z para deshacer, o Capas › Restaurar eliminadas`);
+    }
+    PL_ASEL.clear();
+    [...PL_MOD.trazos, ...PL_MOD.textos].forEach(x => x.capa === capa && !PL_BORR.has(x.e) && PL_ASEL.add(x.e));
+    edProps();
+    plSobreDibujar();
+    return toast(`${PL_ASEL.size} objetos de la capa ${capa}: Supr los borra todos`);
+  }
   if (a === "ocultar" || a === "aislar") {
     const capa = PL_MOD.trazos[PLH.obj].capa;
     EPL.ocultas =
@@ -695,7 +711,7 @@ function edMenuAccion(a) {
   }
   if (a === "ajustar") return plAjustar();
   if (a === "mostrar") {
-    EPL.ocultas = [];
+    plTodasVisibles();
     plPreparar();
     return edCambio();
   }
@@ -981,7 +997,8 @@ $("editor").addEventListener("click", e => {
   else if (a === "acercar") plZoom(1.5);
   else if (a === "alejar") plZoom(1 / 1.5);
   else if (a === "todas" || a === "ninguna") {
-    EPL.ocultas = a === "todas" ? [] : Object.keys(PL_MOD.capas);
+    if (a === "todas") plTodasVisibles();
+    else EPL.ocultas = Object.keys(PL_MOD.capas);
     PLH.obj = -1;
     plPreparar();
     edCambio();

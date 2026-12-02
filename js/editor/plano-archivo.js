@@ -167,6 +167,7 @@ async function plAbrir(file) {
       plantas: sigue ? EPL.plantas : [],
       tenue: sigue ? EPL.tenue : false,
       ...(sigue && EPL.sha === sha && EPL.borr ? { borr: EPL.borr } : {}),
+      ...(sigue && EPL.capX ? { capX: EPL.capX } : {}),
       // El diseño eléctrico se conserva aunque cambie el archivo de arquitectura
       dis: EPL && EPL.dis ? EPL.dis : dsNuevo(),
       ...(sigue && EPL.mur ? { mur: EPL.mur } : {}),

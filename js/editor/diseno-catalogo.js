@@ -289,7 +289,12 @@ const dsTono = (hex, f) => {
 // Color de un circuito: C-1, C-2… con la paleta en orden; desde el C-13, en otro tono; cada tablero (el segundo, el
 // tercero…) con su propio tono, para no confundir el C-1 del TG con el C-1 de un TD
 const DS_TONOS = [0, -0.32, 0.3, -0.5, 0.48];
+// Con qué se colorea el diseño: lo elegido para el proyecto (js/editor/colores.js) o la preferencia de la computadora
+const dsModoCol = () => (dsD() && dsD().color) || DSU.color;
 function dsColCir(cir, tab) {
+  // El elegido en «Colores de circuitos»
+  const el = ((dsD() && dsD().colCir) || {})[`${tab}|${cir}`];
+  if (el) return el;
   const m = /(\d+)/.exec(cir || "");
   let i = m ? +m[1] - 1 : 0;
   if (!m) for (const ch of String(cir)) i += ch.charCodeAt(0);
@@ -322,8 +327,8 @@ function dsTubInt(el) {
 const dsColorEl = (el, cap) =>
   el.col ||
   (el.t === "tub" && dsTubInt(el) && DS_COL_INT) ||
-  (DSU.color === "tipo" && el.t === "sim" && DS_COLT[el.k]) ||
-  (DSU.color === "cir" && el.cir && (el.t === "sim" || el.t === "tub") && dsColCir(el.cir, el.tab)) ||
+  (dsModoCol() === "tipo" && el.t === "sim" && DS_COLT[el.k]) ||
+  (dsModoCol() === "cir" && el.cir && (el.t === "sim" || el.t === "tub") && dsColCir(el.cir, el.tab)) ||
   cap.col;
 const DS_LT = { cont: "Continua", trazos: "Trazos", punto: "Trazo y punto" };
 // Grosores de línea de las capas (mm); 0 es el fino de siempre (una línea normal, sin grosor), como en AutoCAD

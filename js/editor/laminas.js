@@ -516,6 +516,52 @@ function laElegir(op, z, c) {
     }
   return laDisp(op, tams[tams.length - 1], op.esc > 0 ? op.esc : LA_ESC_NORMA, z, c);
 }
+/* «Todo el diseño» con dos o más plantas encuadradas: las plantas con diseño, juntas en la hoja (en filas, sin los
+   espacios vacíos del archivo de arquitectura), cada una con su nombre. Devuelve las plantas, el tamaño de la mayor y
+   cuántos elementos quedan fuera de las plantas (no se muestran), o null si no corresponde. */
+function laComp(op) {
+  const zona = op.zona || (EPL.plantas.length ? "planta:0" : "todo");
+  if (zona !== "todo" || Array.isArray(op.parte)) return null;
+  const con = new Set();
+  let fuera = 0;
+  dsD().els.forEach(e => {
+    if (dsEsTabla(e) || e.ar || !dsVis(e)) return;
+    const i = dpPlantaEl(e);
+    if (i >= 0) con.add(i);
+    else fuera++;
+  });
+  if (con.size < 2) return null;
+  const P = EPL.plantas.filter((p, i) => con.has(i));
+  return { P, fuera, w: Math.max(...P.map(p => p.x1 - p.x0)), h: Math.max(...P.map(p => p.y1 - p.y0)) };
+}
+// Columnas, papel y escala de «todo el diseño»: la escala más grande y, a igual escala, el papel más chico. La zona es
+// ficticia (lejos del dibujo): cada planta se lleva después a su celda
+function laElegirComp(op, cp) {
+  const gap = 1.5 / EPL.f,
+    lab = 1.2 / EPL.f,
+    O = -5e8,
+    n = cp.P.length;
+  let mejor = null;
+  for (let cols = 1; cols <= n; cols++) {
+    const fil = Math.ceil(n / cols),
+      z = [O, O, O + cols * cp.w + (cols - 1) * gap, O + fil * (cp.h + lab) + (fil - 1) * gap],
+      c = laContenido(op, z),
+      d = laElegir(op, z, c),
+      v = [d.entra ? 0 : 1, d.escD, d.W * d.H];
+    const menor = mejor && v.reduce((r, x, i) => r || Math.sign(x - mejor.v[i]), 0);
+    if (!mejor || menor < 0) mejor = { v, z, c, d, cols };
+  }
+  return {
+    ...mejor,
+    lab,
+    // Centro de la celda de cada planta y su borde inferior, en la zona ficticia
+    celdas: cp.P.map((p, i) => ({
+      p,
+      x: O + (i % mejor.cols) * (cp.w + gap) + cp.w / 2,
+      y: mejor.z[3] - Math.floor(i / mejor.cols) * (cp.h + lab + gap) - cp.h / 2
+    }))
+  };
+}
 // Con la escala de la lámina y sus capas: los símbolos, textos, leyenda y cuadro miden lo mismo en el papel a
 // cualquier escala (como los objetos anotativos de AutoCAD); la arquitectura sí cambia con la escala
 function laCon(esc, ocl, fn) {
@@ -585,6 +631,7 @@ function laContenido(op, z0) {
    columnas y filas iguales con las que cada parte entra en A1 a 1:75; todas en A1 y a 1:75, numeradas como el
    unifilar (IE-01, IE-01A, IE-01B…). Devuelve [op] si entra, o la lista de láminas. */
 function laPartes(op) {
+  if (laComp(op)) return [op];
   const base = { ...op };
   delete base.parte;
   const z = laZona(base),
@@ -615,7 +662,9 @@ function laPartes(op) {
 }
 // Arma la lámina: devuelve { svg, aviso, W, H, tam, esc } (aviso si la zona no entra en el papel a esa escala)
 function laSvg(op = laOp(), lista) {
-  const z = laZona(op),
+  const cp = laComp(op),
+    ce = cp && laElegirComp(op, cp),
+    z = ce ? ce.z : laZona(op),
     P = {
       nombre: $("p_nombre").value,
       prop: $("p_prop").value,
@@ -623,8 +672,8 @@ function laSvg(op = laOp(), lista) {
       proy: $("p_proy").value,
       cip: $("p_cip").value
     },
-    c = laContenido(op, z),
-    d = laElegir(op, z, c),
+    c = ce ? ce.c : laContenido(op, z),
+    d = ce ? ce.d : laElegir(op, z, c),
     { W, H, k, escD, mmU, a, mx0, my0, mx1, my1 } = d,
     acx = (a.x0 + a.x1) / 2,
     acy = (a.y0 + a.y1) / 2,
@@ -644,23 +693,26 @@ function laSvg(op = laOp(), lista) {
           .map((l, i) => laOp(i))
           .find((o, i) => i !== op._i && zk(o) === zk(op))
       : null;
-  const aviso = d.papelFijo
-    ? `En ${d.papelFijo} la planta quedaba a 1:${d.escFijo}: va en ${d.tam} a 1:${escD}. Para usar ${d.papelFijo}, elija también la escala.`
-    : igual
-      ? `Esta lámina muestra lo mismo que la ${igual.num} (la misma zona y las mismas capas): elija otra zona u oculte otras capas, o elimínela.`
-      : d.entra
-        ? escD > LA_ESC_NORMA
-          ? !LAMINAS[op.tam] && !(op.esc > 0) && op.zona !== "vista"
-            ? `La zona entra en A1 recién a 1:${escD} y los símbolos quedan juntos (miden lo mismo en el papel a cualquier escala). La Norma EM.010 (Art. 8.5) pide los planos generales a 1:50 o 1:75: si lo prefiere, divídala en ${laPartes(op).length} láminas.`
-            : `A 1:${escD} los símbolos quedan juntos (miden lo mismo en el papel a cualquier escala)${LAMINAS[op.tam] ? `: el papel está fijo en ${op.tam}` : ""}. La Norma EM.010 (Art. 8.5) pide los planos generales a 1:50 o 1:75: use el papel y la escala automáticos o divida la planta en varias láminas.`
-          : ""
-        : !LAMINAS[op.tam] && !(op.esc > 0) && !d.sobra && a.x1 - a.x0 >= 60
-          ? `La zona no entra en A1 a 1:75 (${fmt(d.zw, 0)} × ${fmt(d.zh, 0)} mm en un área de ${fmt(a.x1 - a.x0, 0)} × ${fmt(a.y1 - a.y0, 0)} mm). La Norma EM.010 (Art. 8.5) pide los planos generales a 1:50 o 1:75: divídala en ${laPartes(op).length} láminas.`
-          : a.x1 - a.x0 < 60
-            ? `En ${d.tam} no queda sitio para el dibujo junto a la leyenda, el cuadro y el rótulo: elija un papel más grande o el automático.`
-            : d.sobra
-              ? `El cuadro de circuitos no cabe en ${d.tam}: elija un papel más grande o quite el cuadro de esta lámina.`
-              : `La zona (${fmt(d.zw, 0)} × ${fmt(d.zh, 0)} mm a 1:${escD}) no entra en el área de dibujo de ${d.tam} (${fmt(a.x1 - a.x0, 0)} × ${fmt(a.y1 - a.y0, 0)} mm): elija un papel más grande, otra escala o marque una zona menor.`;
+  const aviso =
+    ce && d.entra
+      ? `Vista general de ${cp.P.length} plantas a 1:${escD}${cp.fuera ? `; ${cp.fuera} elemento${cp.fuera > 1 ? "s" : ""} fuera de las plantas encuadradas no se muestra${cp.fuera > 1 ? "n" : ""}` : ""}. Los planos para obra van por planta a 1:50 o 1:75 (EM.010, Art. 8.5): use «Una lámina por planta».`
+      : d.papelFijo
+        ? `En ${d.papelFijo} la planta quedaba a 1:${d.escFijo}: va en ${d.tam} a 1:${escD}. Para usar ${d.papelFijo}, elija también la escala.`
+        : igual
+          ? `Esta lámina muestra lo mismo que la ${igual.num} (la misma zona y las mismas capas): elija otra zona u oculte otras capas, o elimínela.`
+          : d.entra
+            ? escD > LA_ESC_NORMA
+              ? !LAMINAS[op.tam] && !(op.esc > 0) && op.zona !== "vista"
+                ? `La zona entra en A1 recién a 1:${escD} y los símbolos quedan juntos (miden lo mismo en el papel a cualquier escala). La Norma EM.010 (Art. 8.5) pide los planos generales a 1:50 o 1:75: si lo prefiere, divídala en ${laPartes(op).length} láminas.`
+                : `A 1:${escD} los símbolos quedan juntos (miden lo mismo en el papel a cualquier escala)${LAMINAS[op.tam] ? `: el papel está fijo en ${op.tam}` : ""}. La Norma EM.010 (Art. 8.5) pide los planos generales a 1:50 o 1:75: use el papel y la escala automáticos o divida la planta en varias láminas.`
+              : ""
+            : !LAMINAS[op.tam] && !(op.esc > 0) && !d.sobra && a.x1 - a.x0 >= 60
+              ? `La zona no entra en A1 a 1:75 (${fmt(d.zw, 0)} × ${fmt(d.zh, 0)} mm en un área de ${fmt(a.x1 - a.x0, 0)} × ${fmt(a.y1 - a.y0, 0)} mm). La Norma EM.010 (Art. 8.5) pide los planos generales a 1:50 o 1:75: divídala en ${laPartes(op).length} láminas.`
+              : a.x1 - a.x0 < 60
+                ? `En ${d.tam} no queda sitio para el dibujo junto a la leyenda, el cuadro y el rótulo: elija un papel más grande o el automático.`
+                : d.sobra
+                  ? `El cuadro de circuitos no cabe en ${d.tam}: elija un papel más grande o quite el cuadro de esta lámina.`
+                  : `La zona (${fmt(d.zw, 0)} × ${fmt(d.zh, 0)} mm a 1:${escD}) no entra en el área de dibujo de ${d.tam} (${fmt(a.x1 - a.x0, 0)} × ${fmt(a.y1 - a.y0, 0)} mm): elija un papel más grande, otra escala o marque una zona menor.`;
   const ley = d.ley ? (([x, y]) => ({ t: "ley", tit: "LEYENDA", x, y }))(aDib(d.ley.x, d.ley.y)) : null,
     cuadros = d.cuas.map(u =>
       (([x, y]) => ({
@@ -677,17 +729,52 @@ function laSvg(op = laOp(), lista) {
     cw0 = DS_CUA.w[1],
     lf0 = DS_LEY.fila,
     base = { cx, cy, s, zona: [z[0], z[1], z[2], z[3]], ocl: op.ocl };
-  let items;
+  let items, grupos;
   try {
     DS_LEY.w[1] += Math.max(0, d.RW / k - c.leyW);
     // El cuadro de circuitos, del mismo ancho que la columna (si va todo en ella), más ancha la descripción
     if (d.cuas.length && d.cuas.every(u => Math.abs(u.x - (d.mx1 - 4 - d.RW)) < 1e-6))
       DS_CUA.w[1] += Math.max(0, d.RW / k - DS_CUA.w.reduce((x, y) => x + y, 0));
     DS_LEY.fila = LA_LEY_FILA;
-    items = [
-      ...laCon(escD, op.ocl, () => laGrabar({ ...base, arq: true, colorArq: op.arq })),
-      ...laCon(escD * k, op.ocl, () => laGrabar({ ...base, sinDis: true, leyenda: ley, cuadros }))
-    ];
+    /* En la vista de todo el diseño los símbolos no pasan del tamaño que tienen a 1:75: a una escala más chica se
+       reducen con el dibujo, para que no se encimen */
+    const escS =
+      (op.zona || (EPL.plantas.length ? "planta:0" : "todo")) === "todo" ? Math.min(escD, LA_ESC_NORMA) : escD;
+    grupos = ce
+      ? ce.celdas.map(u => {
+          const p = u.p,
+            q = {
+              ...base,
+              cx: (p.x0 + p.x1) / 2,
+              cy: (p.y0 + p.y1) / 2,
+              zona: [p.x0, p.y0, p.x1, p.y1]
+            },
+            mw = ((p.x1 - p.x0) / 2) * mmU,
+            mh = ((p.y1 - p.y0) / 2) * mmU,
+            // Solo lo que toca la planta (en mm desde su centro)
+            toca = it => {
+              const pts = it.t === "f" ? it.pol.flatMap(v => v.p) : it.t === "l" ? it.p : [it.p],
+                xs = pts.map(v => (v[0] - plW() / 2) / LA_K),
+                ys = pts.map(v => (v[1] - plH() / 2) / LA_K);
+              return Math.max(...xs) >= -mw && Math.min(...xs) <= mw && Math.max(...ys) >= -mh && Math.min(...ys) <= mh;
+            };
+          return {
+            items: laCon(escS, op.ocl, () => laGrabar({ ...q, arq: true, colorArq: op.arq })).filter(toca),
+            dx: (u.x - cx) * mmU,
+            dy: -(u.y - cy) * mmU,
+            mw,
+            mh,
+            tit: "PLANTA " + p.n.toUpperCase()
+          };
+        })
+      : [
+          {
+            items: laCon(escS, op.ocl, () => laGrabar({ ...base, arq: true, colorArq: op.arq })),
+            dx: 0,
+            dy: 0
+          }
+        ];
+    items = [...laCon(escD * k, op.ocl, () => laGrabar({ ...base, sinDis: true, leyenda: ley, cuadros }))];
   } finally {
     DS_LEY.w[1] = lw0;
     DS_CUA.w[1] = cw0;
@@ -696,8 +783,10 @@ function laSvg(op = laOp(), lista) {
   // Del lienzo de grabación al papel (mm), con el centro de la zona en el centro del área
   const Wc = plW() / 2,
     Hc = plH() / 2,
-    X = v => +((acx + (v - Wc) / LA_K) * LA_PX).toFixed(2),
-    Y = v => +((acy + (v - Hc) / LA_K) * LA_PX).toFixed(2),
+    // Lugar de cada planta en la hoja (solo en la vista de todo el diseño)
+    des = { x: 0, y: 0 },
+    X = v => +((acx + des.x + (v - Wc) / LA_K) * LA_PX).toFixed(2),
+    Y = v => +((acy + des.y + (v - Hc) / LA_K) * LA_PX).toFixed(2),
     bn = op.color === "bn",
     C = col => (bn ? (laHex(col) === "#ffffff" ? "#ffffff" : "#000000") : laHex(col));
   const o = [],
@@ -717,9 +806,9 @@ function laSvg(op = laOp(), lista) {
   o.push(
     `<defs><clipPath id="${cid}"><rect x="${q(cl[0])}" y="${q(cl[1])}" width="${q(cl[2] - cl[0])}" height="${q(cl[3] - cl[1])}"/></clipPath></defs>`
   );
-  const cuerpo = [],
-    leyO = [];
-  items.forEach(it => {
+  const leyO = [];
+  let cuerpo = [];
+  const pintar = it => {
     const dst = it.capa === "E-LEYENDA" ? leyO : cuerpo,
       // Su capa (la de la arquitectura o la del diseño): el DXF de la lámina la conserva
       dc = it.capa ? ` data-capa="${esc(it.capa)}"` : "";
@@ -749,7 +838,29 @@ function laSvg(op = laOp(), lista) {
         `<text${dc} x="${x}" y="${y}" font-size="${fs}"${it.b ? ' font-weight="700"' : ""}${it.it ? ' font-style="italic"' : ""} text-anchor="${an}" dominant-baseline="${db}" fill="${C(it.col)}"${ang ? ` transform="rotate(${ang} ${x} ${y})"` : ""}>${esc(it.s)}</text>`
       );
     }
+  };
+  grupos.forEach(g => {
+    des.x = g.dx;
+    des.y = g.dy;
+    cuerpo = [];
+    g.items.forEach(pintar);
+    let id = cid;
+    if (g.tit) {
+      // Planta en su celda: su recorte y su nombre debajo
+      id = "laArea" + ++LA_CLIP;
+      const x = acx + g.dx,
+        y = acy + g.dy,
+        fs = Math.min(4 * k, ce.lab * mmU * 0.55);
+      o.push(
+        `<defs><clipPath id="${id}"><rect x="${q(x - g.mw)}" y="${q(y - g.mh)}" width="${q(2 * g.mw)}" height="${q(2 * g.mh)}"/></clipPath></defs>`,
+        `<text x="${q(x)}" y="${q(y + g.mh + ce.lab * mmU * 0.7)}" font-size="${q(fs)}" font-weight="700" text-anchor="middle" fill="${NAVY}">${esc(g.tit)}</text>`
+      );
+    }
+    o.push(`<g clip-path="url(#${id})">${cuerpo.join("")}</g>`);
   });
+  des.x = des.y = 0;
+  cuerpo = [];
+  items.forEach(pintar);
   o.push(`<g clip-path="url(#${cid})">${cuerpo.join("")}</g>`, leyO.join(""));
   /* Planta en varias láminas: línea de corte en cada borde que sigue en otra lámina, con su número */
   if (Array.isArray(op.parte)) {
