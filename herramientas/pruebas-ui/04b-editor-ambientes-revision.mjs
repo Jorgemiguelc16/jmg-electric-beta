@@ -1,0 +1,434 @@
+/* Pruebas de la interfaz · Editor de diseño: ambientes, revisión de seguridad, tuberías al borde de los artefactos y presentación.
+   Se cargan desde herramientas/pruebas-ui.mjs, en el orden del nombre del archivo; reciben los ayudantes comunes. */
+export default ({
+  prueba,
+  ev,
+  J,
+  cdp,
+  esperar,
+  raiz,
+  join,
+  readFileSync,
+  writeFileSync,
+  mkdtempSync,
+  tmpdir,
+  dxfR12Problemas,
+  dxf2013Problemas,
+  poner,
+  clic,
+  raton,
+  dobleClic,
+  tecla,
+  deshacer,
+  ejemplo,
+  OX,
+  OY,
+  abrirPlano,
+  clicPlano,
+  orden,
+  ctrlZ,
+  teclaE,
+  moverPlano,
+  arrastrarPlano
+}) => {
+  prueba("Ambientes: nombres del plano, tipo de ambiente, detección y ventana", async ok => {
+    await ejemplo("uni");
+    await abrirPlano();
+    // Reconocimiento del nombre: debe empezar con el ambiente (no notas ni leyendas)
+    const k = await J(
+      `["SALA", "SS.HH.", "BAÑOS MUJERES", "PATIO DE SERVICIO", "COMEDOR - COCINA", "Dorm. 1", "ASENTAMIENTO URBANO", "TOMACORRIENTE - COCINA", "en baños", "Jardinera"].map(plAmbDe)`
+    );
+    ok(
+      k.join() === "sala,bano,bano,lav,coc,dorm,,,,",
+      `tipo por el nombre escrito: ${k.map(x => x || "—").join(", ")}`
+    );
+    const R = await J("dpRotulos().map(r => [r.amb, r.n]).sort()");
+    ok(R.length === 3, `tres nombres de ambientes en el plano de prueba (${R.length})`);
+    ok(
+      R.some(([a, n]) => a === "bano" && n === "BAÑO - COCINA"),
+      "texto de dos líneas (COCINA / BAÑO): gana el baño, por prioridad"
+    );
+    // Detección desde la ventana (sin plantas encuadradas: lo visible en pantalla)
+    await clic('#editor [data-pl="amb"]');
+    ok(!(await ev("$('ambDlg').hidden")), "la cinta abre la ventana Ambientes");
+    await clic('#ambDlg [data-am="detectar"]');
+    for (let i = 0; i < 100 && (await ev("AM_OCUP || !AM_RES")); i++) await esperar(100);
+    const A = await J(
+      "dsD().els.filter(e => e.ar).map(e => ({ n: e.ar.n, amb: e.ar.amb, tp: e.ar.tp, m2: +dsM2(e).toFixed(2), p: !!e.ar.p }))"
+    );
+    ok(A.length === 2, `dos ambientes detectados (${A.length})`);
+    const sala = A.find(a => a.amb === "sala"),
+      der = A.find(a => a.amb === "bano");
+    ok(sala && sala.n === "SALA" && sala.tp === "tech", "la sala: su nombre, su tipo y techada");
+    ok(sala && Math.abs(sala.m2 - 48) < 0.6, `la sala mide unos 48 m² (${sala && sala.m2})`);
+    ok(der && /DORMITORIO NIÑOS/.test(der.n), `dos nombres en un mismo ambiente se juntan (${der && der.n})`);
+    ok(
+      A.every(a => a.p),
+      "cada ambiente guarda su punto (para volver a medirlo si cambia la arquitectura)"
+    );
+    ok(
+      (await ev("$('amLista').querySelectorAll('.am-fila:not(.am-cab)').length")) === 2,
+      "la ventana lista los dos ambientes"
+    );
+    ok(
+      /50 lx|100 lx/.test(await ev("$('amLista').textContent")) &&
+        /150-702\(3\)/.test(await ev("$('amLista').textContent")),
+      "muestra la iluminancia de la EM.010 y la regla del CNE"
+    );
+    // Cambiar el tipo en la ventana: el botón del tipo abre la ventana para elegirlo
+    await ev(`(() => { const id = dsD().els.find(e => e.ar && e.ar.amb === "bano").id;
+    $('amLista').querySelector('[data-am-tipo="' + id + '"]').click(); return 1; })()`);
+    ok(
+      await ev("!$('ambDlg').hidden && AM_TAB === 'lux' && !!LX_PICK && LX_G === 'viv'"),
+      "el botón del tipo abre la ventana para elegirlo, en los de vivienda"
+    );
+    await ev(`document.querySelector('#lxLista [data-lx-pick="dorm"]').click(); 1`);
+    ok(
+      (await J("dsD().els.filter(e => e.ar && e.ar.amb === 'dorm').length")) === 1,
+      "el tipo cambiado en la ventana queda en el ambiente"
+    );
+    // Detectar otra vez no duplica
+    await clic('#ambDlg [data-am="detectar"]');
+    for (let i = 0; i < 100 && (await ev("AM_OCUP")); i++) await esperar(100);
+    ok((await J("dsD().els.filter(e => e.ar).length")) === 2, "detectar otra vez no duplica los ambientes");
+    await ev("ambCerrar(); 1");
+    // Propiedades del área y validación al guardar
+    await ev("dsVerIds([dsD().els.find(e => e.ar && e.ar.amb === 'sala').id]); 1");
+    ok(
+      await ev("!!document.querySelector('[data-dsa=\"ambtipo\"]')"),
+      "las propiedades del área tienen el tipo de ambiente"
+    );
+    ok(
+      (await J("disValido(JSON.parse(JSON.stringify(EPL.dis))).els.filter(e => e.ar && e.ar.amb).length")) === 2 &&
+        !(await J(
+          "!!(disValido({ els: [{ id: 'd1', t: 'lin', pts: [0,0,1,0,1,1], c: true, capa: 'E-AREAS', ar: { tp: 'tech', n: 'x', amb: 'constructor' } }] }).els[0].ar.amb)"
+        )),
+      "el tipo de ambiente se guarda y se valida"
+    );
+    ok(
+      (await J("dpRotuloEn(dsD().els.find(e => e.ar && e.ar.amb === 'sala').pts).n")) === "SALA",
+      "al marcar un área con un clic se propone el nombre escrito adentro"
+    );
+    // Ocultar las áreas (cinta › Áreas y ambientes): solo la vista; siguen en el proyecto y en las verificaciones
+    const v0 = await J("dsVerificar().length");
+    await clic("#dsVerAreas");
+    ok(
+      !(await J("dsCapa('E-AREAS').vis")) &&
+        (await J("dsD().els.filter(e => e.ar && e.ar.amb).length")) === 2 &&
+        (await J("dsVerificar().length")) === v0,
+      "«Mostrar las áreas» las oculta sin quitarlas ni cambiar la revisión"
+    );
+    await ev("plHerr('areaR'); 1");
+    ok(
+      (await J("dsCapa('E-AREAS').vis")) && (await ev("$('dsVerAreas').checked")),
+      "al marcar un área nueva, las áreas ocultas se vuelven a mostrar"
+    );
+    await ev("plHerr(null); 1");
+    await clic('[data-ed="cancelar"]');
+    await ev(
+      "document.querySelector('.welcome:not([hidden]) .vw-btn.def, .welcome:not([hidden]) .btn:not(.sec)')?.click(); 1"
+    );
+  });
+
+  prueba("Revisión: reglas de seguridad del CNE por ambiente (baño, lavandería, circuitos y escalera)", async ok => {
+    await ejemplo("uni");
+    await abrirPlano();
+    await ev("document.body.classList.remove('sin-acceso'); $('acceso').hidden = true; 1");
+    // Ambientes: baño (x 0–6), lavandería (x 6–10) y una escalera dentro del baño; la columna (círculo en 3, 4) es
+    // la ducha, marcada a mano desde la arquitectura
+    const R = await J(`(() => {
+    const X = ${OX}, Y = ${OY}, ar = (x0, y0, x1, y1, amb) => dsAgregar({ t: "lin", c: true, capa: "E-AREAS", pts: [X + x0, Y + y0, X + x1, Y + y0, X + x1, Y + y1, X + x0, Y + y1], ar: { tp: "tech", n: "", amb } });
+    ar(0, 0, 6, 8, "bano"); ar(6, 0, 10, 8, "lav"); ar(4.5, 6.5, 5.5, 7.5, "esc");
+    const tb = dsAgregar({ t: "sim", k: "tab", x: X + 0.5, y: Y + 0.5, r: 0, capa: "E-TABLEROS", nom: "TG", nc: 6 }),
+      s = (k, x, y, cir, o = {}) => dsAgregar({ t: "sim", k, x: X + x, y: Y + y, r: 0, capa: "E-DIBUJO", cir, tab: tb.id, ...o });
+    s("toma", 3.3, 4, "C-1"); s("toma", 3.8, 4, "C-1"); s("int", 3, 4.5, "C-1");
+    s("toma", 8, 6, "C-2"); s("luz", 2, 7, "C-2");
+    s("aire", 8, 2, "C-3", { p: 1500 }); s("toma", 1, 1, "C-3");
+    s("fza", 1, 3, "C-4", { p: 4000 }); s("toma", 1, 2, "C-4");
+    s("luz", 5, 7, "C-5", { enc: "a" }); s("int3", 4.6, 6.6, "C-5", { enc: "a" });
+    const col = PL_MOD.trazos.find(t => t.ent === "CIRCLE");
+    PL_ASEL.clear(); PL_ASEL.add(col.e);
+    return { tb: tb.id };
+  })()`);
+    await ev("edMenuAccion('ducha'); 1");
+    ok(
+      (await J("EPL.duchas.length")) === 1,
+      "la ducha se marca desde la arquitectura (clic derecho › Es una ducha o tina)"
+    );
+    ok((await J("dpDuchas().length")) === 1, "la ducha marcada se reconoce");
+    const V = await J("dsVerificar().map(o => [o.nivel, o.t])"),
+      hay = (nv, re) => V.some(([n, t]) => n === nv && re.test(t));
+    ok(hay("seg", /tomacorriente a 0\.15 m de la ducha/), "150-702(14): tomacorriente a menos de 500 mm de la ducha");
+    ok(hay("aviso", /tomacorriente a 0\.65 m de la ducha/), "150-702(14): a menos de 1 m, aviso");
+    ok(
+      hay("seg", /interruptor a 0\.35 m de la ducha/),
+      "170-326(3): interruptor al alcance desde la ducha (criterio 0.6 m)"
+    );
+    ok(hay("seg", /C-2.*lavandería comparten el circuito/), "150-704(7): la lavandería sin circuito independiente");
+    ok(hay("seg", /C-3.*aire acondicionado comparte/), "150-704(12): el aire acondicionado sin circuito independiente");
+    ok(hay("seg", /C-4.*20\.20 A comparte/), "150-702(2): carga de más de 15 A sin circuito independiente");
+    ok(hay("seg", /tres vías/), "170-328: escalera con un solo interruptor de tres vías");
+    ok(V[0][0] === "seg", "lo de seguridad va primero en la lista");
+    // Con el segundo interruptor de tres vías, la escalera cumple
+    await ev(
+      `(() => { dsAgregar({ t: "sim", k: "int3", x: ${OX} + 5.4, y: ${OY} + 7.4, r: 0, capa: "E-DIBUJO", cir: "C-5", tab: "${R.tb}", enc: "a" }); return 1; })()`
+    );
+    ok(
+      !(await J("dsVerificar().some(o => /tres vías/.test(o.t))")),
+      "con interruptores de tres vías arriba y abajo, la escalera cumple"
+    );
+    // Diferencial: el circuito del cálculo (con el diseño) sin diferencial
+    const dif =
+      await J(`(() => { const L0 = LAST; LAST = { circ: [{ src: { t: "plano", tab: "${R.tb}", cir: "C-1" } }] };
+    const v = dsVerificar().some(o => o.nivel === "seg" && /sin interruptor diferencial/.test(o.t));
+    LAST = { circ: [{ src: { t: "plano", tab: "${R.tb}", cir: "C-1" }, idName: "ID-1" }] };
+    const w = dsVerificar().some(o => /sin interruptor diferencial/.test(o.t));
+    LAST = L0; return [v, w]; })()`);
+    ok(dif[0] && !dif[1], "150-700(13): tomacorriente del baño sin diferencial (y con ID-1, cumple)");
+    // Salidas por circuito: los interruptores no son salidas (como en el cálculo); 12 luminarias y su interruptor cumplen
+    const sal = await J(`(() => { const X = ${OX}, Y = ${OY}, n = [];
+      for (let i = 0; i < 12; i++) n.push(dsAgregar({ t: "sim", k: "luz", x: X + 1 + i * 0.3, y: Y + 5, r: 0, capa: "E-ALUMBRADO", cir: "C-9", tab: "${R.tb}" }).id);
+      dsAgregar({ t: "sim", k: "int", x: X + 1, y: Y + 5.5, r: 0, capa: "E-ALUMBRADO", cir: "C-9", tab: "${R.tb}" });
+      const a = dsVerificar().some(o => /^C-9.*salidas/.test(o.t));
+      dsAgregar({ t: "sim", k: "luz", x: X + 5, y: Y + 5, r: 0, capa: "E-ALUMBRADO", cir: "C-9", tab: "${R.tb}" });
+      const b = dsVerificar().find(o => /^C-9.*salidas/.test(o.t));
+      return [a, b ? b.t : ""]; })()`);
+    ok(
+      !sal[0] && /13 salidas/.test(sal[1]),
+      "la revisión cuenta como salidas solo las que tienen carga (el interruptor no), como el cálculo"
+    );
+    // Criterio editable del alcance desde la ducha
+    await ev(
+      "revAbrir(); $('revDuc').value = '0.3'; $('revDuc').dispatchEvent(new Event('change', { bubbles: true })); 1"
+    );
+    ok(
+      (await J("dsCrit().duc")) === 0.3 && !(await J("dsVerificar().some(o => /interruptor a 0.35 m/.test(o.t))")),
+      "el alcance desde la ducha es un criterio editable"
+    );
+    ok(
+      /de seguridad/.test(await ev("$('revNota').textContent")) &&
+        (await ev("!!document.querySelector('#revLista .rev-it.seg .rev-seg')")),
+      "la ventana marca lo de seguridad"
+    );
+    await ev("revCerrar(); 1");
+    ok(
+      (await J("planoValido({ ...EPL, duchas: [EPL.duchas[0], -1, 'x'] }).duchas.length")) === 1,
+      "la ducha marcada se guarda y se valida"
+    );
+    // Los rectángulos se ven al marcar (o con la revisión abierta); clic derecho dentro de uno elige esa ducha o tina
+    ok(await J("DP_VER_DUCHAS"), "al marcar una ducha se ven los rectángulos");
+    const ePrim = await J("EPL.duchas[0]"),
+      cen =
+        await J(`(() => { const u = dpDuchas()[0], [X, Y] = plAPant((u.caja[0] + u.caja[2]) / 2, (u.caja[1] + u.caja[3]) / 2), r = plBase.getBoundingClientRect();
+      return [r.left + (X * r.width) / plBase.width, r.top + (Y * r.height) / plBase.height]; })()`);
+    await ev("DS_SEL.clear(); PL_ASEL.clear(); 1");
+    for (const type of ["mousePressed", "mouseReleased"])
+      await cdp("Input.dispatchMouseEvent", { type, x: cen[0], y: cen[1], button: "right", buttons: 2, clickCount: 1 });
+    await esperar(150);
+    ok(
+      (await J("[...PL_ASEL]")).join() === String(ePrim) &&
+        /No es una ducha o tina/.test(await ev("ED_MENU.hidden ? '' : ED_MENU.textContent")),
+      "clic derecho dentro del rectángulo: elige la ducha y ofrece «No es una ducha o tina»"
+    );
+    await ev("edMenuCerrar(); 1");
+    // Una reconocida por el nombre de su bloque también se puede quitar (y no vuelve a reconocerse)
+    const eAuto = await J(
+      `(() => { const t = PL_MOD.trazos.find(t => t.ent === "LINE" && t.e !== ${ePrim}); t.bl = "TINA-01"; return t.e; })()`
+    );
+    ok(
+      (await J(`dpDuchas().find(u => u.e === ${eAuto})?.por || ""`)).includes("bloque «TINA-01»"),
+      "se reconoce por el nombre de su bloque"
+    );
+    await ev(`revAbrir(); 1`);
+    ok(
+      (await J("document.querySelectorAll('#revLista [data-revdq]').length")) === 2 &&
+        /Reconocida por su bloque/.test(await ev("$('revLista').textContent")),
+      "la revisión lista las duchas y tinas con su origen y «Quitar»"
+    );
+    await ev(`document.querySelector('#revLista [data-revdq="${eAuto}"]').click(); 1`);
+    ok(
+      !(await J(`dpDuchas().some(u => u.e === ${eAuto})`)) && (await J(`EPL.noduchas.includes(${eAuto})`)),
+      "«Quitar» saca también la reconocida por su nombre"
+    );
+    ok(
+      (await J(`planoValido({ ...EPL, noduchas: [${eAuto}, -3, 'x'] }).noduchas.join()`)) === String(eAuto),
+      "la ducha quitada se guarda y se valida"
+    );
+    await ev(`PL_ASEL.clear(); PL_ASEL.add(${eAuto}); edMenuAccion('ducha'); 1`);
+    ok(
+      (await J(`dpDuchas().some(u => u.e === ${eAuto} && u.m)`)) && !(await J("!!EPL.noduchas")),
+      "volver a marcarla la recupera"
+    );
+    await ev("revCerrar(); DP_VER_DUCHAS = false; 1");
+    ok(!(await J("dpVerDuchas()")), "fuera de la revisión, «Ocultar las duchas y tinas» las quita de la vista");
+    await clic('[data-ed="cancelar"]');
+    await ev(
+      "document.querySelector('.welcome:not([hidden]) .vw-btn.def, .welcome:not([hidden]) .btn:not(.sec)')?.click(); 1"
+    );
+  });
+
+  prueba("Editor de diseño: la tubería llega justo al dibujo de cada artefacto (sin espacio)", async ok => {
+    await ejemplo("uni");
+    await abrirPlano();
+    // Para cada símbolo (y girado), una tubería que llega desde lejos: su punta debe quedar sobre el dibujo
+    const R = await J(`(() => {
+    const dSeg = (x, y, a, b, c, d) => { const ex = c - a, ey = d - b, L = ex * ex + ey * ey || 1, s = Math.max(0, Math.min(1, ((x - a) * ex + (y - b) * ey) / L)); return Math.hypot(x - a - s * ex, y - b - s * ey); };
+    const dist = (k, x, y) => { let m = Infinity; dsPrims(k).forEach(p => { const a = p.a;
+      if (p.t === "l") m = Math.min(m, dSeg(x, y, ...a));
+      else if (p.t === "c") m = Math.min(m, Math.abs(Math.hypot(x - a[0], y - a[1]) - a[2]));
+      else if (p.t === "e") for (let i = 0; i < 720; i++) { const q = i * Math.PI / 360; m = Math.min(m, Math.hypot(x - a[0] - a[2] * Math.cos(q), y - a[1] - a[3] * Math.sin(q))); }
+      else if (p.t === "r") { const [x0, y0, w, h] = a; m = Math.min(m, dSeg(x, y, x0, y0, x0 + w, y0), dSeg(x, y, x0 + w, y0, x0 + w, y0 + h), dSeg(x, y, x0 + w, y0 + h, x0, y0 + h), dSeg(x, y, x0, y0 + h, x0, y0)); }
+      else if (p.t === "p") for (let i = 0; i + 1 < a.length; i += 2) { const j = i + 2 < a.length - 1 ? i + 2 : 0; m = Math.min(m, dSeg(x, y, a[i], a[i + 1], a[j], a[j + 1])); }
+      else if (p.t === "t" && !dsEsLetra(k, p)) { const w = a[2] * 0.6 * p.tx.length, h = a[2] * 0.8, x0 = p.an === "middle" ? a[0] - w / 2 : a[0], y0 = a[1] - h; m = Math.min(m, dSeg(x, y, x0, y0, x0 + w, y0), dSeg(x, y, x0 + w, y0, x0 + w, y0 + h), dSeg(x, y, x0 + w, y0 + h, x0, y0 + h), dSeg(x, y, x0, y0 + h, x0, y0)); } }); return m; };
+    const out = [];
+    ["int", "int3", "conm", "toma", "luz", "braq", "aire", "tomaMult", "telTV", "posLuz", "subida"].forEach((k, i) => [0, 37].forEach(r => {
+      const s = dsAgregar({ t: "sim", k, x: ${OX} + 1 + (i % 6) * 1.5, y: ${OY} + 2 + Math.floor(i / 6) * 2 + (r ? 1 : 0), r, capa: "E-DIBUJO" }),
+        t = dsAgregar({ t: "tub", pts: [s.x - 0.8, s.y + 0.6, s.x, s.y], c: false, modo: "techo", capa: "E-TUBERIAS-TECHO", c1: s.id });
+      edCambio();
+      const [a, b] = dsALocal(s, t.pts[2], t.pts[3]);
+      out.push([k, r, +dist(k, a, b).toFixed(4)]);
+    }));
+    return out; })()`);
+    const mal = R.filter(x => x[2] > 0.01);
+    ok(
+      !mal.length,
+      `${R.length} llegadas, todas sobre el dibujo del símbolo${mal.length ? " · con espacio: " + JSON.stringify(mal) : ""}`
+    );
+    ok(
+      R.some(x => x[0] === "int") && R.some(x => x[1] === 37),
+      "incluye el interruptor (antes quedaba a 4 unidades) y símbolos girados"
+    );
+    await clic('[data-ed="cancelar"]');
+    await ev(
+      "document.querySelector('.welcome:not([hidden]) .vw-btn.def, .welcome:not([hidden]) .btn:not(.sec)')?.click(); 1"
+    );
+  });
+
+  prueba("Editor de diseño: presentación y paneles ocultos sin perder el plano ni el zoom", async ok => {
+    await ejemplo("uni");
+    await abrirPlano();
+    const vista = () => J("({ w: plLienzo.clientWidth, h: plLienzo.clientHeight, s: PLV.s, cx: PLV.cx, cy: PLV.cy })");
+    const v0 = await vista();
+    await ev("edPresentar(true); 1");
+    await esperar(400);
+    const v1 = await vista();
+    ok(
+      v1.w > v0.w && v1.h >= v0.h,
+      `en la presentación el plano ocupa la pantalla (${v0.w}×${v0.h} → ${v1.w}×${v1.h})`
+    );
+    await ev("edPresentar(false); 1");
+    await esperar(400);
+    const v2 = await vista();
+    ok(
+      v2.w === v0.w && Math.abs(v2.s / v0.s - 1) < 1e-6 && Math.abs(v2.cx - v0.cx) < 1e-6,
+      `al salir vuelve el mismo tamaño y el mismo zoom (${v0.s.toFixed(3)} → ${v2.s.toFixed(3)})`
+    );
+    await ev("plPanel.oculto = true; plPanel(); 1");
+    await esperar(400);
+    const v3 = await vista(),
+      der = await J("$('edProp').clientWidth");
+    ok(
+      v3.w > v0.w && der > 100,
+      `sin el panel izquierdo, el plano se agranda y las propiedades siguen a la derecha (${v3.w}, ${der})`
+    );
+    await ev("plPanel.oculto = false; plPanel(); 1");
+    await clic('[data-ed="cancelar"]');
+    await ev(
+      "document.querySelector('.welcome:not([hidden]) .vw-btn.def, .welcome:not([hidden]) .btn:not(.sec)')?.click(); 1"
+    );
+  });
+
+  prueba(
+    "Editor de diseño: circuito desplegable, asignar circuito, tablero del circuito y conductores automáticos",
+    async ok => {
+      await ejemplo("uni");
+      await abrirPlano();
+      // Un tablero TD-1 (el proyecto solo tiene TG) con dos luminarias; la segunda tubería, con su circuito escrito a mano
+      // (sin tablero), como pasaba al escribir «C-1» en Propiedades
+      const ids = await J(`(() => {
+    const D = dsD(), a = o => dsAgregar(o).id;
+    const tb = a({ t: "sim", k: "tab", x: ${OX} + 3, y: ${OY} + 7.9, r: 180, capa: "E-TABLEROS", nom: "TD-1", nc: 3 }),
+      l1 = a({ t: "sim", k: "luz", x: ${OX} + 3, y: ${OY} + 5, r: 0, capa: "E-ALUMBRADO", cir: "C-1", tab: tb }),
+      l2 = a({ t: "sim", k: "luz", x: ${OX} + 3, y: ${OY} + 2, r: 0, capa: "E-ALUMBRADO", cir: "C-1" }),
+      l3 = a({ t: "sim", k: "luz", x: ${OX} + 5, y: ${OY} + 2, r: 0, capa: "E-ALUMBRADO" });
+    const t1 = a({ t: "tub", pts: [${OX} + 3, ${OY} + 7.6, ${OX} + 3, ${OY} + 5], c: false, modo: "techo", capa: "E-TUBERIAS-TECHO", c0: tb, c1: l1, cir: "C-1", tab: tb }),
+      t2 = a({ t: "tub", pts: [${OX} + 3, ${OY} + 5, ${OX} + 3, ${OY} + 2], c: false, modo: "techo", capa: "E-TUBERIAS-TECHO", c0: l1, c1: l2, cir: "C-1" });
+    edCambio();
+    return { tb, l1, l2, l3, t1, t2 };
+  })()`);
+      const el = id => J(`dsD().els.find(e => e.id === "${id}")`);
+      // El circuito escrito a mano toma el tablero de lo conectado: el cálculo ya encuentra su recorrido
+      ok(
+        (await el(ids.t2)).tab === ids.tb && (await el(ids.l2)).tab === ids.tb,
+        "la tubería y la luminaria con el circuito escrito a mano toman el tablero de lo conectado"
+      );
+      // Conductores automáticos: monofásico 220 V, dos fases y tierra
+      const c1 = (await el(ids.t1)).cond;
+      ok(
+        c1 && c1.f === 2 && !c1.n && c1.t && (await el(ids.t1)).condA,
+        `conductores automáticos en 220 V: 2 fases y tierra (${JSON.stringify(c1)})`
+      );
+      // Con 380/220 V: fase y neutro
+      const sist0 = await ev("PROY.sist");
+      await ev(`PROY.sist = "tri380"; edCambio(); 1`);
+      const c2 = (await el(ids.t1)).cond;
+      ok(c2.f === 1 && c2.n === 1 && c2.t, `con 380/220 V: fase, neutro y tierra (${JSON.stringify(c2)})`);
+      await ev(`PROY.sist = ${JSON.stringify(sist0)}; edCambio(); 1`);
+      // Si el proyectista los cambia, se respetan
+      await ev(`DS_SEL.clear(); DS_SEL.add("${ids.t1}"); edProps(); 1`);
+      await poner('#edPropC [data-dsp="condF"]', 3);
+      ok((await el(ids.t1)).cond.f === 3 && !(await el(ids.t1)).condA, "elegidos a mano: ya no cambian solos");
+      ok(await ev(`!!$('edPropC').querySelector('[data-dsa="condauto"]')`), "botón para volver a los automáticos");
+      await clic('#edPropC [data-dsa="condauto"]');
+      ok((await el(ids.t1)).condA && (await el(ids.t1)).cond.f === 2, "«Conductores automáticos» los vuelve a marcar");
+      // Circuito: desplegable con las salidas de cada tablero, agrupadas
+      await ev(`DS_SEL.clear(); DS_SEL.add("${ids.l3}"); edProps(); 1`);
+      const op = await J(
+        `[...$('edPropC').querySelectorAll('select[data-dsp="cir"] option')].map(o => o.value + "/" + (o.parentElement.label || ""))`
+      );
+      ok(
+        op.includes(`${ids.tb}|C-1/TD-1`) && op.includes(`${ids.tb}|C-3/TD-1`) && op[0] === "/",
+        `desplegable de circuitos agrupado por tablero (${op.length} opciones)`
+      );
+      await poner('#edPropC select[data-dsp="cir"]', `${ids.tb}|C-2`);
+      const l3 = await el(ids.l3);
+      ok(l3.cir === "C-2" && l3.tab === ids.tb, "al elegir un circuito se guarda también su tablero");
+      // Varias a la vez: clic derecho › Asignar circuito › C-3
+      await ev(`DS_SEL.clear(); ["${ids.l2}", "${ids.l3}"].forEach(i => DS_SEL.add(i)); edProps(); 1`);
+      ok(
+        (await ev(`$('edPropC').querySelector('select[data-dsp="cir"]').value`)) === "~",
+        "con circuitos distintos, el desplegable dice «(varios)»"
+      );
+      await ev(`edMenuAccion("asigcir"); 1`);
+      ok(
+        await ev(`!!$('edMenu').querySelector('[data-edm="asig:${ids.tb}|C-3"]')`),
+        "menú «Asignar circuito» con las salidas del tablero"
+      );
+      await clic(`#edMenu [data-edm="asig:${ids.tb}|C-3"]`);
+      ok(
+        (await el(ids.l2)).cir === "C-3" && (await el(ids.l3)).cir === "C-3" && (await el(ids.l3)).tab === ids.tb,
+        "las dos luminarias pasan a C-3 de una vez"
+      );
+      await ev(
+        `["${ids.l2}"].forEach(i => { const e = dsD().els.find(x => x.id === i); e.cir = "C-1"; }); edCambio(); 1`
+      );
+      // TD-1 no está en el cálculo: aviso (no nota) con el botón «Renombrar a TG»
+      await ev("revAbrir(); 1");
+      const it = await J(`REV_L.findIndex(o => /TD-1 no está en el cálculo/.test(o.t))`);
+      ok(
+        it >= 0 &&
+          (await J(`REV_L[${it}].nivel`)) === "aviso" &&
+          (await ev(`!!document.querySelector('[data-revr="${it}"]')`)),
+        "«TD-1 no está en el cálculo» como aviso, con botón «Renombrar a TG»"
+      );
+      await clic(`[data-revr="${it}"]`);
+      ok((await el(ids.tb)).nom === "TG", "el botón renombra el tablero a TG");
+      ok(!(await J(`REV_L.some(o => /no está en el cálculo/.test(o.t))`)), "y el aviso desaparece de la revisión");
+      await ev("revCerrar(); 1");
+      await clic('[data-ed="cancelar"]');
+      await ev(
+        "document.querySelector('.welcome:not([hidden]) .vw-btn.def, .welcome:not([hidden]) .btn:not(.sec)')?.click(); 1"
+      );
+    }
+  );
+};

@@ -199,6 +199,22 @@ const GLOSARIO = [
 ];
 const FAQ = [
   [
+    "Nunca la he usado, ¿por dónde empiezo?",
+    "Por la Parte I del manual: diseña una casa completa en 16 pasos, con una imagen en cada uno. En Guía y manual puede descargar un plano para practicar."
+  ],
+  [
+    "¿Cómo cambio la potencia de muchas luminarias a la vez?",
+    "En el editor de diseño, Inicio › Potencias: elija el tablero o el circuito, marque las salidas y escriba la potencia. También puede elegirlas con Ctrl + clic y escribirla en Propiedades."
+  ],
+  [
+    "¿Por qué los colores no se ven bien en AutoCAD?",
+    "AutoCAD tiene el fondo negro y los colores oscuros se pierden. En el editor, Inicio › Capas › Colores de circuitos › Aplicar colores › Vivos."
+  ],
+  [
+    "¿Los interruptores cuentan como salidas?",
+    "No. En el límite de 12 salidas por circuito (Regla 070-3000) se cuentan los focos y los tomacorrientes."
+  ],
+  [
     "¿Qué edificaciones puedo calcular?",
     "Viviendas unifamiliares de uno o varios pisos, edificios multifamiliares y, en «Comercial y otros usos», oficinas, locales comerciales y demás usos de la Tabla 14 del CNE-U, además de escuelas, hospitales y hoteles (Reglas 050-204 a 050-208). El uso se elige al crear el proyecto o en Proyecto › Uso de la edificación."
   ],
@@ -220,7 +236,7 @@ const FAQ = [
   ],
   [
     "¿Dónde se guardan mis proyectos?",
-    "En este navegador. Para respaldarlos o usarlos en otra computadora, expórtelos desde la pestaña Proyectos e impórtelos en el otro equipo."
+    "En este navegador y en su cuenta: al ingresar desde otra computadora aparecen los mismos proyectos. Además, en Proyectos puede descargar un respaldo con todos."
   ],
   [
     "¿Puedo modificar el Excel?",
@@ -232,6 +248,10 @@ const FAQ = [
   ]
 ];
 const NOVEDADES = [
+  [
+    "v3.3.2",
+    "Editor de diseño: elegir varios elementos con Ctrl o Mayús + clic, elegir similares, guardar grupos, copiar y pegar propiedades, y Buscar y reemplazar (Ctrl+H). Ventana Potencias del diseño, para ver y cambiar las potencias por tablero y circuito. El orden de los circuitos se cambia en la ventana del tablero y todo se renumera solo. Capas: se eliminan las de arquitectura que estorban y se pueden recuperar. Colores de circuitos con paletas para el fondo negro de AutoCAD y para imprimir; el DXF lleva el color exacto. Datos para el cálculo, por secciones y con «Ver en el plano». Lámina «Todo el diseño eléctrico», con todas las plantas juntas. Parámetros de diseño con buscador, tarjetas y el efecto en el cálculo antes de aplicar. Ventana Materiales, para elegir cajas, tuberías, gabinetes y tomacorrientes del metrado, cada uno con su precio. Detalle del pozo de tierra redibujado, con la conexión ampliada. Los interruptores ya no se cuentan como salidas. Manual nuevo, con una guía paso a paso para empezar y un plano para practicar. El cálculo no cambia."
+  ],
   [
     "v3.3.1",
     "Expediente: las láminas de planta salen con sus colores y nítidas (como dibujo vectorial, también en el estilo formal) y todas las láminas más grandes, con páginas de márgenes reducidos. Láminas del diseño: el cuadro de circuitos del ancho de la leyenda, cada circuito descrito por sus cargas si no tiene descripción, y las notas de la leyenda al pie. Unifilar de edificios: el nombre de cada departamento cabe en su caja y los textos de la última columna no se cortan. Editor: casilla «Mostrar las áreas» para ocultarlas solo de la vista; duchas y tinas con su rectángulo solo en la Revisión o con «Ver las duchas y tinas», que se quitan con clic derecho dentro del rectángulo (también las reconocidas por el nombre) y se listan en la Revisión con Ver y Quitar. Nuevo símbolo: tomacorriente para la luminaria de emergencia (09-93-13 con la letra E), a 2.20 m (criterio editable en Parámetros › Alturas), en el diagrama de alturas y la leyenda. Banco de medidores: la acometida se dibuja subterránea, entrando por el fondo de la caja toma."

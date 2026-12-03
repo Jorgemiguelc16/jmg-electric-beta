@@ -1,0 +1,972 @@
+/* EDITOR DE DISEÑO · VENTANAS
+   Biblioteca, tablero, luminarias, datos para el cálculo y ambientes. Sigue a plano-diseno.css en la cascada. */
+/* Biblioteca de símbolos: grupos a la izquierda y los símbolos en tarjetas */
+.bi-box {
+  display: flex;
+  flex-direction: column;
+}
+.bi-box .ca-barra input {
+  flex: 1;
+  width: auto;
+  max-width: 420px;
+}
+.bi-n {
+  font: 11.5px var(--f-body);
+  color: var(--dl-ink2, #5f6b77);
+}
+.bi-cuerpo {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 190px minmax(0, 1fr);
+}
+.bi-grupos {
+  overflow: auto;
+  padding: 6px 0;
+  border-right: 1px solid var(--dl-grid2, #c9cfd6);
+  background: var(--dl-head, #f4f6f8);
+}
+.bi-grupos button {
+  display: flex;
+  width: 100%;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 5px 12px;
+  border: 0;
+  background: none;
+  text-align: left;
+  font: 12px var(--f-body);
+  color: var(--dl-ink, #1b1b1b);
+  cursor: pointer;
+}
+.bi-grupos button i {
+  font-style: normal;
+  color: var(--dl-ink2, #5f6b77);
+}
+.bi-grupos button:hover {
+  background: #e6edf5;
+}
+.bi-grupos button.on {
+  background: #dde9f6;
+  box-shadow: inset 3px 0 0 #c77d2e;
+  font-weight: 600;
+}
+.bi-rejilla {
+  overflow: auto;
+  padding: 8px 10px 12px;
+  background: #fff;
+}
+.bi-rejilla h4 {
+  margin: 10px 2px 6px;
+  font: 600 10.5px var(--f-body);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--dl-ink2, #5f6b77);
+}
+.bi-rejilla h4:first-child {
+  margin-top: 2px;
+}
+.bi-lista {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
+  gap: 6px;
+}
+.bi-s {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  min-height: 104px;
+  padding: 8px 6px 6px;
+  border: 1px solid #dfe4ea;
+  border-radius: 3px;
+  background: #fff;
+  color: #14304f;
+  font: 11px/1.25 var(--f-body);
+  text-align: center;
+  cursor: pointer;
+}
+.bi-s:hover,
+.bi-s:focus-visible {
+  border-color: #1f6fd6;
+  background: #f3f8fe;
+  outline: none;
+}
+.bi-s .ds-ico {
+  width: 40px;
+  height: 40px;
+  margin-bottom: 2px;
+}
+.bi-s b {
+  font-weight: 500;
+  color: #1b1b1b;
+}
+.bi-s small {
+  font: 600 10px var(--f-mono);
+  color: #66737f;
+}
+.bi-vacio {
+  padding: 30px 10px;
+  text-align: center;
+  font: 12px var(--f-body);
+  color: var(--dl-ink2, #5f6b77);
+}
+/* Ventana Tablero: nombre, número de circuitos y descripción de cada uno */
+.ta-box {
+  display: flex;
+  flex-direction: column;
+}
+.ta-cab {
+  display: grid;
+  grid-template-columns: minmax(90px, 1fr) repeat(4, auto);
+  gap: 12px;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--dl-grid2, #c9cfd6);
+  font: 12px var(--f-body);
+  color: var(--dl-ink2, #5f6b77);
+}
+.ta-cab label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.ta-cab select {
+  max-width: 190px;
+  padding: 4px 4px;
+  font: 12px var(--f-body);
+}
+.ta-cab input {
+  padding: 4px 7px;
+  font: 600 13px var(--f-body);
+  color: var(--dl-ink, #1b1b1b);
+}
+.ta-num {
+  display: flex;
+  gap: 4px;
+}
+.ta-num input {
+  width: 64px;
+  text-align: center;
+}
+.ta-num .vw-btn {
+  min-width: 30px;
+  padding: 2px 8px;
+}
+.ta-lista {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 6px 12px;
+  background: #fff;
+}
+.ta-fila {
+  display: grid;
+  grid-template-columns: 54px 40px 150px minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  padding: 2px 0;
+  font: 12px var(--f-body);
+}
+.ta-fila b {
+  font: 600 12px var(--f-mono);
+  color: var(--dl-ink, #1b1b1b);
+}
+/* ▲ ▼ para reordenar los circuitos (js/editor/dibujo/seleccion.js) y «era C-n» si cambió */
+.ta-mov {
+  display: flex;
+  gap: 2px;
+}
+.ta-mov button {
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: 1px solid var(--dl-grid2, #c9cfd6);
+  border-radius: 3px;
+  background: var(--dl-btn, #fff);
+  color: var(--dl-ink2, #5f6b77);
+  font-size: 8px;
+  line-height: 1;
+  cursor: pointer;
+}
+.ta-mov button:hover:not(:disabled) {
+  border-color: var(--dl-acc, #22507c);
+  color: var(--dl-acc, #22507c);
+}
+.ta-mov button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.ta-era {
+  display: block;
+  font: 500 9.5px var(--f-body);
+  color: var(--dl-acc, #22507c);
+}
+.ta-fila input,
+.ta-fila select {
+  padding: 3px 6px;
+  font: 12px var(--f-body);
+}
+/* Propiedades: dato que el cálculo necesita */
+.ds-falta {
+  color: #b3261e;
+}
+/* Tipos de luminaria: una fila por tipo */
+.lu-fila {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) 72px 132px 150px 96px 26px;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 0;
+  font: 12px var(--f-body);
+}
+.lu-fila b {
+  font: 600 12px var(--f-mono);
+}
+.lu-fila input,
+.lu-fila select {
+  min-width: 0;
+  padding: 3px 6px;
+  font: 12px var(--f-body);
+}
+.lu-fila .tc-u {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+.lu-fila .tc-u input {
+  width: 100%;
+}
+.lu-fila .vw-btn {
+  min-width: 0;
+  padding: 0 6px;
+}
+/* Datos que salen del plano (Calcular con el diseño): el valor del plano, sin escribirse */
+input.del-plano,
+.del-plano input {
+  background: color-mix(in srgb, #2e7d32 7%, #fff) !important;
+  color: #1e5e24 !important;
+}
+.pl-chip {
+  margin-left: 4px;
+  padding: 0 5px;
+  border-radius: 8px;
+  background: color-mix(in srgb, #2e7d32 14%, transparent);
+  color: #1e5e24;
+  font: 600 10px var(--f-body);
+  font-style: normal;
+  white-space: nowrap;
+}
+/* Biblioteca de luminarias */
+.lu-bib {
+  max-height: 45%;
+  overflow: auto;
+  padding: 6px 12px;
+  border-bottom: 1px solid var(--dl-line, #e2e5ea);
+  background: var(--ws-pane, #f7f8fa);
+}
+.lu-bib input {
+  width: 100%;
+  margin-bottom: 6px;
+  padding: 4px 8px;
+  font: 12px var(--f-body);
+}
+.lu-bg {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  align-items: center;
+  margin-bottom: 6px;
+}
+.lu-bg b {
+  width: 100%;
+  font: 600 11px var(--f-body);
+  color: var(--dl-mute, #5b6470);
+}
+.lu-bi {
+  padding: 2px 8px;
+  border: 1px solid var(--dl-line, #d5dae0);
+  border-radius: 10px;
+  background: #fff;
+  font: 11.5px var(--f-body);
+  cursor: pointer;
+}
+.lu-bi:hover {
+  border-color: #c77d2e;
+}
+.lu-bi em {
+  margin-left: 5px;
+  font-style: normal;
+  color: var(--dl-mute, #5b6470);
+}
+/* Capas de muros */
+.mu-fila {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 0;
+  font: 12px var(--f-body);
+}
+.mu-fila em {
+  font-style: normal;
+  font-size: 11px;
+  color: var(--dl-mute, #5b6470);
+}
+/* Panel Plantas: piso del cálculo de cada planta (las medidas pasan a la segunda línea) */
+.pl-fila:has(.pl-piso) .pl-dim {
+  grid-column: 1 / 3;
+  grid-row: 2;
+}
+.pl-piso {
+  max-width: 88px;
+  padding: 1px 2px;
+  font: 11px var(--f-body);
+}
+/* Tubería: otros circuitos que lleva */
+.ds-cx {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+  font: 11.5px var(--f-mono);
+}
+.ds-cx label {
+  display: inline-flex;
+  gap: 3px;
+  align-items: center;
+}
+.lu-uso {
+  color: var(--dl-mute, #5b6470);
+  font-size: 11px;
+}
+.lu-cab {
+  color: var(--dl-mute, #5b6470);
+  font-size: 11px;
+  font-weight: 600;
+}
+/* Datos para el cálculo */
+.dc-cuerpo {
+  overflow-x: hidden;
+}
+.dc-cuerpo h4 .vw-btn {
+  margin-left: 6px;
+  padding: 0 8px;
+  font-size: 11px;
+}
+.dc-cuerpo h4 {
+  margin: 12px 0 4px;
+  font: 600 13px var(--f-body);
+}
+.dc-cuerpo h4 small {
+  margin-left: 6px;
+  font-weight: 400;
+  color: var(--dl-mute, #5b6470);
+}
+.dc-cuerpo h4 small.bad {
+  color: #b3261e;
+}
+.dc-t {
+  width: 100%;
+  border-collapse: collapse;
+  font: 12px var(--f-body);
+}
+.dc-t th,
+.dc-t td {
+  padding: 3px 6px;
+  border-bottom: 1px solid var(--dl-line, #e2e5ea);
+  text-align: left;
+  vertical-align: middle;
+}
+.dc-t th {
+  color: var(--dl-mute, #5b6470);
+  font-weight: 600;
+  font-size: 11px;
+}
+.dc-t td.n {
+  text-align: right;
+  font-family: var(--f-mono);
+  white-space: nowrap;
+}
+.dc-t td small {
+  display: block;
+  color: var(--dl-mute, #5b6470);
+}
+.dc-t .ok {
+  color: #1e7a34;
+}
+.dc-t .bad {
+  color: #b3261e;
+  font-weight: 600;
+}
+.dc-t .vw-btn {
+  padding: 1px 6px;
+  font-size: 11px;
+}
+.dc-t td:last-child {
+  white-space: nowrap;
+  text-align: right;
+}
+.lu-lista {
+  overflow-x: hidden;
+}
+/* Revisión cruzada: punto verde (del plano) o gris (escrito) */
+.dc-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 7px;
+  border-radius: 50%;
+  background: #b9c0c8;
+  vertical-align: middle;
+}
+.dc-dot.ok {
+  background: #2e7d32;
+}
+.dc-nota {
+  margin: 10px 0 2px;
+  color: var(--dl-mute, #5b6470);
+  font-size: 11.5px;
+  line-height: 1.45;
+}
+/* Resumen de la ventana: cifras del diseño y avisos */
+.dc-res {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(128px, 1fr));
+  gap: 6px;
+  margin: 4px 0 10px;
+}
+.dc-k {
+  padding: 6px 10px;
+  border: 1px solid var(--dl-line, #e2e5ea);
+  border-left: 3px solid var(--dl-line, #c9ced5);
+  border-radius: 3px;
+  background: var(--dl-bg2, #f7f8fa);
+}
+.dc-k b {
+  display: block;
+  font: 600 16px var(--f-body);
+  font-variant-numeric: tabular-nums;
+}
+.dc-k span {
+  color: var(--dl-mute, #5b6470);
+  font-size: 11px;
+}
+.dc-k.ok {
+  border-left-color: #2e7d32;
+}
+.dc-k.bad {
+  border-left-color: #c77700;
+}
+.dc-k.bad b {
+  color: #a35f00;
+}
+/* Tablas: texto en la fuente normal, números alineados */
+.dc-cuerpo .dc-t td,
+.dc-cuerpo .dc-t th {
+  font-family: var(--f-body);
+}
+.dc-cuerpo .dc-t td.n {
+  font-family: var(--f-body);
+  font-variant-numeric: tabular-nums;
+}
+.dc-t th.n {
+  text-align: right;
+}
+.dc-t thead th {
+  background: var(--dl-bg2, #f2f4f6);
+  border-bottom: 1px solid var(--dl-line, #d5dae0);
+  text-transform: none;
+  letter-spacing: 0;
+}
+.dc-mat {
+  margin-bottom: 8px;
+}
+.dc-o {
+  color: var(--dl-mute, #8a939d);
+  font-size: 10.5px;
+}
+.dc-o.ok {
+  color: #2e7d32;
+}
+.dc-m {
+  color: var(--dl-mute, #5b6470);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+/* Datos para el cálculo: secciones a la izquierda y la vista del plano */
+.dc-marco {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+.dc-nav {
+  width: 196px;
+  flex: none;
+  overflow: auto;
+  padding: 8px;
+  border-right: 1px solid var(--dl-grid2);
+  background: var(--dl-bar);
+}
+.dc-nav p {
+  margin: 10px 8px 4px;
+  color: var(--dl-ink2);
+  font: 600 10px var(--f-body);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.dc-nav button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: var(--dl-ink);
+  text-align: left;
+  font: 12.5px var(--f-body);
+  cursor: pointer;
+}
+.dc-nav button i {
+  width: 16px;
+  color: var(--dl-ink2);
+  font-style: normal;
+  text-align: center;
+}
+.dc-nav button span {
+  flex: 1;
+  min-width: 0;
+}
+.dc-nav button em {
+  color: var(--dl-ink2);
+  font: 10.5px var(--f-body);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.dc-nav button em.bad {
+  padding: 0 6px;
+  border-radius: 8px;
+  background: #c77700;
+  color: #fff;
+}
+.dc-nav button:hover {
+  background: var(--dl-hover);
+}
+.dc-nav button[aria-selected="true"] {
+  background: color-mix(in srgb, var(--dl-acc) 13%, var(--dl-cell));
+  box-shadow: inset 3px 0 0 var(--dl-acc);
+  font-weight: 600;
+}
+.dc-cuerpo section {
+  padding: 4px 6px 10px;
+}
+.dc-cuerpo section[data-dcs="ver"]:not([hidden]) {
+  height: 100%;
+  padding: 0;
+}
+.dc-cuerpo section > h4:first-child {
+  margin-top: 2px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--dl-grid2);
+  font-size: 15px;
+}
+.dc-cuerpo .dc-t td {
+  padding: 5px 8px;
+}
+.dc-cuerpo .dc-t tfoot td {
+  border-top: 1px solid var(--dl-edge);
+  background: var(--dl-alt);
+  font-weight: 600;
+}
+.dc-ver {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+.dc-vb {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding: 4px 0 8px;
+  font: 12px var(--f-body);
+  color: var(--dl-ink2);
+}
+.dc-vb select {
+  margin-left: 6px;
+  max-width: 220px;
+}
+.dc-vsel {
+  color: var(--dl-acc);
+  font-weight: 600;
+}
+.dc-vc {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  border: 1px solid var(--dl-grid2);
+}
+.dc-vc canvas {
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+  object-fit: contain;
+  background: #fff;
+}
+.dc-vc aside {
+  width: 210px;
+  flex: none;
+  overflow: auto;
+  padding: 10px;
+  border-left: 1px solid var(--dl-grid2);
+  background: var(--dl-bar);
+  color: var(--dl-ink);
+  font: 12px var(--f-body);
+}
+.dc-vc aside b,
+.dc-vc aside span {
+  display: block;
+}
+.dc-vc ul {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.dc-vc li {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 0;
+  border-top: 1px solid var(--dl-grid);
+}
+.dc-vc li em {
+  font-style: normal;
+  font-weight: 600;
+}
+/* Sin las flechas propias del campo numérico: ya están los botones − y + */
+.ta-num input::-webkit-outer-spin-button,
+.ta-num input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+.ta-num input {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+/* Ventana «Ambientes e iluminación»: dos pestañas (Ambientes del diseño y Niveles de iluminación) */
+.am-tabs {
+  padding-top: 6px;
+}
+.am-tabs b {
+  margin-left: 4px;
+  padding: 0 5px;
+  border-radius: 8px;
+  background: var(--dl-grid, #e1e4e8);
+  color: var(--dl-ink2, #5f6b77);
+  font: 600 10px var(--f-mono);
+}
+.am-tabs b:empty {
+  display: none;
+}
+.am-pane {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+.am-pane[hidden] {
+  display: none;
+}
+/* Ambientes: una fila por ambiente con su tipo, iluminancia (EM.010) y reglas del CNE */
+.am-lista {
+  overflow-x: hidden;
+}
+.am-fila {
+  display: grid;
+  grid-template-columns: minmax(130px, 1.4fr) 220px 70px 74px 130px 150px minmax(150px, 1fr) 42px;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 0;
+  border-bottom: 1px solid var(--dl-line, #e2e5ea);
+  font: 12px var(--f-body);
+}
+.am-fila input,
+.am-fila select {
+  min-width: 0;
+  padding: 3px 6px;
+  font: 12px var(--f-body);
+}
+.am-fila .vw-btn {
+  min-width: 0;
+  padding: 0 6px;
+}
+.am-cab {
+  color: var(--dl-mute, #5b6470);
+  font-size: 11px;
+  font-weight: 600;
+}
+.am-n {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.am-n em,
+.am-cne em {
+  display: block;
+  color: var(--dl-mute, #5b6470);
+  font-size: 10px;
+  font-style: normal;
+}
+.am-cne {
+  color: var(--dl-ink, #1b1b1b);
+  font-size: 11px;
+  line-height: 1.35;
+}
+.am-sin .ds-amb {
+  border-color: #d49a2a;
+  background: color-mix(in srgb, #d49a2a 10%, #fff);
+}
+/* Niveles de iluminación (js/iluminacion-ventana.js): norma, proyecto y estado de cada tipo de ambiente */
+.lx-lista {
+  overflow-x: hidden;
+}
+.lx-lista h4 {
+  margin: 12px 0 2px;
+  color: var(--dl-ink, #1b1b1b);
+  font: 600 12.5px var(--f-body);
+}
+.lx-lista h4 small {
+  margin-left: 6px;
+  color: var(--dl-mute, #5b6470);
+  font-weight: 400;
+}
+.lx-fila {
+  display: grid;
+  grid-template-columns: minmax(200px, 1fr) 46px 78px 92px 84px 150px 62px;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 0;
+  border-bottom: 1px solid var(--dl-line, #e2e5ea);
+  font: 12px var(--f-body);
+}
+.lx-fila small {
+  display: block;
+  color: var(--dl-mute, #5b6470);
+  font-size: 10.5px;
+}
+.lx-fila input {
+  min-width: 0;
+  padding: 3px 6px;
+  font: 12px var(--f-body);
+}
+.lx-fila input[type="number"] {
+  text-align: right;
+}
+.lx-fila .vw-btn {
+  min-width: 0;
+  padding: 0 6px;
+}
+.lx-cab {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--dl-bg, #fff);
+  color: var(--dl-mute, #5b6470);
+  font-size: 11px;
+  font-weight: 600;
+}
+.lx-ref,
+.lx-ugr {
+  color: var(--dl-mute, #5b6470);
+  font-size: 11px;
+}
+.lx-est {
+  font-size: 11px;
+  font-weight: 600;
+  color: #2e7d32;
+}
+.lx-crit .lx-est,
+.lux-crit {
+  color: #8a5a00;
+}
+.lx-crit input[type="number"] {
+  border-color: #d49a2a;
+  background: color-mix(in srgb, #d49a2a 8%, #fff);
+}
+.lx-bajo .lx-est,
+.lux-bajo {
+  color: #b42318;
+}
+.lx-bajo input[type="number"] {
+  border-color: #b42318;
+  background: color-mix(in srgb, #b42318 7%, #fff);
+}
+.lx-sin .lx-est,
+.lux-sin {
+  color: var(--dl-mute, #5b6470);
+}
+.lx-uso {
+  margin-left: 4px;
+  padding: 0 4px;
+  border-radius: 3px;
+  background: color-mix(in srgb, #2e7d32 12%, transparent);
+  color: #2e7d32;
+  font-size: 10px;
+  font-style: normal;
+}
+/* Tipo de ambiente: botón que abre la ventana para elegirlo (propiedades del área y ventana Ambientes) */
+.ds-amb {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  width: 100%;
+  min-width: 0;
+  padding: 3px 6px;
+  border: 1px solid var(--dl-grid2, #c9cfd6);
+  border-radius: 3px;
+  background: #fff;
+  color: var(--dl-ink, #1b1b1b);
+  font: 12px var(--f-body);
+  text-align: left;
+  cursor: pointer;
+}
+.ds-amb:hover {
+  border-color: #14304f;
+}
+.ds-amb-f {
+  flex: none;
+  color: var(--dl-mute, #5b6470);
+  font-style: normal;
+}
+/* Modo elegir de la ventana de iluminación */
+.lx-elige {
+  margin: 0 0 6px;
+  padding: 6px 10px;
+  border-left: 3px solid #14304f;
+  background: color-mix(in srgb, #14304f 6%, transparent);
+  font: 12px var(--f-body);
+}
+.lx-elige .vw-btn {
+  margin-left: 6px;
+}
+.lx-fila[data-lx-dbl]:hover {
+  background: var(--dl-hover, #e5f1fb);
+  cursor: pointer;
+}
+.lx-act {
+  background: color-mix(in srgb, #14304f 8%, transparent);
+  box-shadow: inset 3px 0 0 #14304f;
+}
+.ca-barra .lx-chk {
+  display: inline-flex;
+  flex: none;
+  flex-direction: row;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+  font: 12px var(--f-body);
+}
+.ca-barra .lx-chk input {
+  width: auto;
+  margin: 0;
+  padding: 0;
+}
+#lxGrupo,
+#lxBusca {
+  padding: 3px 6px;
+  font: 12px var(--f-body);
+}
+#lxBusca {
+  width: 170px;
+}
+.am-res {
+  margin: 0 0 8px;
+  padding: 8px 10px;
+  border-left: 3px solid #2e7d32;
+  background: color-mix(in srgb, #2e7d32 6%, transparent);
+  font: 12px var(--f-body);
+}
+.am-res p {
+  margin: 4px 0 0;
+}
+#amPlanta {
+  padding: 3px 6px;
+  font: 12px var(--f-body);
+}
+/* Esquema del tablero en su ventana (ilustrativo) */
+.ta-esq {
+  padding: 8px 12px 4px;
+  border-bottom: 1px solid var(--dl-grid2, #c9cfd6);
+  background: #fbfaf7;
+}
+.ta-esq svg {
+  display: block;
+  max-width: 520px;
+}
+.ta-esq p {
+  margin: 2px 0 2px;
+  font: 11px var(--f-body);
+  color: var(--dl-ink2, #5f6b77);
+}
+.ta-esq .t {
+  font: 10px var(--f-body);
+  fill: #4a5562;
+}
+.ta-esq .t.m {
+  text-anchor: middle;
+  font: 600 9.5px var(--f-mono);
+  fill: #1b1b1b;
+}
+.ta-esq .t.e {
+  fill: #b5651d;
+}
+.ta-esq .b {
+  font: 700 9px var(--f-mono);
+}
+.ta-esq .c {
+  stroke: #1b1b1b;
+  stroke-width: 1.2;
+}
+.ta-esq .c.ext,
+.ta-esq .itm.ext {
+  stroke: #b5651d;
+}
+.ta-esq .ig {
+  fill: #fff;
+  stroke: #14304f;
+  stroke-width: 1.6;
+}
+.ta-esq .itm {
+  fill: #fff;
+  stroke: #1b1b1b;
+  stroke-width: 1;
+}
+/* Propiedades del banco de medidores: sus medidores numerados */
+.ds-bm {
+  width: calc(100% - 16px);
+  margin: 6px 8px;
+  border-collapse: collapse;
+  font: 11px var(--f-body);
+}
+.ds-bm th,
+.ds-bm td {
+  padding: 2px 4px;
+  font: 11px var(--f-body);
+  white-space: nowrap;
+  border-bottom: 1px solid var(--dl-grid2, #d6dbe1);
+  text-align: left;
+}
+.ds-bm th {
+  font-weight: 600;
+  color: var(--dl-ink2, #5f6b77);
+}
+.ds-bm input {
+  width: 100%;
+  min-width: 70px;
+}
+.ds-bm select {
+  width: 60px;
+}
+.ds-bm td:first-child {
+  font: 600 11px var(--f-mono);
+}

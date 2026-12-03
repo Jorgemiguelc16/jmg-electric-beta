@@ -20,14 +20,14 @@ El detalle de la arquitectura está en **`GUIA-DEL-CODIGO.md`** → leer la secc
 | --- | --- |
 | `base/` | datos y ayudas (`HLP` en `datos.js`), tablas del CNE, textos y `NOVEDADES` (`textos.js`) |
 | `calculo/` | motor: demanda, conductores, vivienda, edificio (`calculo-edificio.js`), cálculo desde el plano (`calculo-plano.js`) |
-| `editor/` | editor del plano: dibujo (`diseno-*`), plantas/áreas/montantes (`plantas-areas.js`), DXF, menús, propiedades (`diseno-propiedades.js`, `datos-calculo.js`) |
+| `editor/` | editor del plano, en subcarpetas: `plano/` (DXF, vista, mouse, menús, cinta, capas), `dibujo/` (símbolos, tuberías, propiedades, tablero, selección, colores), `ambientes/` (plantas, áreas, montantes), `revision/`, `calculo/` (potencias, `datos-calculo.js`, metrado) y `laminas/` |
 | `planos/` | láminas SVG: unifilar, tableros, medidores, rótulo; piezas comunes en `dibujo.js` |
 | `exportar/` | Excel (ExcelJS), expediente, descargas |
 | `ventanas/` | ventanas modales (`ventana.js` es la base) |
 | `interfaz/`, `resultados/`, `cuenta/` | UI general, resultados/metrado/presupuesto, Firebase (acceso, admin, nube) |
 | `proyectos/` | datos del proyecto (`proyectos.js`), validar al abrir (`validar.js`), almacén, guardado y versiones (`almacen.js`), lista (`biblioteca.js`), .json y respaldo |
 
-Todo se carga con `<script>` en `index.html` (orden importa; `npm run revisar` lo controla). Estilos en `css/` (12 archivos, tokens en `temas.css`/`paletas.css`).
+Todo se carga con `<script>` en `index.html` (orden importa; `npm run revisar` lo controla). Estilos en `css/` (14 archivos, tokens en `temas.css`/`paletas.css`).
 
 ### Vocabulario del editor (nombres en el código)
 
@@ -36,6 +36,9 @@ Todo se carga con `<script>` en `index.html` (orden importa; `npm run revisar` l
 - `PL_PASO`: cajas/canalizaciones de paso; `DP_MON`: elementos de montante (`subida`, `bajada`, `atrav`, cajas) enlazados con `mon`/`mon2`.
 - Plantas: marcos por piso con punto base (`bx`,`by`); áreas con `dep` y `tp` (`PL_TAREA`: tech, ext, sot, libre, aulas, no).
 - Orden de presentación de tableros por nombre (`porNombre`); el orden de demanda 050-202(3)(a) es por carga y no se cambia.
+
+Un archivo, un tema, hasta ~800 líneas; una ventana nueva, un archivo nuevo. Manual: texto en `manual/partes/`,
+`npm run manual-capturas` y `npm run manual-pdf`.
 
 ## Pruebas (antes de cada publicación)
 

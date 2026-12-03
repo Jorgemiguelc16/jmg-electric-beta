@@ -429,7 +429,7 @@ function disValido(v) {
     ...(v.nsal === true ? { nsal: true } : {}),
     // Tuberías a interruptor con el color de siempre (por defecto, con su color propio)
     ...(v.intCol === false ? { intCol: false } : {}),
-    // Colores de los circuitos («tablero|circuito» → color) y con qué se colorea el diseño (js/editor/colores.js)
+    // Colores de los circuitos («tablero|circuito» → color) y con qué se colorea el diseño (js/editor/dibujo/colores.js)
     ...(["capa", "tipo", "cir"].includes(v.color) ? { color: v.color } : {}),
     ...(v.colCir && typeof v.colCir === "object"
       ? (() => {
@@ -517,7 +517,7 @@ function disValido(v) {
           }
         }
       : {}),
-    // Grupos con nombre de la selección avanzada (js/editor/seleccion.js): nombre y elementos que aún existen
+    // Grupos con nombre de la selección avanzada (js/editor/dibujo/seleccion.js): nombre y elementos que aún existen
     ...(Array.isArray(v.grp) && v.grp.length
       ? (() => {
           const ids = new Set((Array.isArray(v.els) ? v.els : []).map(e => e && e.id)),

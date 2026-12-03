@@ -24,7 +24,7 @@ const { ctx, cargar, run, raiz } = crearContexto([
   "js/planos/medidores.js",
   "js/planos/tablerogeneral.js",
   "js/exportar/descargas.js",
-  "js/editor/dxf.js"
+  "js/editor/plano/dxf.js"
 ]);
 ctx.DOMParser = DOMParser;
 ctx.TextDecoder = TextDecoder;

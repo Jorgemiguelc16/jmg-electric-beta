@@ -1,6 +1,6 @@
 {
   "name": "jmg-electric",
-  "version": "3.3.1",
+  "version": "3.3.2",
   "private": true,
   "description": "JMG - ELECTRIC: diseño y cálculo de instalaciones eléctricas interiores (CNE-Utilización, RNE EM.010, Norma DGE). Una plataforma de JMG Projects & Energy.",
   "scripts": {
@@ -16,6 +16,8 @@
     "estilos-sin-uso": "node herramientas/estilos-sin-uso.js",
     "estilos-tapados": "node herramientas/estilos-tapados.js",
     "capturas": "node herramientas/capturas.mjs",
+    "manual-capturas": "node herramientas/manual-capturas.mjs",
+    "manual-pdf": "node herramientas/manual-pdf.mjs",
     "estres": "node herramientas/estres.mjs",
     "verificar": "npm run revisar && npm run revisar-formato && npm test && npm run pruebas-planos && npm run pruebas-dxf && npm run pruebas-excel && npm run pruebas-ui"
   },

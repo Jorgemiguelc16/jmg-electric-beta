@@ -18,6 +18,10 @@ const textos =
   leer("index.html") +
   leer("manual/manual.html") +
   fs
+    .readdirSync(path.join(raiz, "manual", "partes"))
+    .map(f => leer("manual/partes/" + f))
+    .join("") +
+  fs
     .readdirSync(path.join(raiz, "js"), { recursive: true })
     .filter(f => f.endsWith(".js"))
     .map(f => leer(path.join("js", f)))

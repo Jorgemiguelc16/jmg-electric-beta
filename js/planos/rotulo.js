@@ -127,7 +127,7 @@ function rotuloSvg(o, rx, yr, rw, hr, P, plano, lamina) {
   o.push(`</g>`);
 }
 
-/* Rótulo de las láminas del diseño (js/editor/laminas.js), en milímetros de papel y proporcional al papel (k: 1 en A2
+/* Rótulo de las láminas del diseño (js/editor/laminas/laminas.js), en milímetros de papel y proporcional al papel (k: 1 en A2
    y A1, menor en A3 y A4). Casillas con su nombre arriba y el dato debajo: proyecto, propietario, ubicación, plano y
    especialidad, proyectista con su CIP y el espacio para la firma y el sello, escala, fecha y lámina. q pasa de mm a
    unidades del SVG. d = { plano, esc, num, de, k } */
