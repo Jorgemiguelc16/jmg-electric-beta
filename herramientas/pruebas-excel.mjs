@@ -4,13 +4,15 @@
    valor, fórmula y formato de cada celda, alturas de fila, anchos de columna, celdas combinadas, configuración de
    página y cantidad de imágenes. La compara con pruebas/huellas-excel.js: si un cambio en el código altera una hoja
    sin querer, la prueba lo dice. La fecha se fija en el 1 de enero de 2026 para que la huella no cambie con el día.
-   - «--actualizar» guarda las huellas actuales como referencia (después de revisar que el cambio es el buscado). */
+   - «--actualizar» guarda las huellas actuales como referencia (después de revisar que el cambio es el buscado).
+   - «--muestra»: solo uno de cada cuatro casos, para «npm run probar» (las completas, antes de publicar). */
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import { join } from "node:path";
 import { abrirApp, raiz } from "./chrome.mjs";
 
 const ARCHIVO = join(raiz, "pruebas", "huellas-excel.js"),
-  ACTUALIZAR = process.argv.includes("--actualizar");
+  ACTUALIZAR = process.argv.includes("--actualizar"),
+  MUESTRA = process.argv.includes("--muestra") && !ACTUALIZAR;
 const previas = existsSync(ARCHIVO)
   ? JSON.parse(
       readFileSync(ARCHIVO, "utf8")
@@ -31,7 +33,9 @@ await ev(`Date = class extends Date {
   constructor(...a) { super(...(a.length ? a : [2026, 0, 1])); }
   static now() { return new Date(2026, 0, 1).getTime(); }
 }; true`);
-const ids = await ev("JSON.stringify(CASOS_PRUEBA.map(c => c.id))").then(JSON.parse);
+const ids = (await ev("JSON.stringify(CASOS_PRUEBA.map(c => c.id))").then(JSON.parse)).filter(
+  (x, i) => !MUESTRA || i % 4 === 0
+);
 
 const t0 = Date.now(),
   nuevas = {};

@@ -16,16 +16,16 @@ El detalle de la arquitectura está en **`GUIA-DEL-CODIGO.md`** → leer la secc
 
 ## Código: dónde está cada cosa
 
-| Carpeta `js/` | Contenido |
-| --- | --- |
-| `base/` | datos y ayudas (`HLP` en `datos.js`), tablas del CNE, textos y `NOVEDADES` (`textos.js`) |
-| `calculo/` | motor: demanda, conductores, vivienda, edificio (`calculo-edificio.js`), cálculo desde el plano (`calculo-plano.js`) |
-| `editor/` | editor del plano, en subcarpetas: `plano/` (DXF, vista, mouse, menús, cinta, capas), `dibujo/` (símbolos, tuberías, propiedades, tablero, selección, colores), `ambientes/` (plantas, áreas, montantes), `revision/`, `calculo/` (potencias, `datos-calculo.js`, metrado) y `laminas/` |
-| `planos/` | láminas SVG: unifilar, tableros, medidores, rótulo; piezas comunes en `dibujo.js` |
-| `exportar/` | Excel (ExcelJS), expediente, descargas |
-| `ventanas/` | ventanas modales (`ventana.js` es la base) |
-| `interfaz/`, `resultados/`, `cuenta/` | UI general, resultados/metrado/presupuesto, Firebase (acceso, admin, nube) |
-| `proyectos/` | datos del proyecto (`proyectos.js`), validar al abrir (`validar.js`), almacén, guardado y versiones (`almacen.js`), lista (`biblioteca.js`), .json y respaldo |
+| Carpeta `js/`                         | Contenido                                                                                                                                                                                                                                                                              |
+| ------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `base/`                               | datos y ayudas (`HLP` en `datos.js`), tablas del CNE, textos y `NOVEDADES` (`textos.js`)                                                                                                                                                                                               |
+| `calculo/`                            | motor: demanda, conductores, vivienda, edificio (`calculo-edificio.js`), cálculo desde el plano (`calculo-plano.js`)                                                                                                                                                                   |
+| `editor/`                             | editor del plano, en subcarpetas: `plano/` (DXF, vista, mouse, menús, cinta, capas), `dibujo/` (símbolos, tuberías, propiedades, tablero, selección, colores), `ambientes/` (plantas, áreas, montantes), `revision/`, `calculo/` (potencias, `datos-calculo.js`, metrado) y `laminas/` |
+| `planos/`                             | láminas SVG: unifilar, tableros, medidores, rótulo; piezas comunes en `dibujo.js`                                                                                                                                                                                                      |
+| `exportar/`                           | Excel (ExcelJS), expediente, descargas                                                                                                                                                                                                                                                 |
+| `ventanas/`                           | ventanas modales (`ventana.js` es la base)                                                                                                                                                                                                                                             |
+| `interfaz/`, `resultados/`, `cuenta/` | UI general, resultados/metrado/presupuesto, Firebase (acceso, admin, nube)                                                                                                                                                                                                             |
+| `proyectos/`                          | datos del proyecto (`proyectos.js`), validar al abrir (`validar.js`), almacén, guardado y versiones (`almacen.js`), lista (`biblioteca.js`), .json y respaldo                                                                                                                          |
 
 Todo se carga con `<script>` en `index.html` (orden importa; `npm run revisar` lo controla). Estilos en `css/` (14 archivos, tokens en `temas.css`/`paletas.css`).
 
@@ -42,7 +42,10 @@ Un archivo, un tema, hasta ~800 líneas; una ventana nueva, un archivo nuevo. Ma
 
 ## Pruebas (antes de cada publicación)
 
+Entre cambio y cambio: `npm run mapa -- texto` (dónde está algo: pantalla, funciones, estilos, pruebas) y
+`npm run probar` (solo las pruebas de lo que cambió; `-- palabra` suma las de ese tema). Antes de publicar, todo:
 `npm run verificar` = ESLint + orden de carga + Prettier + cálculo (34 casos) + cálculo desde plano + planos (huellas) + DXF + Excel + interfaz (Chrome).
+
 - Cambio intencional de planos/Excel: revisar y `npm run pruebas-planos -- --actualizar` / `npm run pruebas-excel -- --actualizar`.
 - Prueba de UI nueva para cada función nueva (`herramientas/pruebas-ui.mjs`); del cálculo desde plano en `herramientas/pruebas-calc-plano.js`.
 

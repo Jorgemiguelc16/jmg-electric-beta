@@ -172,8 +172,10 @@ const ayudantes = {
   arrastrarPlano
 };
 const dirPruebas = join(raiz, "herramientas", "pruebas-ui");
+// «--archivos=04c,07»: solo esos archivos de pruebas (por el comienzo del nombre); lo usa «npm run probar»
+const ARCH = (process.argv.find(a => a.startsWith("--archivos=")) || "").slice(11).split(",").filter(Boolean);
 for (const f of readdirSync(dirPruebas)
-  .filter(x => x.endsWith(".mjs"))
+  .filter(x => x.endsWith(".mjs") && (!ARCH.length || ARCH.some(a => x.startsWith(a))))
   .sort())
   (await import(pathToFileURL(join(dirPruebas, f)).href)).default(ayudantes);
 
@@ -181,7 +183,7 @@ for (const f of readdirSync(dirPruebas)
 let mal = 0;
 const t0 = Date.now();
 // Con un texto (npm run pruebas-ui -- "Calcular"), solo las pruebas cuyo nombre lo contiene
-const SOLO = process.argv[2] || "";
+const SOLO = process.argv.slice(2).find(a => !a.startsWith("--")) || "";
 for (const [nombre, fn] of PRUEBAS.filter(([n]) => n.includes(SOLO))) {
   const fallas = [];
   try {

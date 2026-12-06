@@ -7,6 +7,8 @@
     "local": "node herramientas/servidor-local.js",
     "test": "node herramientas/pruebas.js",
     "pruebas-ui": "node herramientas/pruebas-ui.mjs",
+    "probar": "node herramientas/probar.mjs",
+    "mapa": "node herramientas/mapa.js",
     "pruebas-planos": "node herramientas/pruebas-planos.js",
     "pruebas-excel": "node herramientas/pruebas-excel.mjs",
     "pruebas-dxf": "node herramientas/pruebas-dxf.js",
