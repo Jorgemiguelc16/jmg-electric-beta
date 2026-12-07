@@ -845,7 +845,9 @@ function update() {
     pend: F.length,
     tot: F.total,
     ok: !F.length && r.alims.every(a => a.ok) && r.circ.every(q => q.ok),
-    MD: Math.round(r.mode === "multi" ? r.MD : r.md.MD)
+    MD: Math.round(r.mode === "multi" ? r.MD : r.md.MD),
+    // Para la vista previa del Inicio (js/interfaz/centro.js)
+    ...resumenDatos(r)
   };
   $("projline").innerHTML =
     `<span>Proyecto: <b>${esc(c.proj.nombre || "—")}</b></span><span>Propietario: <b>${esc(c.proj.prop || "—")}</b></span><span>Ubicación: <b>${esc(c.proj.ubic || "—")}</b></span><span>Proyectista: <b>${esc(c.proj.proy || "—")}</b></span>`;

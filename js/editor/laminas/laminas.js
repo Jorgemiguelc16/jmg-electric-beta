@@ -642,5 +642,12 @@ function laSvg(op = laOp(), lista) {
     `<rect width="${q(W)}" height="${q(H)}" fill="#fff"/><rect x="${q(mx0)}" y="${q(my0)}" width="${q(mx1 - mx0)}" height="${q(my1 - my0)}" fill="none" stroke="${NAVY}" stroke-width="${q(0.7)}"/>` +
     o.join("") +
     `</svg>`;
-  return { svg, aviso, W, H, tam: d.tam, esc: escD };
+  // dib: la zona dibujada en la lámina [x0, y0, x1, y1] (mm), para la miniatura del proyecto
+  const dib = [
+    Math.max(a.x0, acx - d.zw / 2),
+    Math.max(a.y0, acy - d.zh / 2),
+    Math.min(a.x1, acx + d.zw / 2),
+    Math.min(a.y1, acy + d.zh / 2)
+  ];
+  return { svg, aviso, W, H, tam: d.tam, esc: escD, dib };
 }

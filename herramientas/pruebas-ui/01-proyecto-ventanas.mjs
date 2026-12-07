@@ -368,4 +368,110 @@ export default ({
     await poner("#uso", "oficina");
     ok((await ev("PROY.tg_p")) === "250", "al pasar a oficina, 250 VA por tomacorriente también en PROY");
   });
+
+  prueba(
+    "Inicio: lista Mis proyectos, buscador, vista previa fijable, Abrir, Abrir proyecto y accesos al expediente y al metrado",
+    async ok => {
+      await ejemplo("uni");
+      await ev(`(() => {
+      cambiarDato("p_nombre", "Vivienda de la prueba");
+      cambiarDato("p_ubic", "Arequipa, Perú");
+      calcularAhora();
+      return 1;
+    })()`);
+      await esperar(400);
+      await ev("guardarAhora(); 1");
+      await esperar(400);
+      await ev("cerrarWS(); setTab('inicio'); centro(); 1");
+      const fila = await J(
+        `[...document.querySelectorAll('#cProys .c-it')].map(t => t.textContent.replace(/\s+/g, ' ')).find(t => t.includes('Vivienda de la prueba')) || ''`
+      );
+      ok(!!fila, "el proyecto guardado aparece en la lista");
+      ok(/Arequipa · \d+ m² · 1φ 220 V/.test(fila), "lugar, área y sistema debajo del nombre: " + fila);
+      ok(/kW/.test(fila) && /Conforme|pendiente|Revisar/.test(fila), "máxima demanda y estado del último cálculo");
+      ok(
+        await ev("!!document.querySelector('#tab-inicio .c-acts [data-open]')"),
+        "botón Abrir proyecto (.json) junto a Nuevo proyecto"
+      );
+      ok(await ev("document.querySelectorAll('#cProys .c-it').length <= 6"), "a lo más los 6 más recientes");
+      // Miniatura: sin diseño, el unifilar del proyecto (se toma unos segundos después de guardar)
+      await esperar(3000);
+      await ev("centro(); 1");
+      await esperar(300);
+      ok(
+        await ev(
+          "(() => { const t = [...document.querySelectorAll('#cProys .c-it')].find(t => t.textContent.includes('Vivienda de la prueba')); const id = t && t.dataset.id; return !!id && t.querySelector('img').src.endsWith('img/proy-vivienda.jpg'); })()"
+        ),
+        "en la lista, la foto de su tipo"
+      );
+      // Vista previa: el proyecto señalado en la lista, en grande, con sus datos y acciones
+      await ev(
+        "[...document.querySelectorAll('#cProys .c-it')].find(t => t.textContent.includes('Vivienda de la prueba')).dispatchEvent(new MouseEvent('mouseover', { bubbles: true })); 1"
+      );
+      await esperar(200);
+      ok(
+        await ev(
+          "$('cVista').querySelector('h3').firstChild.textContent === 'Vivienda de la prueba' && /C-1/.test($('cVista').querySelector('.c-vuni svg').textContent) && /Interruptor general/.test($('cVista').querySelector('.c-vuni').textContent) && /Máx. demanda/.test($('cVista').textContent) && !!$('cVista').querySelector('[data-c=pdf][data-id]')"
+        ),
+        "la vista previa muestra el proyecto señalado: unifilar simplificado legible, datos, Abrir, Expediente y Metrado"
+      );
+      ok(
+        await ev(
+          "(() => { const o = Object.values(libLoad()).find(o => o.p_nombre === 'Vivienda de la prueba'); return o.res.Pi > 0 && o.res.nc > 0 && /A$/.test(o.res.ig) && /mm²$/.test(o.res.al); })()"
+        ),
+        "al calcular se guardan potencia instalada, circuitos, interruptor general y alimentador"
+      );
+      ok(/Pot\. instalada/.test(await ev("$('cVista').textContent")), "la vista previa muestra la potencia instalada");
+      // Clic en el unifilar: el completo (el de la lámina) en grande; Esc lo cierra
+      await ev("document.querySelector('#cVista .c-vuni').click(); 1");
+      ok(
+        await ev(
+          "!!document.querySelector('.c-ampliar .c-amp-c svg') && /CUADRO DE CARGAS/.test(document.querySelector('.c-ampliar').textContent)"
+        ),
+        "clic en el unifilar lo muestra completo en grande"
+      );
+      await ev("dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })); 1");
+      ok(await ev("!document.querySelector('.c-ampliar')"), "Esc cierra el unifilar ampliado");
+      // Clic en una fila: queda fijada (pasar el mouse por otra no la cambia) hasta soltarla
+      await ev(
+        "[...document.querySelectorAll('#cProys .c-it')].find(t => t.textContent.includes('Vivienda de la prueba')).click(); 1"
+      );
+      ok(
+        await ev("!$('cFijo').hidden && !!document.querySelector('#cProys .c-it.pin')"),
+        "clic en la fila la fija en la vista previa"
+      );
+      await ev("$('cFijo').click(); 1");
+      ok(
+        await ev("$('cFijo').hidden && !document.querySelector('#cProys .c-it.pin')"),
+        "Soltar quita el proyecto fijado"
+      );
+      // Buscador: filtra la lista sin importar tildes ni mayúsculas
+      await ev("$('cBuscar').value = 'VIVIENDA DE LA PRUEBA'; $('cBuscar').dispatchEvent(new Event('input')); 1");
+      ok(
+        await ev(
+          "document.querySelectorAll('#cProys .c-it').length >= 1 && [...document.querySelectorAll('#cProys .c-it')].every(t => t.textContent.includes('Vivienda de la prueba'))"
+        ),
+        "el buscador deja solo los proyectos que coinciden"
+      );
+      await ev("$('cBuscar').value = 'zzz-no-existe'; $('cBuscar').dispatchEvent(new Event('input')); 1");
+      ok(/Ningún proyecto coincide/.test(await ev("$('cProys').textContent")), "sin coincidencias lo dice");
+      await ev("$('cBuscar').value = ''; centro(); 1");
+      // Accesos rápidos: metrado y expediente del proyecto abierto
+      await clic("#tab-inicio .c-qa [data-c=metrado]");
+      await esperar(300);
+      ok(await ev("!$('ws').hidden && VIEW === 'metrado'"), "Metrado y presupuesto abre el metrado del proyecto");
+      await ev("cerrarWS(); setTab('inicio'); 1");
+      await clic("#tab-inicio .c-qa [data-c=pdf]");
+      await esperar(200);
+      ok(await ev("!$('pdfDlg').hidden"), "Expediente técnico abre la ventana del PDF");
+      await ev("pdfDialogo(false); cerrarWS(); setTab('inicio'); 1");
+      // Abrir desde la fila
+      await ev(
+        "[...document.querySelectorAll('#cProys .c-it')].find(t => t.textContent.includes('Vivienda de la prueba')).querySelector('[data-c=abrir]').click(); 1"
+      );
+      await esperar(300);
+      ok(await ev("!$('ws').hidden && $('p_nombre').value === 'Vivienda de la prueba'"), "Abrir lleva al proyecto");
+      await ev("cerrarWS(); 1");
+    }
+  );
 };

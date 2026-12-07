@@ -1,7 +1,18 @@
 /* CENTRO DE INGENIERÍA (INICIO)
-   Contadores y tarjetas de los proyectos guardados, con su avance y el estado del último cálculo. */
+   Contadores, lista «Mis proyectos» (los guardados más recientes, con el estado del último cálculo y un buscador) y
+   accesos rápidos. La vista previa del proyecto señalado está en js/interfaz/centro-vista.js. */
 // Cada proyecto guarda al calcularse un resumen (res): datos pendientes, conforme o no y máxima demanda (ver update y estado)
-const CIMG = { viv: "img/plano-vivienda.jpg", multi: "img/unifilar-edificio.jpg", otro: "img/plano-local.jpg" };
+// Foto de cada proyecto en la lista, según su tipo y uso (img/proy-*.jpg); en la vista previa va su diagrama
+const CIMG_USO = {
+  oficinas: ["oficina", "bancos", "cortes"],
+  eventos: ["clubes", "teatros", "auditorios"],
+  industria: ["comercial", "garajes", "almacenaje"]
+};
+function imgProy(o, t = tipoProy(o)) {
+  if (t.k !== "otro") return `img/proy-${t.k === "multi" ? "edificio" : "vivienda"}.jpg`;
+  const k = Object.keys(CIMG_USO).find(k => CIMG_USO[k].includes(o.uso));
+  return `img/proy-${k || "comercio"}.jpg`;
+}
 const icoSt = (c, d) =>
   `<div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${d}</svg></div>`;
 function tipoProy(o) {
@@ -11,13 +22,16 @@ function tipoProy(o) {
   return { k: "viv", tag: "Vivienda", n: "Vivienda unifamiliar" };
 }
 function descProy(o, t) {
-  const sis = { mono220: "monofásico 220 V", tri380: "trifásico 380/220 V", tri220: "trifásico 220 V" };
+  // Corto, para una línea de la tabla: 1φ monofásico, 3φ trifásico
+  const sis = { mono220: "1φ 220 V", tri380: "3φ 380/220 V", tri220: "3φ 220 V" };
   if (t.k === "multi") {
-    const n = (o.tipos || []).reduce((s, x) => s + (+x.cant > 0 ? Math.round(+x.cant) : 0), 0);
-    return `${n} departamento${n === 1 ? "" : "s"} · ${sis[o.sistG] || ""}`;
+    // Departamentos del cuadro de tipos o, si el edificio se calcula desde el plano, los del diseño
+    let n = (o.tipos || []).reduce((s, x) => s + (+x.cant > 0 ? Math.round(+x.cant) : 0), 0);
+    if (!n) n = (datosProy(o) || {}).nd || 0;
+    return `${n ? `${n} dpto${n === 1 ? "" : "s"} · ` : ""}${sis[o.sistG] || ""}`;
   }
   const a = (+o.area || 0) + (o.pisos || []).reduce((s, p) => s + (+p.area || 0), 0);
-  return `${a > 0 ? fmt(a, 0) + " m² · " : ""}${t.k === "otro" ? esc(t.n) : sis[o.sist] || ""}`;
+  return `${a > 0 ? fmt(a, 0) + " m² · " : ""}${sis[o.sist] || ""}`;
 }
 const fechaCorta = d => {
   const x = new Date(d);
@@ -27,6 +41,12 @@ const fechaCorta = d => {
     ? "hoy " + x.toLocaleTimeString("es-PE", { hour: "2-digit", minute: "2-digit", hour12: false })
     : x.toLocaleDateString("es-PE", { day: "2-digit", month: "short" });
 };
+// Búsqueda en la lista (sin tildes ni mayúsculas)
+const sinTilde = t =>
+  String(t || "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase();
 function centro() {
   if (!$("cProys")) return;
   const arr = Object.values(libLoad())
@@ -40,37 +60,44 @@ function centro() {
     `<div class="c-st">${icoSt("#1f8a4c", '<path d="M5 12.5 10 17l9-10"/>')}<div><span>Completos y conformes</span><b>${ok}</b></div></div>` +
     `<div class="c-st">${icoSt("#a86b12", '<path d="M12 3 2.5 20h19z"/><path d="M12 10v4.5M12 17.2v.3"/>')}<div><span>Con datos pendientes</span><b>${pe}</b></div></div>` +
     `<div class="c-st">${icoSt("#8a6a00", '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>')}<div><span>Último editado</span><b class="s">${u ? `${esc(u.p_nombre)} <small>${fechaCorta(u.savedAt)}</small>` : "—"}</b></div></div>`;
+  $("cVistaCol").hidden = !arr.length;
   if (!arr.length) {
     $("cProys").innerHTML =
       `<div class="c-vacio"><p><b>Aún no tienes proyectos guardados.</b> Crea el primero o abre un ejemplo para conocer la plataforma; los proyectos se guardan solo en este navegador.</p>
     <div class="acts-row"><button type="button" class="btn sm" data-c="nuevo">Nuevo proyecto</button><button type="button" class="btn sec sm" data-c="ej" data-v="uni">Ejemplo de vivienda</button><button type="button" class="btn sec sm" data-c="ej" data-v="multi">Ejemplo de edificio</button><button type="button" class="btn sec sm" data-c="ej" data-v="com">Ejemplo de oficina</button></div></div>`;
     return;
   }
-  $("cProys").innerHTML = arr
-    .slice(0, 3)
-    .map(o => {
-      const t = tipoProy(o),
-        r = o.res;
-      const av = !r
-        ? null
-        : r.pend > 0
-          ? Math.max(5, Math.round(100 * (1 - r.pend / Math.max(r.tot || 1, r.pend))))
-          : 100;
-      const est = !r
-        ? `<span title="Abra el proyecto una vez para ver su avance y su estado">● Ábralo para actualizar</span>`
-        : r.pend > 0
-          ? `<span class="pend">● ${r.pend} dato${r.pend === 1 ? "" : "s"} pendiente${r.pend === 1 ? "" : "s"}</span>`
-          : r.ok
-            ? `<span class="okk">● Conforme${r.MD ? ` · ${fmt(r.MD / 1000, 2)} kW` : ""}</span>`
-            : `<span class="bad">● Revisar</span>`;
-      return `<article class="c-card"><div class="c-thumb"><img src="${CIMG[t.k]}" alt="" loading="lazy"><span class="c-tag">${esc(t.tag)}</span></div>
-      <div class="c-cb"><h3>${esc(o.p_nombre)}</h3><p class="d">${descProy(o, t)}</p>
-        <div class="c-bar"><div><span style="width:${av ?? 0}%"></span></div>${av == null ? "—" : av + " %"}</div>
-        <div class="c-meta"><span>${esc((o.p_ubic || "").split(",")[0] || "—")}</span>${est}</div></div>
-      <div class="c-ac"><button type="button" data-c="abrir" data-id="${o.id}">${r && r.pend > 0 ? "Continuar" : "Abrir"}</button><button type="button" data-c="todos">Mis proyectos</button></div></article>`;
-    })
-    .join("");
+  // Lista de los más recientes (dos líneas por proyecto), o de los que coinciden con la búsqueda
+  const q = sinTilde($("cBuscar") && $("cBuscar").value).trim(),
+    lista = q ? arr.filter(o => sinTilde(`${o.p_nombre} ${o.p_ubic} ${o.p_prop}`).includes(q)) : arr;
+  const MAX = 6,
+    filas = lista
+      .slice(0, MAX)
+      .map(o => {
+        const t = tipoProy(o),
+          r = o.res;
+        return `<div class="c-it${o.id === PID ? " fix" : ""}" data-id="${o.id}" title="Clic para fijarlo en la vista previa"><img src="${imgProy(o, t)}" alt="">
+        <span class="c-nm"><b>${esc(o.p_nombre)}</b><span class="c-tag">${esc(t.tag)}</span>
+        <small>${[esc((o.p_ubic || "").split(",")[0]), descProy(o, t)].filter(Boolean).join(" · ")} · ${estProy(r)} · ${fechaCorta(o.savedAt)}</small></span>
+        <span class="c-md">${r && r.MD ? fmt(r.MD / 1000, 2) + " kW" : "—"}</span>
+        <button type="button" class="btn sm" data-c="abrir" data-id="${o.id}">${r && r.pend > 0 ? "Continuar" : "Abrir"}</button></div>`;
+      })
+      .join("");
+  const pie = q
+    ? `${lista.length ? `${Math.min(lista.length, MAX)} de ${lista.length} con «${esc($("cBuscar").value.trim())}».` : `Ningún proyecto coincide con «${esc($("cBuscar").value.trim())}».`}`
+    : arr.length > MAX
+      ? `Los ${MAX} más recientes de ${arr.length}.`
+      : `${arr.length} proyecto${arr.length === 1 ? "" : "s"} en este navegador.`;
+  $("cProys").innerHTML =
+    (filas ? `<div class="c-lista">${filas}</div>` : "") +
+    `<p class="c-pie">${pie} <button type="button" class="linkbtn" data-c="todos">Duplicar, exportar y más →</button></p>`;
+  const ver = lista.slice(0, MAX).map(o => o.id);
+  if (!ver.includes(C_FIJO)) C_FIJO = null;
+  if (ver.length) vistaProy(C_FIJO || ver[0]);
+  else $("cVista").innerHTML = `<p class="c-vnada">Escriba otro nombre o lugar para buscar.</p>`;
+  if (typeof miniPintar === "function") miniPintar(ver);
 }
+$("cBuscar").addEventListener("input", () => centro());
 $("tab-inicio").addEventListener("click", e => {
   const b = e.target.closest("[data-c],[data-herr]");
   if (!b) return;
@@ -101,6 +128,15 @@ $("tab-inicio").addEventListener("click", e => {
       setTab("calculo");
       document.querySelector('#ws [data-tab-r="diseno"]')?.click();
     } else asistente(true, "uni");
+  } else if (a === "pdf" || a === "metrado") {
+    // Expediente o metrado del proyecto de la vista previa, o del abierto; sin proyecto, la lista para elegir uno
+    const o = b.dataset.id && libLoad()[b.dataset.id];
+    if (o && o.id !== PID) aplicar(o);
+    const n = $("p_nombre").value.trim();
+    if (!n || /^EJEMPLO\b/.test(n)) return setTab("proy");
+    setTab("calculo");
+    if (a === "pdf") pdfDialogo(true);
+    else verVista("metrado");
   } else if (a === "ej") cargarEjemplo(b.dataset.v);
 });
 {

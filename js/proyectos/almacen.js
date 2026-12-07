@@ -188,6 +188,7 @@ async function alEscribir() {
       if (!LIB[id]) {
         await alPut(LKEY + "/" + id);
         AL_ESCRITO.delete(id);
+        if (typeof miniBorrar === "function") miniBorrar(id);
       }
   } catch (e) {
     toast("No se pudo guardar en la base de datos del navegador: " + (e && e.message ? e.message : e));
@@ -386,6 +387,8 @@ function saveDraft() {
     libSave(L);
     if (AL_CANAL) AL_CANAL.postMessage({ t: "guardado", id: PID, tab: PESTANA });
     GUARDADO_T = Date.now();
+    // Miniatura para la tabla del Inicio (js/interfaz/miniaturas.js)
+    if (typeof miniProgramar === "function") miniProgramar();
   }
   guardadoEstado();
 }
