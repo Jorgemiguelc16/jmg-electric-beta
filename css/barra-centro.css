@@ -563,6 +563,91 @@ fieldset.resalta {
   margin-top: 4px;
   padding-block: 5px;
 }
+/* Firma del autor: el nombre en una línea a todo el ancho y, debajo, la foto con el cargo. Al abrir la página un brillo
+   dorado recorre el nombre una vez; al pasar el mouse, la foto se enciende con su anillo dorado, el brillo vuelve a
+   pasar y una barra dorada crece a la izquierda */
+.mi-firma {
+  position: relative;
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr);
+  grid-template-areas: "n n" "f s";
+  column-gap: 8px;
+  row-gap: 4px;
+  align-items: start;
+  margin-inline: 8px;
+  padding: 7px 8px 7px 10px;
+  overflow: hidden;
+  transition: background 0.25s;
+}
+.mi-firma > span {
+  display: contents;
+}
+.mi-firma::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 8px;
+  bottom: 8px;
+  width: 3px;
+  border-radius: 2px;
+  background: #ffc800;
+  transform: scaleY(0);
+  transition: transform 0.3s ease;
+}
+.mi-firma:hover::before,
+.mi-firma:focus-visible::before {
+  transform: scaleY(1);
+}
+.mi-firma b {
+  grid-area: n;
+  white-space: nowrap;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  background: linear-gradient(100deg, #e9ecef 0 40%, #ffc800 50%, #e9ecef 60% 100%) 100% 0 / 260% 100% no-repeat;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: firma-brillo 1.6s ease 0.8s 1 both;
+}
+.mi-firma:hover b,
+.mi-firma:focus-visible b {
+  animation: firma-brillo 1.1s ease 1;
+}
+.mi-firma img {
+  grid-area: f;
+  margin-top: 1px;
+  transition:
+    transform 0.3s ease,
+    box-shadow 0.3s ease;
+}
+.mi-firma:hover img,
+.mi-firma:focus-visible img {
+  transform: scale(1.08);
+  box-shadow:
+    0 0 0 3px #ffc80033,
+    0 0 12px #ffc80066;
+}
+.mi-firma small {
+  grid-area: s;
+  transition: color 0.25s;
+}
+.mi-firma:hover small {
+  color: #b9bfc7;
+}
+@keyframes firma-brillo {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mi-firma b {
+    animation: none;
+  }
+}
 .jfoto {
   background-position: center top;
 }
