@@ -11,7 +11,9 @@ const { raiz, archivosCss } = require("./estilos");
 const CONSERVAR = new Set([
   ...["ex-f", "ex-formal", "ex-color", "ex-jmg", "p-a", "p-u", "p-n"],
   // Muestras de los materiales (js/ventanas/materiales.js: mt-sw-${sw})
-  ...["mt-sw-metal", "mt-sw-pvc", "mt-sw-sap", "mt-sw-sel", "mt-sw-mixto", "mt-sw-toma1", "mt-sw-toma2"]
+  ...["mt-sw-metal", "mt-sw-pvc", "mt-sw-sap", "mt-sw-sel", "mt-sw-mixto", "mt-sw-toma1", "mt-sw-toma2"],
+  // Estado de cada ambiente en el cálculo de iluminación (js/editor/ambientes/iluminacion-calculo.js: il-${a.estado})
+  ...["il-ok", "il-bajo", "il-sinLum", "il-sinAmb", "il-sinLux"]
 ]);
 const leer = f => fs.readFileSync(path.join(raiz, f), "utf8");
 const textos =

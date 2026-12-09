@@ -222,7 +222,7 @@ termina con su recuadro de notas (`notasSvg()`, `planos/dibujo.js`) y su rótulo
 
 ## 3. Los estilos de `css/`
 
-La apariencia está en 15 archivos que `index.html` carga **en este orden**. El orden importa: si dos reglas dicen
+La apariencia está en 16 archivos que `index.html` carga **en este orden**. El orden importa: si dos reglas dicen
 cosas distintas sobre lo mismo, gana la de más abajo, aunque esté en otro archivo. Los colores y tamaños se
 definen una sola vez como variables (`--bg`, `--panel`, `--acc`…) en `sitio.css` y en `temas.css` /
 `paletas.css`, y las demás reglas las usan.
@@ -236,14 +236,15 @@ definen una sola vez como variables (`--bg`, `--panel`, `--acc`…) en `sitio.cs
 | 5   | `paletas.css`         | Paletas de identidad, selector de paleta, cinta compacta, Ajustes, Novedades, recomendaciones, logo y zoom                         |
 | 6   | `barra-centro.css`    | Barra superior, menú lateral y Centro de ingeniería                                                                                |
 | 7   | `acceso.css`          | Pantalla de ingreso, menú de la cuenta y Administración                                                                            |
-| 8   | `ventanas.css`        | Menús de la cinta, cuadro de conductores, ficha del circuito y editor de cargas especiales                                         |
-| 9   | `fichas.css`          | Parámetros de diseño, ficha del tablero, datos del proyecto, departamentos y paneles laterales                                     |
-| 10  | `plano.css`           | Editor de diseño: barra de título, paneles, lienzo del plano, línea de indicaciones, barra de estado, láminas y ventanas del plano |
-| 11  | `plano-diseno.css`    | Continuación del editor (mismo orden de cascada): elementos del diseño, propiedades, capas, menú y barra de estado                 |
-| 12  | `plano-ventanas.css`  | Ventanas del editor: biblioteca, tablero, luminarias y datos para el cálculo                                                       |
-| 13  | `plano-ambientes.css` | Ventana «Ambientes e iluminación»: ambientes del diseño, niveles de iluminación y cálculo de iluminación                           |
-| 14  | `plano-paneles.css`   | Revisión, panel Proyecto, buscar y reemplazar, Potencias y colores de circuitos                                                    |
-| 15  | `plano-oscuro.css`    | Tema oscuro (gris) de las ventanas del editor                                                                                      |
+| 8   | `admin.css`           | Administración: PIN, barra de herramientas y la hoja de cuentas (js/cuenta/)                                                       |
+| 9   | `ventanas.css`        | Menús de la cinta, cuadro de conductores, ficha del circuito y editor de cargas especiales                                         |
+| 10  | `fichas.css`          | Parámetros de diseño, ficha del tablero, datos del proyecto, departamentos y paneles laterales                                     |
+| 11  | `plano.css`           | Editor de diseño: barra de título, paneles, lienzo del plano, línea de indicaciones, barra de estado, láminas y ventanas del plano |
+| 12  | `plano-diseno.css`    | Continuación del editor (mismo orden de cascada): elementos del diseño, propiedades, capas, menú y barra de estado                 |
+| 13  | `plano-ventanas.css`  | Ventanas del editor: biblioteca, tablero, luminarias y datos para el cálculo                                                       |
+| 14  | `plano-ambientes.css` | Ventana «Ambientes e iluminación»: ambientes del diseño, niveles de iluminación y cálculo de iluminación                           |
+| 15  | `plano-paneles.css`   | Revisión, panel Proyecto, buscar y reemplazar, Potencias y colores de circuitos                                                    |
+| 16  | `plano-oscuro.css`    | Tema oscuro (gris) de las ventanas del editor                                                                                      |
 
 Las rutas de imágenes dentro de `css/` empiezan con `../img/`. **Para un estilo nuevo**, va en el archivo de
 su tema; si cambia algo de otro archivo, comprobar con `npm run capturas` que solo cambió lo buscado.

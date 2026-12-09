@@ -93,7 +93,6 @@
 }
 .jbody {
   display: grid;
-  grid-template-columns: 200px minmax(0, 1fr);
   align-items: start;
 }
 .jside {
@@ -119,7 +118,6 @@
   border-radius: 0;
   color: #c9cdd3;
   font-weight: 500;
-  gap: 11px;
   justify-content: flex-start;
 }
 .jside .tab svg {
@@ -172,7 +170,6 @@
   margin-top: auto;
   position: relative;
   flex: 1;
-  min-height: 120px;
   max-height: 300px;
   background: url(../img/torre-noche.jpg) center 30% / cover no-repeat;
 }
@@ -203,7 +200,6 @@
 /* Centro de ingeniería */
 .centro {
   display: grid;
-  gap: 10px;
 }
 .c-hero {
   position: relative;
@@ -212,8 +208,6 @@
   gap: 12px;
   align-items: center;
   justify-content: space-between;
-  min-height: 58px;
-  padding: 6px 18px;
   background: url(../img/torre-clara.jpg) right 30%/62% auto no-repeat;
 }
 .c-hero::before {
@@ -238,13 +232,11 @@
 .c-hero p {
   margin: 3px 0 0;
   color: var(--muted);
-  font-size: 13px;
 }
 .c-acts {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 14px;
 }
 .btn.c-nuevo {
   background: #ffc800;
@@ -252,16 +244,10 @@
   border: 0;
   box-shadow: 0 2px 0 #c99d00;
   font-weight: 600;
-  font-size: 14px;
-  padding: 10px 18px;
   display: inline-flex;
   align-items: center;
   gap: 8px;
   border-radius: 8px;
-}
-.btn.c-nuevo svg {
-  width: 17px;
-  height: 17px;
 }
 .c-acts .rt-cont {
   font-weight: 500;
@@ -271,8 +257,6 @@
   color: var(--ink);
   border: 1px solid var(--line);
   font-weight: 600;
-  font-size: 14px;
-  padding: 9px 16px;
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -281,44 +265,29 @@
 .btn.c-abrir:hover {
   border-color: #ffc800;
 }
-.btn.c-abrir svg {
-  width: 17px;
-  height: 17px;
-}
 .c-stats {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 12px;
 }
 .c-st {
   background: var(--panel);
   border: 1px solid var(--line);
   border-radius: 10px;
-  padding: 3px 12px;
   display: flex;
-  gap: 12px;
   align-items: center;
   min-width: 0;
 }
 .c-st .ic {
-  width: 30px;
-  height: 30px;
-  border-radius: 9px;
   background: #fff5cc;
   display: grid;
   place-items: center;
   flex: none;
-}
-.c-st .ic svg {
-  width: 19px;
-  height: 19px;
 }
 .c-st > div:last-child {
   min-width: 0;
 }
 .c-st span {
   color: var(--muted);
-  font-size: 12px;
 }
 .c-st b {
   display: block;
@@ -329,22 +298,16 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.c-st b.s {
-  font-size: 14px;
-}
 .c-st b small {
   font: 500 11px var(--f-mono);
   color: var(--muted);
 }
 .c-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 300px;
-  gap: 14px;
   align-items: start;
 }
 .c-col {
   display: grid;
-  gap: 12px;
   min-width: 0;
 }
 .c-col > section {
@@ -354,7 +317,6 @@
   display: flex;
   justify-content: space-between;
   align-items: baseline;
-  margin-bottom: 6px;
 }
 .c-sh h2 {
   margin: 0;
@@ -378,9 +340,7 @@
 }
 .c-pie {
   margin: 0;
-  padding: 7px 10px;
   border-top: 1px solid var(--line);
-  font-size: 12px;
   color: var(--muted);
 }
 .c-pie .linkbtn {
@@ -406,21 +366,16 @@
 }
 .c-nrm {
   display: grid;
-  gap: 4px;
 }
 .c-nt {
   display: grid;
-  grid-template-columns: 62px minmax(0, 1fr);
   gap: 8px;
   align-items: center;
   text-align: left;
   background: var(--panel);
   border: 1px solid var(--line);
-  border-radius: 9px;
-  padding: 4px 10px;
   color: var(--ink);
   min-width: 0;
-  min-height: 30px;
 }
 .c-nt:hover,
 .c-qa > *:hover {
@@ -433,11 +388,9 @@
   letter-spacing: 0.06em;
   background: #16191d;
   color: #ffc800;
-  padding: 2px 7px;
   border-radius: 4px;
 }
 .c-nt b {
-  font-size: 12px;
   line-height: 1.25;
   white-space: nowrap;
   overflow: hidden;
@@ -460,34 +413,27 @@
 }
 .c-qa {
   display: grid;
-  gap: 5px;
 }
 .c-qa > * {
   display: flex;
-  gap: 11px;
   align-items: center;
   background: var(--panel);
   border: 1px solid var(--line);
   border-radius: 9px;
-  padding: 3px 12px;
   color: var(--ink);
   text-decoration: none;
   text-align: left;
-  min-height: 36px;
 }
 /* En el Inicio, cada acceso en una línea (el nombre basta) */
 .c-qa small {
   display: none;
 }
 .c-qa svg {
-  width: 22px;
-  height: 22px;
   flex: none;
   color: var(--navy);
 }
 .c-qa b {
   display: block;
-  font-size: 13px;
 }
 .c-qa i {
   margin-left: auto;
@@ -554,7 +500,6 @@ fieldset.resalta {
   background: var(--panel);
   border: 1px solid var(--line);
   border-radius: 8px;
-  padding: 9px 14px;
   text-decoration: none;
   color: var(--ink);
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
@@ -613,9 +558,6 @@ fieldset.resalta {
 }
 .jside {
   padding-top: 6px;
-}
-.jside .tab {
-  padding: 5px 16px;
 }
 .mi-firma {
   margin-top: 4px;
