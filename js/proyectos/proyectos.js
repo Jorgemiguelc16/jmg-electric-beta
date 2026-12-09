@@ -112,7 +112,8 @@ const KEYS = [
   "lumRs",
   "lumEf",
   "lumHd",
-  "lumDa"
+  "lumDa",
+  "lumSep"
 ];
 const SKEY = BETA ? "jmg-electric-beta-v1" : "jmg-electric-v1",
   DEFV = {};

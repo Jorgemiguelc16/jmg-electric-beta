@@ -373,6 +373,132 @@ export default ({
     }
   );
 
+  prueba("Colocar luminarias: matriz uniforme y centrada, vista previa y deshacer", async ok => {
+    await ejemplo("uni");
+    await abrirPlano();
+    await ev("document.body.classList.remove('sin-acceso'); $('acceso').hidden = true; 1");
+    // La matriz: centrada, con la misma separación y la mitad hacia las paredes
+    const M = await J(`(() => {
+    const r = (w, h) => [0, 0, w, 0, w, h, 0, h];
+    const of = lcMatriz(r(6, 4), 6, 1, 3),
+      pa = lcMatriz(r(10, 2), 2, 1, 3),
+      L = [0, 0, 8, 0, 8, 3, 3, 3, 3, 8, 0, 8],
+      el = lcMatriz(L, 5, 1, 3),
+      c = Math.cos(Math.PI / 6), s = Math.sin(Math.PI / 6),
+      rot = lcMatriz(r(6, 4).map((v, i, a) => (i % 2 ? a[i - 1] * s + v * c : v * c - a[i + 1] * s)), 6, 1, 3);
+    return {
+      of: of && [of.nx, of.ny, of.su, of.sv, of.pos.map(p => p.x + "," + p.y).join(" ")],
+      pa: pa && [pa.nx, pa.ny, pa.su, pa.sv],
+      el: el && [el.pos.length, el.pos.every(p => plDentro(p.x, p.y, L))],
+      rot: rot && [rot.nx * rot.ny, Math.round(rot.su * 100), Math.round(rot.sv * 100), Math.round(rot.ang)]
+    };
+  })()`);
+    ok(
+      M.of && M.of[0] === 3 && M.of[1] === 2 && M.of[2] === 2 && M.of[3] === 2 && M.of[4] === "1,1 3,1 5,1 1,3 3,3 5,3",
+      `oficina 6 × 4 con 6: matriz 3 × 2 cada 2 m, a 1 m de las paredes (${M.of})`
+    );
+    ok(
+      M.pa && M.pa[0] === 4 && M.pa[1] === 1 && M.pa[2] === 2.5,
+      `pasadizo 10 × 2 con 2: la separación máxima pide 4 en fila cada 2.5 m (${M.pa})`
+    );
+    ok(M.el && M.el[0] >= 5 && M.el[1], `ambiente en L: todas dentro y al menos las pedidas (${M.el})`);
+    ok(
+      M.rot && M.rot[0] === 6 && M.rot[1] === 200 && M.rot[2] === 200 && Math.abs(M.rot[3]) === 30,
+      `ambiente girado 30°: la matriz se alinea con sus muros (${M.rot})`
+    );
+    // En el plano: una oficina sin luminarias y una sala con una
+    const R = await J(`(() => {
+    const X = ${OX}, Y = ${OY}, u = 1 / EPL.f, D = dsD();
+    D.lums = [{ id: "L1", n: "Panel LED", w: 40, lm: 4000 }];
+    dsAgregar({ t: "lin", c: true, capa: "E-AREAS", pts: [X, Y, X + 6 * u, Y, X + 6 * u, Y + 4 * u, X, Y + 4 * u], ar: { tp: "tech", n: "Oficina auto", amb: "ofi2" } });
+    dsAgregar({ t: "lin", c: true, capa: "E-AREAS", pts: [X + 8 * u, Y, X + 13 * u, Y, X + 13 * u, Y + 4 * u, X + 8 * u, Y + 4 * u], ar: { tp: "tech", n: "Sala auto", amb: "ofi2" } });
+    dsAgregar({ t: "sim", k: "luz", x: X + 9 * u, y: Y + u, r: 0, capa: "E-ALUMBRADO", lt: "L1" });
+    edCambio();
+    return { n0: D.els.length };
+  })()`);
+    const area = nom => `ilCalc().areas.find(a => a.nom === ${JSON.stringify(nom)})`,
+      nLum = "dsD().els.filter(e => e.t === 'sim' && e.lt === 'L1').length";
+    await esperar(700);
+    await ev("ilAbrir(); 1");
+    await clic('#amPaneCal [data-il="auto"]');
+    ok(
+      !(await J("$('lcDlg').hidden")) && (await J("$('ambDlg').hidden")),
+      "«Colocar luminarias» abre su ventana desde el cálculo"
+    );
+    const of = await J(area("Oficina auto")),
+      filas = await J(
+        "[...document.querySelectorAll('#lcDlg .lc-fila')].map(f => [f.querySelector('[data-lc-si]')?.checked, f.textContent])"
+      );
+    const fo = filas.find(f => /Oficina auto/.test(f[1])),
+      fs = filas.find(f => /Sala auto/.test(f[1]));
+    ok(fo && fo[0] && /3 × 2/.test(fo[1]), "la oficina sin luminarias viene marcada con su matriz 3 × 2");
+    ok(fs && !fs[0] && /ya tiene/.test(fs[1]), "la sala que ya tiene luminarias no se toca (solo ambientes sin)");
+    // Vista previa: la línea de comandos pregunta; N vuelve a la ventana
+    await clic('#lcDlg [data-lc="ver"]');
+    ok(
+      (await J("$('lcDlg').hidden")) &&
+        /¿Colocar 6 luminarias/.test(await ev("$('plCmdL').textContent")) &&
+        (await J("LC_VER.length")) >= 1,
+      "la vista previa cierra la ventana y pregunta en la línea de comandos"
+    );
+    await ev("lcPedido('N'); 1");
+    ok(!(await J("$('lcDlg').hidden")) && (await J(nLum)) === 1, "con N vuelve a la ventana sin colocar nada");
+    // Colocar: la oficina cumple; el diseño vuelve al cálculo
+    await clic('#lcDlg [data-lc="colocar"]');
+    const of2 = await J(area("Oficina auto"));
+    ok(
+      (await J(nLum)) === 7 && of2.n === 6 && of2.estado === "ok" && of.estado === "sinLum",
+      `colocadas las 6 de la oficina: cumple (${Math.round(of2.EmR)} lx)`
+    );
+    ok(
+      (await J("$('lcDlg').hidden")) && !(await J("$('ambDlg').hidden")) && (await J("AM_TAB")) === "cal",
+      "al colocar se vuelve al cálculo de iluminación"
+    );
+    // Ctrl+Z deshace todo de una vez
+    await ev("edHist(-1); 1");
+    ok((await J(nLum)) === 1 && (await J(area("Oficina auto"))).n === 0, "deshacer quita todas las colocadas");
+    // «Todos»: reemplaza la que tiene la sala por su matriz
+    await ev("lcAbrir(); $('lcModo').value = 'todos'; lcRender(); 1");
+    await clic('#lcDlg [data-lc="colocar"]');
+    const sa = await J(area("Sala auto"));
+    ok(
+      sa.n >= sa.N && sa.N > 1 && (await J(nLum)) === 6 + sa.n,
+      `«Todos» reemplaza la luminaria de la sala por su matriz (${sa.n})`
+    );
+    ok((await J("dsD().els.length")) === R.n0 - 1 + 6 + sa.n, "la luminaria que tenía la sala se quitó");
+    // Separación máxima del tipo de luminaria: se elige (haz cerrado 1.0) o se escribe otro valor
+    await ev("ambCerrar(); lumAbrir(); 1");
+    const sepTxt = await ev(
+      "[...document.querySelector('#luLista [data-lu-k=sepT]').options].map(o => o.textContent).join('|')"
+    );
+    ok(
+      /Del proyecto · 1.5\|Haz abierto · 1.5\|Haz medio · 1.2\|Haz cerrado · 1.0\|Otro valor/.test(sepTxt),
+      `Tipos de luminaria: separación máxima del proyecto, usual u otra (${sepTxt})`
+    );
+    await poner("#luLista [data-lu-k=sepT]", "1");
+    const rs = () => J(`lcPropuesta().find(x => x.a.nom === "Oficina auto").rs`);
+    ok((await J("dsD().lums[0].sep")) === 1 && (await rs()) === 1, "con «Haz cerrado» se coloca con 1.0 × altura útil");
+    await poner("#luLista [data-lu-k=sepT]", "otro");
+    ok(
+      !!(await J("document.querySelector('#luLista [data-lu-k=sep]')")),
+      "«Otro valor» muestra el número para escribir"
+    );
+    await poner("#luLista [data-lu-k=sep]", "0.8");
+    ok(
+      (await J("dsD().lums[0].sep")) === 0.8 &&
+        (await rs()) === 0.8 &&
+        (await J("document.querySelector('#luLista [data-lu-k=sepT]').value")) === "otro",
+      "el valor escrito (0.8) queda en el tipo"
+    );
+    await poner("#luLista [data-lu-k=sepT]", "");
+    ok(!(await J("'sep' in dsD().lums[0]")) && (await rs()) === 1.5, "«Del proyecto» vuelve al valor de Parámetros");
+    await ev("lumCerrar(); $('lcModo').value = 'sin'; ambCerrar(); 1");
+    await clic('[data-ed="cancelar"]');
+    await ev(
+      "document.querySelector('.welcome:not([hidden]) .vw-btn.def, .welcome:not([hidden]) .btn:not(.sec)')?.click(); 1"
+    );
+  });
+
   prueba("Editor de diseño: la tubería llega justo al dibujo de cada artefacto (sin espacio)", async ok => {
     await ejemplo("uni");
     await abrirPlano();

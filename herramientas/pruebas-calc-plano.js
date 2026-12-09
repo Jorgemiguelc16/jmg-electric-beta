@@ -450,7 +450,8 @@ module.exports = function probarPlano(ctx) {
     rs: 20,
     ef: 100,
     hd: 6,
-    da: 365
+    da: 365,
+    sep: 1.5
   });
   ver("oficina: área y perímetro", [of.m2, of.per], [24, 20]);
   ver("oficina: iluminancia pedida (EM.010)", of.Em, 500);

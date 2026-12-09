@@ -185,6 +185,8 @@ function dpSobreRep(g, q, d) {
 /* ---------- Lienzo superior: bloque que se va a colocar y comparación con una versión ---------- */
 function dpSobre(g, q, d) {
   dpSobreRep(g, q, d);
+  // Vista previa de Colocar luminarias (js/editor/ambientes/luminarias-auto.js)
+  if (typeof lcSobre === "function") lcSobre(g, d);
   const gv = PL_OSCURO ? "#8fc1f0" : "#1f6fd6";
   if (PLH.h === "blq" && PLH.blq && q) {
     g.save();

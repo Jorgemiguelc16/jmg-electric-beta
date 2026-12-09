@@ -1,5 +1,5 @@
 /* VENTANA «AMBIENTES E ILUMINACIÓN» DEL EDITOR (js/editor/ambientes/): ambientes del diseño, niveles de iluminación
-   de la EM.010 y cálculo de iluminación por el método de los lúmenes. Va después de plano-ventanas.css (mismo orden
+   de la EM.010 y cálculo de iluminación por el método de los lúmenes; ventana Colocar luminarias. Va después de plano-ventanas.css (mismo orden
    de cascada que antes) y su tema oscuro está en plano-oscuro.css. */
 /* Ventana «Ambientes e iluminación»: tres pestañas (Ambientes del diseño, Niveles de iluminación y Cálculo de
    iluminación) */
@@ -324,6 +324,51 @@
   font: 11px/1.45 var(--f-body);
 }
 #ilPlanta {
+  padding: 3px 6px;
+  font: 12px var(--f-body);
+}
+/* Colocar luminarias (js/editor/ambientes/luminarias-auto.js): una fila por ambiente con su matriz */
+.lc-lista {
+  overflow-x: hidden;
+}
+.lc-fila {
+  display: grid;
+  grid-template-columns: 22px minmax(150px, 1fr) 70px 70px 190px 46px 84px 120px 64px 130px;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 0;
+  border-bottom: 1px solid var(--dl-line, #e2e5ea);
+  font: 12px var(--f-body);
+}
+.lc-fila select {
+  min-width: 0;
+  padding: 3px 6px;
+  font: 12px var(--f-body);
+}
+.lc-fila input[type="checkbox"] {
+  margin: 0;
+}
+.lc-fila .am-n em {
+  display: block;
+  overflow: hidden;
+  color: var(--dl-mute, #5b6470);
+  font-size: 10px;
+  font-style: normal;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.lc-mat {
+  font-weight: 600;
+}
+.lc-nota {
+  color: var(--dl-mute, #5b6470);
+  font-size: 11px;
+}
+.lc-bloq {
+  opacity: 0.55;
+}
+#lcModo,
+#lcPlanta {
   padding: 3px 6px;
   font: 12px var(--f-body);
 }

@@ -375,6 +375,8 @@ const HLP = {
     "Criterio del proyectista (6 h por defecto). Horas al día que se usa el alumbrado; con los días al año da el consumo de energía de la iluminación, que la EM.010 (Art. 6.8) pide en la memoria.",
   lumDa:
     "Criterio del proyectista (365 días por defecto; en oficinas o colegios, los días laborables). Días al año que se usa el alumbrado, para el consumo de energía.",
+  lumSep:
+    "Criterio del proyectista (1.5 por defecto). Al colocar luminarias automáticamente, la separación entre ellas no pasa de la altura útil (de la luminaria al plano de trabajo) por este valor, y hacia la pared, de la mitad: así la iluminación queda uniforme. Depende de cómo reparte la luz la luminaria: haz abierto 1.5 (paneles, tubos, plafones), haz medio 1.2 (downlights), haz cerrado 1.0 (spots, campanas); la ficha del fabricante puede dar el suyo. Elija uno o escriba otro valor; cada tipo de luminaria puede tener el suyo (ventana Tipos de luminaria). Con un valor menor salen más luminarias, más juntas.",
   hEnt: "Altura de piso terminado a piso terminado (techo más la losa). Con el diseño, cada montante suma esta altura por cada piso que atraviesa (criterio).",
   calPlano:
     "Con el diseño, los tableros dibujados en el plano dan sus circuitos, la carga conectada y la longitud hasta la salida más alejada (Regla 050-102); las áreas, las cargas especiales y los alimentadores también salen del plano. Los tableros que no están dibujados se calculan con los datos escritos.",

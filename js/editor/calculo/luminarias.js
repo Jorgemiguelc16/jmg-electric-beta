@@ -4,7 +4,7 @@
    cargan en orden desde index.html (ver GUIA-DEL-CODIGO.md). */
 /* ---------- Tipos de luminaria del proyecto: L1, L2… con su descripción, potencia, control y uso ---------- */
 const LU_VW = ventanaMovil(document.querySelector("#lumDlg .vw"), "jmg-electric-luminarias", {
-  w: 940,
+  w: 1090,
   h: 420,
   minW: 560,
   minH: 260
@@ -136,6 +136,29 @@ function luBibHTML() {
       : "";
   }).join("");
 }
+/* Separación máxima entre luminarias / altura útil (para colocarlas automáticamente), según cómo reparte la luz:
+   valores usuales para elegir (criterio del proyectista); se puede escribir otro, el de la ficha del fabricante.
+   Sin valor, el tipo usa el de Parámetros › Iluminación. */
+const LUM_SEP_OP = [
+  [1.5, "Haz abierto", "paneles, tubos y plafones"],
+  [1.2, "Haz medio", "downlights"],
+  [1, "Haz cerrado", "spots y campanas"]
+];
+// Tipos con «Otro valor» elegido (para mostrar el número aunque coincida con uno usual)
+const LU_SEP_OTRO = new Set();
+function luSepHTML(t, i) {
+  const P = lumPar(PROY).sep,
+    usual = LUM_SEP_OP.some(o => o[0] === t.sep),
+    s = !t.sep ? "" : usual && !LU_SEP_OTRO.has(t.id) ? String(t.sep) : "otro";
+  const op = [
+    ["", `Del proyecto · ${fmt(P, 1)}`],
+    ...LUM_SEP_OP.map(o => [String(o[0]), `${o[1]} · ${fmt(o[0], 1)}`]),
+    ["otro", "Otro valor"]
+  ]
+    .map(([v, n]) => `<option value="${v}"${v === s ? " selected" : ""}>${esc(n)}</option>`)
+    .join("");
+  return `<span class="lu-sep" title="Separación máxima entre luminarias / altura útil al colocarlas automáticamente (criterio del proyectista): haz abierto 1.5 (paneles, tubos, plafones), medio 1.2 (downlights), cerrado 1.0 (spots, campanas), u otro valor de la ficha del fabricante"><select data-lu-k="sepT" data-i="${i}" aria-label="Separación máxima del tipo ${t.id}">${op}</select>${s === "otro" ? `<input type="number" data-lu-k="sep" data-i="${i}" value="${t.sep || ""}" min="0.5" max="4" step="0.1" aria-label="Separación máxima / altura útil del tipo ${t.id}">` : ""}</span>`;
+}
 function lumRender() {
   const D = dsD(),
     L = D.lums || [],
@@ -149,10 +172,10 @@ function lumRender() {
   $("luBib").hidden = !LU_VERBIB;
   if (LU_VERBIB) $("luBibL").innerHTML = luBibHTML();
   $("luLista").innerHTML = L.length
-    ? `<div class="lu-fila lu-cab"><span>Tipo</span><span>Descripción</span><span>Potencia</span><span title="Flujo luminoso de la ficha técnica del fabricante. Vacío: potencia × eficacia de Parámetros (criterio)">Flujo</span><span title="Factor de utilización del fabricante para el cálculo de iluminación. Vacío: la tabla genérica (criterio)">FU</span><span>Control</span><span>Uso</span><span>En el plano</span><span></span></div>` +
+    ? `<div class="lu-fila lu-cab"><span>Tipo</span><span>Descripción</span><span>Potencia</span><span title="Flujo luminoso de la ficha técnica del fabricante. Vacío: potencia × eficacia de Parámetros (criterio)">Flujo</span><span title="Factor de utilización del fabricante para el cálculo de iluminación. Vacío: la tabla genérica (criterio)">FU</span><span title="Separación máxima entre luminarias / altura útil, al colocarlas automáticamente (criterio)">Separación máx.</span><span>Control</span><span>Uso</span><span>En el plano</span><span></span></div>` +
       L.map(
         (t, i) =>
-          `<div class="lu-fila"><b>${t.id}</b><input type="text" data-lu-k="n" data-i="${i}" value="${esc(t.n)}" list="luSug" maxlength="60" placeholder="Descripción: panel LED, dicroico…" aria-label="Descripción del tipo ${t.id}"><span class="tc-u"><input type="number" data-lu-k="w" data-i="${i}" value="${t.w || ""}" min="0" step="1" placeholder="0" aria-label="Potencia del tipo ${t.id}"><em>W</em></span><span class="tc-u" title="${t.lm ? "Flujo luminoso de la ficha técnica" : `Sin dato: se estima ${lumFlujo(t).lm} lm con la eficacia de Parámetros (criterio). Escriba el de la ficha del fabricante`}"><input type="number" data-lu-k="lm" data-i="${i}" value="${t.lm || ""}" min="0" step="10" placeholder="≈ ${lumFlujo(t).lm}" aria-label="Flujo luminoso del tipo ${t.id}"><em>lm</em></span><input type="number" data-lu-k="fu" data-i="${i}" value="${t.fu || ""}" min="0.05" max="1.5" step="0.01" placeholder="tabla" title="Factor de utilización de la ficha del fabricante. Vacío: el de la tabla genérica del cálculo de iluminación (criterio)" aria-label="Factor de utilización del tipo ${t.id}"><select data-lu-k="ctrl" data-i="${i}" aria-label="Control">${op(DS_CTRL, t.ctrl)}</select><select data-lu-k="emer" data-i="${i}" aria-label="Uso">${op(DS_EMER, t.emer)}</select><span class="lu-uso">${uso[t.id] || 0} luminaria${uso[t.id] === 1 ? "" : "s"}${sel ? ` · <button type="button" class="linkbtn" data-lu-asig="${i}" title="Pone este tipo a las ${sel} luminarias elegidas">asignar</button>` : ""}</span><button type="button" class="vw-btn" data-lu-x="${i}" title="Quitar el tipo (las luminarias quedan sin tipo)" aria-label="Quitar el tipo ${t.id}">×</button></div>`
+          `<div class="lu-fila"><b>${t.id}</b><input type="text" data-lu-k="n" data-i="${i}" value="${esc(t.n)}" list="luSug" maxlength="60" placeholder="Descripción: panel LED, dicroico…" aria-label="Descripción del tipo ${t.id}"><span class="tc-u"><input type="number" data-lu-k="w" data-i="${i}" value="${t.w || ""}" min="0" step="1" placeholder="0" aria-label="Potencia del tipo ${t.id}"><em>W</em></span><span class="tc-u" title="${t.lm ? "Flujo luminoso de la ficha técnica" : `Sin dato: se estima ${lumFlujo(t).lm} lm con la eficacia de Parámetros (criterio). Escriba el de la ficha del fabricante`}"><input type="number" data-lu-k="lm" data-i="${i}" value="${t.lm || ""}" min="0" step="10" placeholder="≈ ${lumFlujo(t).lm}" aria-label="Flujo luminoso del tipo ${t.id}"><em>lm</em></span><input type="number" data-lu-k="fu" data-i="${i}" value="${t.fu || ""}" min="0.05" max="1.5" step="0.01" placeholder="tabla" title="Factor de utilización de la ficha del fabricante. Vacío: el de la tabla genérica del cálculo de iluminación (criterio)" aria-label="Factor de utilización del tipo ${t.id}">${luSepHTML(t, i)}<select data-lu-k="ctrl" data-i="${i}" aria-label="Control">${op(DS_CTRL, t.ctrl)}</select><select data-lu-k="emer" data-i="${i}" aria-label="Uso">${op(DS_EMER, t.emer)}</select><span class="lu-uso">${uso[t.id] || 0} luminaria${uso[t.id] === 1 ? "" : "s"}${sel ? ` · <button type="button" class="linkbtn" data-lu-asig="${i}" title="Pone este tipo a las ${sel} luminarias elegidas">asignar</button>` : ""}</span><button type="button" class="vw-btn" data-lu-x="${i}" title="Quitar el tipo (las luminarias quedan sin tipo)" aria-label="Quitar el tipo ${t.id}">×</button></div>`
       ).join("")
     : '<p class="rev-ok">Aún no hay tipos. Agregue uno por cada luminaria distinta del proyecto: dicroico, panel, gradas, con sensor, emergencia…</p>';
 }
@@ -234,11 +257,29 @@ $("lumDlg").addEventListener("change", e => {
     const fu = Math.round((parseFloat(v) || 0) * 100) / 100;
     if (fu >= 0.05 && fu <= 1.5) t.fu = fu;
     else delete t.fu;
+  } else if (k === "sepT") {
+    // Separación máxima: la del proyecto, una usual u otro valor (se escribe al lado)
+    if (v === "otro") {
+      LU_SEP_OTRO.add(t.id);
+      t.sep = t.sep || lumPar(PROY).sep;
+    } else {
+      LU_SEP_OTRO.delete(t.id);
+      if (v) t.sep = parseFloat(v);
+      else delete t.sep;
+    }
+  } else if (k === "sep") {
+    const s = Math.round((parseFloat(v) || 0) * 100) / 100;
+    if (s >= 0.5 && s <= 4) t.sep = s;
+    else {
+      delete t.sep;
+      LU_SEP_OTRO.delete(t.id);
+    }
   } else if (v) t[k] = v;
   else delete t[k];
   edCambio();
   // El estimado del flujo cambia con la potencia
-  if (k === "w" || k === "lm" || k === "fu") lumRender();
+  if (k === "w" || k === "lm" || k === "fu" || k === "sep" || k === "sepT") lumRender();
+  if (k === "sepT" && v === "otro") $("luLista").querySelector(`[data-lu-k="sep"][data-i="${c.dataset.i}"]`)?.select();
 });
 $("lumDlg").addEventListener("keydown", e => {
   if (e.key === "Escape") {

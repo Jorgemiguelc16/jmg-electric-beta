@@ -110,10 +110,20 @@ function ppTarjeta(lb) {
     c.tagName === "SELECT"
       ? `<select ${a}>${[...c.options].map(o => `<option value="${esc(o.value)}"${o.value === v ? " selected" : ""}>${esc(o.textContent)}</option>`).join("")}</select>`
       : `<input ${a} type="${c.type}"${["step", "min", "max", "list"].map(k => (c.getAttribute(k) ? ` ${k}="${esc(c.getAttribute(k))}"` : "")).join("")} value="${esc(v)}">`;
-  const distinto = def !== undefined && String(v) !== String(def);
+  const distinto = def !== undefined && String(v) !== String(def),
+    // Valores usuales para elegir (data-ops="valor:nombre:detalle|…"); el número se puede escribir igual
+    ops = (c.dataset.ops || "")
+      .split("|")
+      .filter(Boolean)
+      .map(o => o.split(":"))
+      .map(
+        ([x, n, d]) =>
+          `<button type="button" class="pp-op${parseFloat(v) === parseFloat(x) ? " on" : ""}" data-ppop="${id}" data-v="${esc(x)}" title="${esc(d ? `${n}: ${d}` : n)}">${esc(n)} · ${esc(fmt(parseFloat(x), 1))}</button>`
+      )
+      .join("");
   return `<div class="pp-c${mod ? " mod" : ""}${inv}" data-ppc="${id}">
     <div class="pp-c-cab"><label class="pp-c-nom" for="pp-${id}">${esc(nom)}</label>${tipo ? `<span class="pp-tag ${tipo}" title="${tipo === "norma" ? "Lo fija la norma" : "Criterio del proyectista: editable"}">${esc(ref)}</span>` : ""}</div>
-    <div class="pp-c-ctl fc-e pp-f">${ctl.replace(`data-pp="${id}"`, `data-pp="${id}" id="pp-${id}"`)}${uni ? `<span class="pp-uni">${esc(uni)}</span>` : ""}</div>
+    <div class="pp-c-ctl fc-e pp-f">${ctl.replace(`data-pp="${id}"`, `data-pp="${id}" id="pp-${id}"`)}${uni ? `<span class="pp-uni">${esc(uni)}</span>` : ""}</div>${ops ? `<div class="pp-ops">${ops}</div>` : ""}
     ${ay ? `<p class="pp-c-ay">${esc(ay)}</p>` : ""}
     <div class="pp-c-pie">${def !== undefined ? `<span>Plataforma: <b>${esc(ppValTxt(c, def))}${uni && c.tagName !== "SELECT" ? " " + esc(uni) : ""}</b></span>` : ""}${mod ? `<span class="pp-antes">Antes: ${esc(ppValTxt(c, c.value))}</span>` : ""}${distinto ? `<button type="button" class="pp-rest" data-ppr="${id}" title="Volver al valor de la plataforma">↺ Restablecer</button>` : ""}</div>
   </div>`;
@@ -289,6 +299,11 @@ $("ppDlg").addEventListener("click", e => {
     renderParam();
     $("ppBody").scrollTop = 0;
     return;
+  }
+  const op = e.target.closest("[data-ppop]");
+  if (op) {
+    ppMarcar(op.dataset.ppop, op.dataset.v);
+    return renderParam();
   }
   const rs = e.target.closest("[data-ppr]");
   if (rs) {

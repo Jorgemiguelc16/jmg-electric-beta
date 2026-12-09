@@ -17,7 +17,7 @@
 
 /* Criterios del proyectista del cálculo de iluminación (Parámetros › Iluminación; EM.010, Art. 6.5 y 6.8), de los
    datos de un proyecto: factor de mantenimiento, plano de trabajo (m), reflectancias (%), eficacia para los tipos
-   sin flujo (lm/W), horas de uso al día y días de uso al año */
+   sin flujo (lm/W), horas de uso al día, días de uso al año y separación máxima entre luminarias / altura útil */
 function lumPar(p) {
   const g = id => (p && p[id] != null ? String(p[id]).trim() : ""),
     n = (id, def, min, max) => {
@@ -32,7 +32,9 @@ function lumPar(p) {
     rs: n("lumRs", 20, 0, 90),
     ef: n("lumEf", 100, 1, 300),
     hd: n("lumHd", 6, 0, 24),
-    da: n("lumDa", 365, 0, 366)
+    da: n("lumDa", 365, 0, 366),
+    // Separación máxima entre luminarias / altura útil, para colocarlas (js/editor/ambientes/luminarias-auto.js)
+    sep: n("lumSep", 1.5, 0.5, 4)
   };
 }
 // Índices del local de la tabla

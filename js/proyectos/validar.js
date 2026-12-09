@@ -444,7 +444,7 @@ function disValido(v) {
       : {}),
     // Catálogo de luminarias del proyecto: tipo (L1, L2…), descripción, potencia, flujo luminoso (lm, de la ficha del
     // fabricante; sin él, el cálculo de iluminación usa la eficacia de Parámetros), factor de utilización del
-    // fabricante (fu), control y si es de emergencia
+    // fabricante (fu), separación máxima / altura útil (sep), control y si es de emergencia
     ...(Array.isArray(v.lums) && v.lums.length
       ? {
           lums: v.lums
@@ -457,6 +457,8 @@ function disValido(v) {
               ...(n(x.lm) && x.lm > 0 ? { lm: Math.min(1000000, Math.round(x.lm)) } : {}),
               // Factor de utilización del fabricante (sin él, la tabla genérica del cálculo de iluminación)
               ...(n(x.fu) && x.fu >= 0.05 && x.fu <= 1.5 ? { fu: Math.round(x.fu * 100) / 100 } : {}),
+              // Separación máxima entre luminarias / altura útil del tipo (sin ella, la de Parámetros)
+              ...(n(x.sep) && x.sep >= 0.5 && x.sep <= 4 ? { sep: Math.round(x.sep * 100) / 100 } : {}),
               ...(["sensor", "foto", "temp", "dimmer"].includes(x.ctrl) ? { ctrl: x.ctrl } : {}),
               ...(["emer", "senal"].includes(x.emer) ? { emer: x.emer } : {})
             }))

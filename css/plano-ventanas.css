@@ -213,7 +213,7 @@
 /* Tipos de luminaria: una fila por tipo */
 .lu-fila {
   display: grid;
-  grid-template-columns: 28px minmax(0, 1fr) 72px 84px 58px 132px 150px 96px 26px;
+  grid-template-columns: 28px minmax(0, 1fr) 72px 84px 58px 150px 132px 150px 96px 26px;
   align-items: center;
   gap: 6px;
   padding: 3px 0;
@@ -235,6 +235,17 @@
 }
 .lu-fila .tc-u input {
   width: 100%;
+}
+.lu-fila .lu-sep {
+  display: flex;
+  gap: 3px;
+  min-width: 0;
+}
+.lu-fila .lu-sep select {
+  flex: 1;
+}
+.lu-fila .lu-sep input {
+  width: 48px;
 }
 .lu-fila .vw-btn {
   min-width: 0;

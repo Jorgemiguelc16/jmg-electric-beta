@@ -507,16 +507,37 @@ export default ({
     await ev("document.querySelector('[data-ppt=lum]').click(); 1");
     ok(
       (await J(
-        "['lumFM','lumHt','lumSup','lumRt','lumRp','lumRs','lumEf','lumHd','lumDa'].every(k => !!document.querySelector('[data-ppc=' + k + ']'))"
+        "['lumFM','lumHt','lumSup','lumRt','lumRp','lumRs','lumEf','lumHd','lumDa','lumSep'].every(k => !!document.querySelector('[data-ppc=' + k + ']'))"
       )) &&
         (await J(
           "['lumFM','lumRt','lumEf'].every(k => document.querySelector('[data-ppc=' + k + '] .pp-tag').textContent === 'Criterio')"
         )) &&
         (await J(
-          "[DEFV.lumFM, DEFV.lumHt, DEFV.lumRt, DEFV.lumRp, DEFV.lumRs, DEFV.lumEf, DEFV.lumHd, DEFV.lumDa].join()"
-        )) === "0.8,0.85,70,50,20,100,6,365",
+          "[DEFV.lumFM, DEFV.lumHt, DEFV.lumRt, DEFV.lumRp, DEFV.lumRs, DEFV.lumEf, DEFV.lumHd, DEFV.lumDa, DEFV.lumSep].join()"
+        )) === "0.8,0.85,70,50,20,100,6,365,1.5",
       "sección Iluminación: factor de mantenimiento, plano de trabajo, suposiciones, reflectancias y eficacia, como criterio"
     );
+    // Separación máxima: se elige un valor usual con un clic o se escribe otro
+    ok(
+      (await J(
+        "[...document.querySelectorAll('[data-ppc=lumSep] .pp-op')].map(b => b.dataset.v + (b.classList.contains('on') ? '*' : '')).join()"
+      )) === "1.5*,1.2,1",
+      "la separación máxima ofrece haz abierto (1.5, el elegido), medio (1.2) y cerrado (1.0)"
+    );
+    await ev("document.querySelector('[data-ppc=lumSep] .pp-op[data-v=\"1.2\"]').click(); 1");
+    ok(
+      (await J("PP_PEND.lumSep")) === "1.2" &&
+        (await J("document.querySelector('[data-ppc=lumSep] .pp-op.on').dataset.v")) === "1.2" &&
+        (await J("document.querySelector('[data-pp=lumSep]').value")) === "1.2",
+      "al elegir «Haz medio» la tarjeta queda con 1.2 (sin aplicar aún)"
+    );
+    await poner("[data-pp=lumSep]", "1.35");
+    ok(
+      (await J("PP_PEND.lumSep")) === "1.35" && !(await J("document.querySelector('[data-ppc=lumSep] .pp-op.on')")),
+      "también se puede escribir otro valor (1.35)"
+    );
+    await ev("document.querySelector('[data-ppr=lumSep]').click(); 1");
+    ok(!(await J("'lumSep' in PP_PEND")), "«Restablecer» vuelve a 1.5");
     await poner("#ppBus", "altura");
     ok(
       /Resultados de «altura»/.test(await ev("$('ppCab').textContent")) &&

@@ -827,6 +827,29 @@ legend .dd-x {
   border-color: var(--dl-acc);
   color: var(--dl-acc);
 }
+/* Valores usuales para elegir con un clic (el número se puede escribir igual) */
+.pp-ops {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.pp-op {
+  padding: 1px 7px;
+  border: 1px solid var(--dl-grid2);
+  border-radius: 5px;
+  background: var(--dl-btn);
+  color: var(--dl-ink);
+  font: 10.5px var(--f-body);
+  cursor: pointer;
+}
+.pp-op:hover {
+  border-color: var(--dl-acc);
+}
+.pp-op.on {
+  border-color: var(--dl-acc);
+  color: var(--dl-acc);
+  font-weight: 600;
+}
 .pp-vacio {
   margin: 6px 0;
   font: italic 11.5px/1.45 var(--f-body);
