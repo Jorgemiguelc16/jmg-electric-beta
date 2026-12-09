@@ -42,7 +42,8 @@ function ctx(p = estado()) {
     aLib: Math.max(0, n("aLib")),
     wLib: Math.max(0, n("wLib")),
     fdA: 1 + +g("resAl") / 100,
-    sminD: parseFloat(g("sminD")),
+    // Regla 030-002: no menos de 2.5 mm² en circuitos derivados de fuerza y alumbrado
+    sminD: Math.max(2.5, parseFloat(g("sminD")) || 2.5),
     sminA: parseFloat(g("sminA")),
     idMode: g("idMode"),
     dvGen: parseFloat(g("dvGen")),
@@ -65,6 +66,8 @@ function ctx(p = estado()) {
       fr: n("fr") || 1,
       Lv: n("Lv") || 2.4,
       dv: parseFloat(g("dv")),
+      // Material de la varilla (Regla 060-702(3)(a)): cobre o acero recubierto de cobre
+      mat: g("dvMat") === "acu" ? "acu" : "cu",
       cab: g("pzCab") === "" ? 0.25 : Math.max(0, n("pzCab"))
     },
     rho: g("rhoMode") === "20" ? RHO_CU : aisl === "pvc" ? 0.0209 : 0.0223,

@@ -318,7 +318,8 @@ const HLP = {
   desig: "Designación comercial que aparece en tablas y en el unifilar (por ejemplo, NH-80).",
   cableTipo:
     "Regla 020-126 (modificada por la R.M. N.° 175-2008-MEM/DM): en los locales de pública concurrencia de la Regla 010-010(4) (comercios, restaurantes, discotecas, teatros, templos, hoteles, hospitales, colegios, oficinas…) los conductores deben ser no propagadores del incendio, de baja emisión de humos y libres de halógenos; en los demás, no propagadores de la llama. «Según el uso» lo decide con el uso del proyecto; elegirlo usted es criterio del proyectista y no cambia la capacidad de corriente.",
-  sminD: "Sección mínima en circuitos derivados, aunque el cálculo permita menos.",
+  sminD:
+    "Sección mínima en circuitos derivados, aunque el cálculo permita menos. La Regla 030-002 pide al menos 2.5 mm² en circuitos de fuerza y alumbrado.",
   sminA: "Sección mínima en alimentadores, aunque el cálculo permita menos.",
   resAl:
     "Reserva de la corriente de diseño en los alimentadores de vivienda y departamentos. 25 %: reserva para ampliaciones, práctica usual de diseño. 0 %: mínimo de la norma, porque su carga calculada no es continua (Reglas 050-200(3) y 050-202(2)).",
@@ -329,7 +330,9 @@ const HLP = {
   rho_s: "Resistividad del suelo medida en campo (método de Wenner).",
   fr: "Reducción por tratamiento: 1 sin tratamiento; 0.3 a 0.6 con bentonita o gel.",
   Lv: "Longitud de la varilla de puesta a tierra; mínimo 2 m (Regla 060-702).",
-  dv: "Diámetro de la varilla; mínimo 13 mm en cobre.",
+  dv: 'Diámetro de la varilla: al menos 13 mm (o 1/2") en cobre y 16 mm (o 5/8") en acero recubierto de cobre (Regla 060-702(3)(a)).',
+  dvMat:
+    "Material de la varilla: cobre o acero recubierto de cobre. Fija el diámetro mínimo (Regla 060-702(3)(a)) y el texto del metrado, del detalle del pozo y de las especificaciones.",
   pDesp:
     "Desperdicio de conductores y tubos. No se suma al metrado, que es neto (Norma Técnica de Metrados, R.D. N.° 073-2010-VIVIENDA): se informa para el análisis de precios.",
   pzD: "Diámetro del hoyo del pozo. Opcional: vacío, el detalle no lo acota. El CNE no lo fija; use el de su proyecto o el de la concesionaria.",
@@ -437,7 +440,7 @@ const HLPL = {
     Lc: "Hasta la salida más alejada del departamento."
   },
   cargasT: {
-    tipo: "Define cómo entra en la máxima demanda del departamento (Regla 050-202(1)(a)): cocina, 6 kW + 40 % del exceso sobre 12 kW; calentador y aire acondicionado, 100 %; otras cargas y motores mayores de 1500 W, 25 % si hay cocina eléctrica o, si no la hay, 100 % hasta 6 kW y 25 % del exceso. Las de 1500 W o menos tienen su circuito, pero ya están cubiertas por la carga básica.",
+    tipo: "Define cómo entra en la máxima demanda del departamento (Regla 050-202(1)(a)): cocina, 6 kW + 40 % del exceso sobre 12 kW; aire acondicionado, 100 %; termas, duchas, otras cargas y motores mayores de 1500 W, 25 % si hay cocina eléctrica o, si no la hay, 100 % hasta 6 kW y 25 % del exceso (la regla no suma los calentadores al 100 %, como la 050-200 en la vivienda unifamiliar). Las de 1500 W o menos tienen su circuito, pero ya están cubiertas por la carga básica.",
     dep: "Tipo de departamento que tiene este equipo; se repite en cada departamento de ese tipo.",
     p: "Potencia nominal del equipo.",
     L: "Recorrido desde el tablero del departamento hasta el equipo."

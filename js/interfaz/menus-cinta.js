@@ -50,7 +50,7 @@
         const d = t.nombre || `Tipo ${i + 1}`;
         if (i) it.push(null);
         [
-          ["Terma o ducha eléctrica", "terma", "100 %"],
+          ["Terma o ducha eléctrica", "terma", "Con las otras > 1.5 kW (050-202)"],
           ["Cocina eléctrica", "cocina", "6 kW + 40 % del exceso sobre 12 kW"],
           ["Aire acondicionado", "aire", "100 %"],
           ["Horno eléctrico", "horno", ""],

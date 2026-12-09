@@ -131,7 +131,11 @@ function renderTablero() {
             "Corriente de diseño",
             fmt(a.Id, 2),
             "A",
-            a.Imin && a.Id === a.Imin ? "Corriente mínima que exige el código" : `Corriente × ${fmt(a.fd ?? FD, 2)}`
+            a.Imin && a.Id === a.Imin
+              ? "Corriente mínima que exige el código"
+              : a.fdMix
+                ? `Corriente × ${fmt(a.fd, 2)}: 1.25 en las cargas continuas, ${fmt(r.c.fdA, 2)} en los departamentos`
+                : `Corriente × ${fmt(a.fd ?? FD, 2)}`
           ) +
           fcCampo("Interruptor", `${pol}×${a.itm ?? "—"}`, "A") +
           fcCampo("Iz corregida", fmt(a.Izc, 1), "A")

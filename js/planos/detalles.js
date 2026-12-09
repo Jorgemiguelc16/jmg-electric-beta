@@ -282,7 +282,7 @@ function detalles(r) {
     nV = p.nVar,
     M = [
       [1, pz.cond + 3 * (nV - 1), "m", `Conductor desnudo de cobre de ${r.Selec} mm²`, "Conductor"],
-      [2, nV, "Und.", `Varilla de cobre Ø ${PULGD} × ${fmt(p.Lv, 2)} m`, "Varilla"],
+      [2, nV, "Und.", `Varilla de ${varillaDe(p).n} Ø ${PULGD} × ${fmt(p.Lv, 2)} m`, "Varilla"],
       [3, nV, "Und.", "Conector de bronce tipo Anderson", "Conector"],
       [4, trat ? pz.sal * nV : 0, "kg", "Sal industrial (tratamiento)", "Sal"],
       [5, trat ? pz.carb * nV : 0, "kg", "Carbón vegetal (tratamiento)", "Carbón"],
@@ -354,7 +354,7 @@ function detalles(r) {
   o.push(`</g>`);
   const notas = [
     "Símbolos de la Norma DGE «Símbolos gráficos en electricidad» (R.M. N.° 091-2002-EM/VME), redibujados conservando sus proporciones. Solo se listan los que usan los planos del proyecto.",
-    `Varilla de cobre de ${fmt(p.Lv, 2)} m × ${PULGD} (mínimo 2 m y 13 mm, Regla 060-702), con la cabeza a ${fmt(cab, 2)} m bajo el terreno y la punta a ${fmt(p.prof ?? cab + p.Lv, 2)} m de profundidad (al menos 2.5 m, Regla 060-702(3)(d)), y conductor de ${r.Selec} mm² según la Tabla 17; resistencia no mayor de 25 Ω (Regla 060-712).`,
+    `Varilla de ${varillaDe(p).n} de ${fmt(p.Lv, 2)} m × ${PULGD} (mínimo 2 m y ${p.mat === "acu" ? "16 mm" : "13 mm"}, Regla 060-702), con la cabeza a ${fmt(cab, 2)} m bajo el terreno y la punta a ${fmt(p.prof ?? cab + p.Lv, 2)} m de profundidad (al menos 2.5 m, Regla 060-702(3)(d)), y conductor de ${r.Selec} mm² según la Tabla 17; resistencia no mayor de 25 Ω (Regla 060-712).`,
     "Medidas del hoyo y de la caja, y cantidades de materiales: criterio de diseño (Parámetros › Tierra y metrado). Verifíquelas con el estudio de resistividad del terreno.",
     trat
       ? "Relleno de tierra cernida compactada por capas, con las capas de sal y carbón del tratamiento; puede emplearse bentonita o gel con el factor de tratamiento correspondiente."

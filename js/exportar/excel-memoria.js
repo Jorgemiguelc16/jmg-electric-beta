@@ -399,7 +399,7 @@ function excelMemoria(X) {
       [3, 3, "Área (m²)"],
       [4, 4, "Carga básica (W)"],
       [5, 5, "Cocina (W)"],
-      [6, 6, "Calentador (W)"],
+      [6, 6, "Termas > 1.5 kW (W)"],
       [7, 7, "Aire acond. (W)"],
       [8, 8, "Otras > 1.5 kW (W)"],
       [9, 9, "MD sin aire (W)"],
@@ -416,13 +416,14 @@ function excelMemoria(X) {
         ...val,
         fmt: "0"
       });
-      [t.coc, t.cal, t.aire, t.otras].forEach((v, j) => cell(wsM, m, 5 + j, v, { ...inp, fmt: "0" }));
+      // Termas: las mayores de 1500 W, que entran con las otras cargas (Regla 050-202(1)(a)(vi))
+      [t.coc, t.md.calOtras, t.aire, t.otras].forEach((v, j) => cell(wsM, m, 5 + j, v, { ...inp, fmt: "0" }));
       cell(
         wsM,
         m,
         9,
         F(
-          `D${m}+IF(E${m}>0,6000+0.4*MAX(0,E${m}-12000),0)+F${m}+IF(E${m}>0,0.25*H${m},MIN(H${m},6000)+0.25*MAX(0,H${m}-6000))`,
+          `D${m}+IF(E${m}>0,6000+0.4*MAX(0,E${m}-12000),0)+IF(E${m}>0,0.25*(F${m}+H${m}),MIN(F${m}+H${m},6000)+0.25*MAX(0,F${m}+H${m}-6000))`,
           t.md.sinAire
         ),
         { ...val, fmt: "0" }

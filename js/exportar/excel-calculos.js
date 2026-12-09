@@ -90,7 +90,11 @@ function excelCalculos(X) {
     cell(wsC, k, 6, a.s.tri ? "3φ" : "1φ", val);
     cell(wsC, k, 7, a.s.V, val);
     cell(wsC, k, 8, F(fI(k), a.I), { ...val, fmt: "0.00" });
-    cell(wsC, k, 9, F(`MAX(H${k}*${a.viv ? R.fdV : R.fd},${a.Imin || 0})`, a.Id), { ...val, fmt: "0.00" });
+    // Alimentador con departamentos y cargas continuas: su factor ponderado (Reglas 050-202(2) y 050-104(3))
+    cell(wsC, k, 9, F(`MAX(H${k}*${a.fdMix ? +a.fd.toFixed(4) : a.viv ? R.fdV : R.fd},${a.Imin || 0})`, a.Id), {
+      ...val,
+      fmt: "0.00"
+    });
     cell(wsC, k, 10, a.itm, { ...inp, fmt: "0" });
     cell(wsC, k, 11, a.S, { ...inp, fmt: "0.0" });
     cell(wsC, k, 12, F(fIz(k, a.col, R.ft, a.s.tri), a.Izc), { ...val, fmt: "0.0" });
@@ -145,7 +149,14 @@ function excelCalculos(X) {
       cell(wsC, k, 6, q.f3 ? "3φ" : r.bal && q.fase && q.fase !== "—" ? `1φ · ${q.fase}` : "1φ", { ...val, size: 8 });
       cell(wsC, k, 7, q.s.V, val);
       cell(wsC, k, 8, F(fI(k), q.I), { ...val, fmt: "0.00" });
-      cell(wsC, k, 9, F(`H${k}*${R.fd}`, q.Id), { ...val, fmt: "0.00" });
+      // Cocina de una vivienda: la demanda de la Regla 050-300 en lugar de I × 1.25
+      cell(
+        wsC,
+        k,
+        9,
+        F(q.r300 ? `${q.r300.Pd}/(IF(LEFT(F${k},2)="3φ",SQRT(3),1)*G${k}*${R.fp})` : `H${k}*${R.fd}`, q.Id),
+        { ...val, fmt: "0.00" }
+      );
       cell(wsC, k, 10, q.itm, { ...inp, fmt: `0" · ${q.curva}"` });
       cell(wsC, k, 11, q.S, { ...inp, fmt: "0.0" });
       // Circuito del plano: su propio agrupamiento (Tabla 5C con los circuitos de sus tuberías)

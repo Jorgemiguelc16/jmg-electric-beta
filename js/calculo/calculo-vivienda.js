@@ -250,7 +250,8 @@ function calcUni(c) {
               P: q0.P,
               L: q0.L,
               fases: q0.f3 ? 3 : 1,
-              skTri: sk
+              skTri: sk,
+              coc: viv && esp ? cocCircuito(cg) : 0
             },
             { ...c, fa: fa5C(q0.ng), fc: c.ft * fa5C(q0.ng) },
             up,
@@ -289,7 +290,8 @@ function calcUni(c) {
           P: x.p,
           L: x.L || 1,
           fases: x.fases,
-          skTri: sk
+          skTri: sk,
+          coc: viv && x.tipo === "cocina" ? x.p : 0
         },
         c,
         up,

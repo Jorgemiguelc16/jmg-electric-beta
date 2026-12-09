@@ -177,7 +177,7 @@ function cardSuministro(r, nro) {
 function cardPozo(r, nro) {
   const p = r.pat;
   return `<section class="card"><h2><span><span class="num">${nro}</span>Sistema de puesta a tierra</span><span class="ref">060-702 · 060-712 · Tabla 17</span></h2><div class="body">
-  <dl class="spec"><dt>Resistividad del suelo</dt><dd>${fmt(p.rho, 0)} Ω·m</dd><dt>Varilla de cobre</dt><dd>${fmt(p.Lv, 2)} m · Ø ${fmt(p.dv * 1000, 1)} mm</dd>
+  <dl class="spec"><dt>Resistividad del suelo</dt><dd>${fmt(p.rho, 0)} Ω·m</dd><dt>Varilla de ${varillaDe(p).n}</dt><dd>${fmt(p.Lv, 2)} m · Ø ${fmt(p.dv * 1000, 1)} mm</dd>
   <dt>Resistencia sin tratamiento</dt><dd>${fmt(p.Rv, 2)} Ω</dd><dt>Resistencia con tratamiento</dt><dd>${fmt(p.Rt, 2)} Ω ${pill(p.ok, "≤ 25 Ω", "> 25 Ω")}</dd>
   ${p.nVar > 1 ? `<dt>Electrodos requeridos</dt><dd>${p.nVar} varillas · ≈ ${fmt(p.Rn, 2)} Ω</dd>` : ""}
   <dt>Conductor de puesta a tierra</dt><dd>${r.Selec} mm² Cu</dd></dl></div></section>`;
@@ -278,11 +278,11 @@ function cardDemanda(r) {
   } else {
     if (r.T.some(t => !t.com))
       html += `<section class="card"><h2><span><span class="num"></span>Carga por unidad de vivienda</span><span class="ref">050-202(1)</span></h2><div class="tbl-wrap"><table>
-      <thead><tr><th class="t">Tipo</th><th>Unid.</th><th>Área (m²)</th><th>Carga básica</th><th>Cocina</th><th>Calentador</th><th>Aire acond.</th><th>Otras &gt;1,5 kW</th><th>MD unidad (W)</th><th>I (A)</th></tr></thead><tbody>
+      <thead><tr><th class="t">Tipo</th><th>Unid.</th><th>Área (m²)</th><th>Carga básica</th><th>Cocina</th><th>Aire acond.</th><th title="Regla 050-202(1)(a)(vi): las cargas mayores de 1500 W, termas incluidas">Otras y termas &gt;1,5 kW</th><th>MD unidad (W)</th><th>I (A)</th></tr></thead><tbody>
       ${r.T.filter(t => !t.com)
         .map(
           t =>
-            `<tr><td class="t"><strong>${esc(t.nombre)}</strong></td><td>${t.cant}</td><td>${fmt(t.area, 0)}</td><td>${fmt(t.md.basica, 0)}</td><td>${fmt(t.md.mdCoc, 0)}</td><td>${fmt(t.md.cal, 0)}</td><td>${fmt(t.md.aire, 0)}</td><td>${fmt(t.md.mdOtras, 0)}</td><td><strong>${fmt(t.md.MD, 0)}</strong></td><td>${fmt(t.md.MD / (220 * r.c.fp), 2)}</td></tr>`
+            `<tr><td class="t"><strong>${esc(t.nombre)}</strong></td><td>${t.cant}</td><td>${fmt(t.area, 0)}</td><td>${fmt(t.md.basica, 0)}</td><td>${fmt(t.md.mdCoc, 0)}</td><td>${fmt(t.md.aire, 0)}</td><td>${fmt(t.md.mdOtras, 0)}</td><td><strong>${fmt(t.md.MD, 0)}</strong></td><td>${fmt(t.md.MD / (220 * r.c.fp), 2)}</td></tr>`
         )
         .join("")}
       </tbody></table></div></section>`;

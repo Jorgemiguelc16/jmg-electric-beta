@@ -555,4 +555,47 @@ export default ({
     );
     await ev("parametros(false); 1");
   });
+
+  prueba(
+    "Revisión del motor: sección mínima 2.5 mm² (030-002), reserva (050-108), material de la varilla (060-702), cocina (050-300) y termas en departamentos (050-202)",
+    async ok => {
+      await ejemplo("uni");
+      ok(
+        (await J("[...$('sminD').options].map(o => o.value).join()")) === "2.5,4" &&
+          (await J("normalizar({ sminD: '1.5' }).campos.sminD")) === "2.5" &&
+          (await J("ctx({ ...estado(), sminD: '1.5' }).sminD")) === 2.5,
+        "circuitos derivados con 2.5 mm² como mínimo: sin la opción de 1.5, y un proyecto antiguo con 1.5 se abre con 2.5"
+      );
+      ok(
+        (await J("alertas({ ...LAST, c: { ...LAST.c, reserva: 1 } }).find(a => a[1] === '050-108(2)')[0]")) ===
+          "warn" && (await J("alertas(LAST).find(a => a[1] === '050-108(2)')[0]")) === true,
+        "con menos de dos espacios de reserva, aviso ámbar de la Regla 050-108(2); con dos, conforme"
+      );
+      ok(
+        (await J(
+          "[['cu', 0.0127], ['acu', 0.0127], ['acu', 0.0159]].map(([mat, dv]) => pozo({ ...LAST.c.pat, mat, dv }).okD).join()"
+        )) === "true,false,true",
+        'varilla: la de cobre de 1/2" cumple; la de acero recubierto de cobre pide 5/8"'
+      );
+      await ev("parametros(true); document.querySelector('[data-ppt=pat]').click(); 1");
+      ok(
+        /060-702/.test(await ev("document.querySelector('[data-ppc=dvMat] .pp-tag').textContent")) &&
+          (await J("DEFV.dvMat")) === "cu",
+        "el material de la varilla está en Parámetros › Tierra y metrado (cobre por defecto, Regla 060-702)"
+      );
+      await ev("parametros(false); 1");
+      ok(
+        (await J(
+          "(q => [q.r300.Pd, +q.Id.toFixed(1), q.itm, +q.I.toFixed(1)].join())(circuito({ tab: 'TG', id: 'C-9', desc: 'Cocina', tipo: 'Cocina eléctrica', n: 1, P: 5000, L: 10, fases: 1, coc: 5000 }, { ...LAST.c, fp: 0.9 }, 0, 0))"
+        )) === "8000,40.4,50,25.3",
+        "cocina de 5 kW: interruptor con la demanda de 8 kW de la Regla 050-300 y caída de tensión con su carga real"
+      );
+      ok(
+        (await J(
+          "[mdVivienda({ area: 80, coc: 6000, cal: 2000, cal15: 2000, aire: 0, otras: 0 }, true).sinAire, mdVivienda({ area: 80, coc: 6000, cal: 2000, cal15: 2000, aire: 0, otras: 0 }, false).sinAire, mdVivienda({ area: 80, coc: 0, cal: 1500, cal15: 0, aire: 0, otras: 0 }, true).sinAire].join()"
+        )) === "9000,10500,2500",
+        "termas: al 100 % en la vivienda (050-200); en un departamento con las otras cargas (25 % con cocina) y las de 1500 W o menos cubiertas por la carga básica (050-202)"
+      );
+    }
+  );
 };

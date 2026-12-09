@@ -32,7 +32,7 @@ const CASOS_PRUEBA=[
   {id:"C8",tit:"Edificio multifamiliar · trifásico 220 V",p:caso("multi",{sistG:"tri220"})},
   // ---- Casos adicionales para recorrer otras ramas del cálculo ----
   {id:"P1",tit:"XLPE, método C, 40 °C y 3 circuitos agrupados",p:caso("uni",{aisl:"xl",met:"C",temp:"40",nag:"3"})},
-  {id:"P2",tit:"Método B1, 25 °C, interruptor diferencial por circuito, ρ a 20 °C",p:caso("uni",{met:"B1",temp:"25",idMode:"circuito",rhoMode:"20",sminD:"1.5",sminA:"6"})},
+  {id:"P2",tit:"Método B1, 25 °C, interruptor diferencial por circuito, ρ a 20 °C",p:caso("uni",{met:"B1",temp:"25",idMode:"circuito",rhoMode:"20",sminD:"2.5",sminA:"6"})},
   {id:"P3",tit:"Método B2, 6 circuitos agrupados, máximo 8 salidas por circuito",p:caso("uni",{met:"B2",nag:"6",maxSal:"8",al_n:"30",tg_n:"34",tc_n:"9"})},
   {id:"P4",tit:"Suelo de alta resistividad: varios electrodos en paralelo",p:caso("uni",{rho_s:"600",fr:"1",Lv:"2",dv:"0.0127",iccE:"4.5"})},
   {id:"P5",tit:"Circuitos muy largos: una terma a 400 m que no cumple la caída de tensión",p:caso("uni",{Lalim:"120",al_L:"90",tg_L:"95",cargas:conCargas({nombre:"Terma lejana",tipo:"calentador",fases:1,p:5500,L:400,piso:0})})},

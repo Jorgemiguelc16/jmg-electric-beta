@@ -25,6 +25,13 @@ function fAgr(n) {
   }
   return FAGR[FAGR.length - 1][1];
 }
+/* Material de la varilla y su diámetro mínimo (Regla 060-702(3)(a)): 13 mm (o 1/2") en cobre y 16 mm (o 5/8") en acero
+   recubierto de cobre. Las medidas en pulgadas que la regla admite (12.7 y 15.9 mm) cumplen */
+const VARILLA = {
+  cu: { n: "cobre", dmin: 0.0127, txt: '13 mm (o 1/2")' },
+  acu: { n: "acero recubierto de cobre", dmin: 0.0159, txt: '16 mm (o 5/8")' }
+};
+const varillaDe = p => VARILLA[p.mat] || VARILLA.cu;
 function pozo(p) {
   const a = p.dv / 2,
     Rv = (p.rho / (2 * Math.PI * p.Lv)) * (Math.log((4 * p.Lv) / a) - 1),
@@ -44,7 +51,7 @@ function pozo(p) {
     F,
     Rn,
     okL: p.Lv >= 2,
-    okD: p.dv * 1000 >= 13,
+    okD: p.dv >= varillaDe(p).dmin - 1e-6,
     prof,
     okP: prof >= 2.5 - 1e-9
   };

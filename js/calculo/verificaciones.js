@@ -90,7 +90,7 @@ function alertas(r) {
     A.push([
       false,
       "060-702",
-      `La varilla debe tener al menos 2 m de longitud y 13 mm de diámetro (cobre) o 16 mm (acero-cobre).`
+      `La varilla de ${varillaDe(r.pat).n} debe tener al menos 2 m de longitud y ${varillaDe(r.pat).txt} de diámetro (Regla 060-702(3)(a) y (b)).`
     ]);
   A.push(
     r.pat.okP
@@ -162,7 +162,16 @@ function alertas(r) {
           : `Conductores no propagadores de la llama${d} (Regla 020-126(2)).`
       ]);
   }
-  A.push([true, "050-108(2)", `Se prevén ${r.c.reserva} espacio(s) de reserva por tablero para ampliaciones.`]);
+  // Regla 050-108(2): dos espacios de reserva por tablero. Menos es decisión del proyectista: aviso, no incumplimiento
+  A.push(
+    r.c.reserva >= 2
+      ? [true, "050-108(2)", `Se prevén ${r.c.reserva} espacios de reserva por tablero para ampliaciones.`]
+      : [
+          "warn",
+          "050-108(2)",
+          `Se ${r.c.reserva === 1 ? "prevé 1 espacio" : "prevén 0 espacios"} de reserva por tablero: la Regla 050-108(2) pide espacio para dos dispositivos adicionales para futuras ampliaciones (decisión del proyectista, Parámetros).`
+        ]
+  );
   return A;
 }
 

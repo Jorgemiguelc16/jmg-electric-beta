@@ -23,8 +23,9 @@ function tuboPara(S, St, ncond) {
    menor que la automática (la mínima que cumple capacidad y caída de tensión), y guarda la automática en Sauto: una
    menor no cumple y se marca así, para que el proyectista vea cuánto excede. Igual a la automática, no cuenta. */
 let SFX = {};
-function dimensionar({ I, K, L, V, cargados, c, fc, dvMax, Smin, Imin = 0, fd = FD, Sfix = 0 }) {
-  const Id = Math.max(I * fd, Imin),
+function dimensionar({ I, K, L, V, cargados, c, fc, dvMax, Smin, Imin = 0, fd = FD, Sfix = 0, IdFix = 0 }) {
+  // IdFix: corriente de diseño que fija una regla (cocina, Regla 050-300) en lugar de I × fd
+  const Id = IdFix > 0 ? IdFix : Math.max(I * fd, Imin),
     itm = ITM.find(x => x >= Id - 1e-9) ?? null;
   const key = c.aisl + (cargados === 3 ? "3" : "2"),
     tabla = T2[c.met][key],
@@ -86,10 +87,14 @@ function alimentador(desc, P, sk, L, dvUp, dvSel, c, extra = {}) {
   r.ok = !r.fail && !r.bajoMin && r.itm !== null && r.Izc >= r.itm && r.dvAc <= DV_ALIM + 1e-9;
   return r;
 }
-function circuito({ tab, id, desc, tipo, n, P, L, fases, skTri }, c, dvUp, feeder) {
+/* coc: potencia de la cocina eléctrica de una unidad de vivienda que alimenta el circuito (Regla 050-300): el
+   interruptor y el conductor se eligen con su demanda (sin el 1.25, que ya la reemplaza), y la caída de tensión con la
+   carga conectada (Regla 050-102(3)) */
+function circuito({ tab, id, desc, tipo, n, P, L, fases, skTri, coc = 0 }, c, dvUp, feeder) {
   const s = fases === 3 && skTri && SIST[skTri].tri ? SIST[skTri] : SIST.mono220,
     f3 = s.tri;
-  const I = P / (s.kI * s.V * c.fp);
+  const I = P / (s.kI * s.V * c.fp),
+    Pd = dem300(coc);
   const r = dimensionar({
     I,
     K: s.K,
@@ -100,8 +105,10 @@ function circuito({ tab, id, desc, tipo, n, P, L, fases, skTri }, c, dvUp, feede
     fc: c.fc,
     dvMax: Math.min(DV_DER, DV_TOT - dvUp),
     Smin: c.sminD,
-    Sfix: SFX[`${tab}·${id}`]
+    Sfix: SFX[`${tab}·${id}`],
+    IdFix: Pd > 0 ? Pd / (s.kI * s.V * c.fp) : 0
   });
+  if (Pd > 0) r.r300 = { coc, Pd };
   const motor = /^motor/i.test(tipo || "");
   Object.assign(r, {
     tab,

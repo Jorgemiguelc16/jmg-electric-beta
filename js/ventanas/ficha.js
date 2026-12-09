@@ -258,7 +258,14 @@ function renderFicha() {
       fcGrupo(
         "Capacidad de corriente",
         fcCampo("Corriente nominal", fmt(qv.I, 2), "A") +
-          fcCampo("Corriente de diseño", fmt(qv.Id, 2), "A", `Corriente nominal × ${fmt(qv.fd ?? FD, 2)}`) +
+          fcCampo(
+            "Corriente de diseño",
+            fmt(qv.Id, 2),
+            "A",
+            qv.r300
+              ? `Demanda de la cocina: ${fmt(qv.r300.Pd, 0)} W (Regla 050-300)`
+              : `Corriente nominal × ${fmt(qv.fd ?? FD, 2)}`
+          ) +
           fcCampo("Iz de la Tabla 2", fmt(qv.Iz, 1), "A", MET[c.met] || c.met) +
           fcCampo("Factor de corrección", fmt(c.fc, 2), "", "Temperatura (Tabla 5A) × agrupamiento (Tabla 5C)") +
           fcCampo("Iz corregida", fmt(qv.Izc, 1), "A")

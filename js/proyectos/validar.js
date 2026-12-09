@@ -54,6 +54,8 @@ function normalizar(o) {
   // Un dato que el proyecto no trae (por ejemplo, de una versión anterior) toma su valor por defecto, nunca el del
   // proyecto que estaba abierto antes (corrección de la v2.9.2: así ningún proyecto hereda datos de otro)
   KEYS.forEach(k => (campos[k] = o[k] != null ? String(o[k]).replace(/[<>]/g, "") : DEFV[k]));
+  // Regla 030-002: los circuitos derivados de fuerza y alumbrado no llevan menos de 2.5 mm² (antes se podía elegir 1.5)
+  if (!(parseFloat(campos.sminD) >= 2.5)) campos.sminD = "2.5";
   const listas = Object.fromEntries(
     LISTAS_PROY.map(k => [
       k,

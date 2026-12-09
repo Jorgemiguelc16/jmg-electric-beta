@@ -3,26 +3,40 @@
    050-210 y Tabla 14), luminarias de distintas potencias, grupos() de salidas en circuitos y pisosUni() (pisos de
    la vivienda). Parte del motor de js/calculo/calculo.js. */
 // Cargas especiales sumadas por tipo para la máxima demanda (Reglas 050-200(1)(a) y 050-202(1)(a)): cocinas,
-// calentadores y aire acondicionado; en «otras» solo las cargas y motores mayores de 1500 W
+// calentadores y aire acondicionado; en «otras» solo las cargas y motores mayores de 1500 W. cal15: los calentadores
+// mayores de 1500 W, que en los departamentos son «otras cargas» (Regla 050-202(1)(a)(vi))
 function cargasMD(list) {
   const sum = t => list.filter(x => x.tipo === t).reduce((s, x) => s + x.p, 0);
   return {
     coc: sum("cocina"),
     cal: sum("calentador"),
+    cal15: list.filter(x => x.tipo === "calentador" && x.p > 1500).reduce((s, x) => s + x.p, 0),
     aire: sum("aire"),
     otras: list.filter(x => (x.tipo === "otra" || x.tipo === "motor") && x.p > 1500).reduce((s, x) => s + x.p, 0)
   };
 }
-// 050-200(1)(a) y 050-202(1)(a)
-function mdVivienda({ area, coc, cal, aire, otras }, multi) {
+/* 050-200(1)(a) y 050-202(1)(a). Los calentadores de agua van al 100 % solo en la vivienda unifamiliar
+   (050-200(1)(a)(v)); la Regla 050-202(1)(a) no los nombra, así que en un departamento son «otras cargas» (vi): los
+   mayores de 1500 W (cal15) se suman a «otras» y los demás quedan cubiertos por la carga básica. En el resultado, cal es
+   lo que entra al 100 % y otras incluye esos calentadores (calOtras) */
+function mdVivienda({ area, coc, cal, cal15 = 0, aire, otras }, multi) {
   const basica = multi
     ? 1500 + (area > 45 ? 1000 : 0) + 1000 * Math.max(0, Math.ceil((area - 90) / 90))
     : 2500 + 1000 * Math.max(0, Math.ceil((area - 90) / 90));
   const mdCoc = coc > 0 ? 6000 + 0.4 * Math.max(0, coc - 12000) : 0;
-  const mdOtras = coc > 0 ? 0.25 * otras : Math.min(otras, 6000) + 0.25 * Math.max(0, otras - 6000);
-  const sinAire = basica + mdCoc + cal + mdOtras;
-  return { basica, coc, mdCoc, cal, aire, otras, mdOtras, sinAire, MD: sinAire + aire };
+  const calOtras = multi ? cal15 : 0,
+    cal100 = multi ? 0 : cal,
+    otr = otras + calOtras;
+  const mdOtras = coc > 0 ? 0.25 * otr : Math.min(otr, 6000) + 0.25 * Math.max(0, otr - 6000);
+  const sinAire = basica + mdCoc + cal100 + mdOtras;
+  return { basica, coc, mdCoc, cal: cal100, calOtras, aire, otras: otr, mdOtras, sinAire, MD: sinAire + aire };
 }
+/* Regla 050-300: demanda del circuito derivado de una cocina eléctrica de una unidad de vivienda, 8 kW si la cocina
+   no pasa de 12 kW y, si pasa, 8 kW más el 40 % del exceso; dos o más unidades de cocina de instalación fija cuentan
+   como una (050-300(2)). cocCircuito: potencia de las cocinas de un circuito de cargas especiales si todas sus cargas
+   son cocinas (si no, 0) */
+const dem300 = p => (p > 0 ? 8000 + 0.4 * Math.max(0, p - 12000) : 0);
+const cocCircuito = cg => (cg.length && cg.every(x => x.tipo === "cocina") ? cg.reduce((s, x) => s + x.p, 0) : 0);
 // Potencia de las salidas ini..ini+n-1 de una lista mixta [[cantidad, W por salida], ...] (luminarias de distintas potencias)
 const potMix = (mix, ini, n) => {
   let P = 0,

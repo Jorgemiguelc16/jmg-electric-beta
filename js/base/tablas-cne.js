@@ -104,7 +104,7 @@ const TUBOS = [
   [80, '3"', 74]
 ];
 const TIPOS = {
-  calentador: "Calentador de agua / ducha (100 %)",
+  calentador: "Calentador de agua / ducha (100 % en vivienda unifamiliar)",
   cocina: "Cocina eléctrica",
   aire: "Aire acondicionado (100 %)",
   motor: "Motor (bomba, etc.)",

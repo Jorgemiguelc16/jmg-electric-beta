@@ -126,7 +126,7 @@ export default ({
     await ev(`fichaTablero('${tA}')`);
     await poner("[data-ftl]", 80);
     await esperar(500);
-    ok(/2-1×16/.test(await ev("$('ftBody').textContent")), "vista previa: alimentador de 16 mm² a 80 m");
+    ok(/2-1×10/.test(await ev("$('ftBody').textContent")), "vista previa: alimentador de 10 mm² a 80 m");
     ok((await ev("tipos[0].Ld")) === 25, "el proyecto sigue en 25 m");
     await clic("#ftDlg [data-ft=apply]");
     ok((await ev("tipos[0].Ld")) === 80, "aplicado: 80 m");
@@ -197,7 +197,8 @@ export default ({
     await poner(`[data-dd="cargasT|${i}|p"]`, 8000);
     await poner(`[data-dd="cargasT|${i}|L"]`, 10);
     await esperar(400);
-    ok(/MD 13.50 kW por dpto/.test(await ev("$('ddRes').textContent")), "vista previa: 13.5 kW por departamento");
+    // Regla 050-202: la cocina a 6 kW y la ducha de 3.5 kW con las otras cargas, al 25 % porque hay cocina
+    ok(/MD 10.88 kW por dpto/.test(await ev("$('ddRes').textContent")), "vista previa: 10.88 kW por departamento");
     ok(!(await ev("lumsT.length")), "el proyecto no cambia antes de aplicar");
     await clic('[data-dda="dup"]');
     await clic("#dpDlg [data-dpa=apply]");

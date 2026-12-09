@@ -263,9 +263,17 @@ function calcMulti(c) {
     maxMot = Math.max(0, ...SV.filter(x => x.tipo === "motor").map(x => x.p)),
     mdServ = 0.75 * Pserv;
   const MD = mdDeptos + aireTot + mdServ + mdCom;
+  /* Factor de la corriente de diseño de un alimentador que lleva departamentos y cargas continuas: la demanda de los
+     departamentos no es continua (Regla 050-202(2)) y va con 1 + reserva (resAl); la de servicios generales y locales
+     sí lo es (Regla 050-104(3)) y va con 1.25. Es el promedio ponderado por la potencia: con la reserva del 25 %, 1.25 */
+  const fdMix = (pViv, pCont) => {
+    const t = pViv + pCont;
+    return t > 0 ? (c.fdA * pViv + FD * pCont) / t : c.fdA;
+  };
   const gen = alimentador("Alimentador general: acometida → tablero general TG", MD, sk, Lgen, 0, c.dvGen, c, {
     pKey: "MD",
-    fd: c.fdA,
+    fd: fdMix(mdDeptos + aireTot, mdServ + mdCom),
+    fdMix: c.fdA !== FD && mdServ + mdCom > 0,
     viv: true
   });
   const rP = PLD && PLD.rutas.PAT;
@@ -290,7 +298,12 @@ function calcMulti(c) {
       gen.dVp,
       DV_ALIM - gen.dVp,
       c,
-      { pKey: "bm", fd: c.fdA, viv: true }
+      {
+        pKey: "bm",
+        fd: fdMix(mdDeptos + aireTot, mdCom + (tsgTG ? 0 : mdServ)),
+        fdMix: c.fdA !== FD && mdCom + (tsgTG ? 0 : mdServ) > 0,
+        viv: true
+      }
     );
     bm.iccO = iccTG;
     bm.pdc = pdcPara(iccTG, c.pdcMin);
@@ -421,7 +434,8 @@ function calcMulti(c) {
               n: q0.n,
               P: q0.P,
               L: q0.L,
-              fases: 1
+              fases: 1,
+              coc: !t.com && esp ? cocCircuito(cg) : 0
             },
             { ...c, fa: fa5C(q0.ng), fc: c.ft * fa5C(q0.ng) },
             up,
@@ -461,7 +475,8 @@ function calcMulti(c) {
           n: 1,
           P: x.p,
           L: x.L || 1,
-          fases: 1
+          fases: 1,
+          coc: !t.com && x.tipo === "cocina" ? x.p : 0
         },
         c,
         up,
