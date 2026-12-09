@@ -13,6 +13,8 @@ const KEYS = [
   "aE",
   "fp",
   "maxSal",
+  "alSal",
+  "alItm",
   "pAl",
   "pTo",
   "reserva",

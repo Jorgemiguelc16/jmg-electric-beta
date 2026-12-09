@@ -493,6 +493,15 @@ export default ({
         /Plataforma/.test(await ev("document.querySelector('[data-ppc=temp] .pp-c-pie').textContent")),
       "cada parámetro en su tarjeta con su norma, su explicación y el valor de la plataforma"
     );
+    // Regla 070-3000: alumbrado según la carga (3) con el ITM de referencia (criterio), tomacorrientes con 12 (1)
+    await ev("document.querySelector('[data-ppt=car]').click(); 1");
+    ok(
+      (await J("[DEFV.alSal, DEFV.alItm, DEFV.maxSal].join()")) === "carga,16,12" &&
+        /070-3000/.test(await ev("document.querySelector('[data-ppc=alSal] .pp-tag').textContent")) &&
+        (await ev("document.querySelector('[data-ppc=alItm] .pp-tag').textContent")) === "Criterio",
+      "alumbrado según la carga (070-3000(3)) con ITM de referencia de 16 A (criterio); tomacorrientes, 12 salidas"
+    );
+    await ev("document.querySelector('[data-ppt=cond]').click(); 1");
     await poner("[data-pp=temp]", 40);
     await esperar(350);
     ok(

@@ -301,7 +301,12 @@ const HLP = {
     "Con su propio medidor en el banco (lo usual) o directo desde el TG, sin pasar por el banco. Cambia desde dónde se mide su alimentador y su caída de tensión. Criterio del proyectista.",
   Lms: "Desde el tablero general TG hasta el tablero de servicios generales TSG.",
   fp: "Factor de potencia de las cargas; típico 0.9 en viviendas.",
-  maxSal: "Máximo de salidas por circuito; 12 según la Regla 070-3000.",
+  maxSal:
+    "Máximo de salidas por circuito de tomacorrientes; 12 según la Regla 070-3000(1). También vale para el alumbrado si en «Salidas de alumbrado por circuito» se elige el máximo de salidas.",
+  alSal:
+    "Regla 070-3000. (1) No más de 12 salidas por circuito; (3) cuando la carga de cada salida es conocida, pueden ser más de 12 si la corriente del circuito no pasa del 80 % de la capacidad de su protección. La potencia de cada luminaria es conocida, así que «Según la carga» agrupa el alumbrado hasta el 80 % del ITM de referencia; los tomacorrientes siguen con el máximo de salidas.",
+  alItm:
+    "Criterio del proyectista (16 A por defecto, usual con conductor de 2.5 mm²). Con «Según la carga», cada circuito de alumbrado lleva luminarias hasta el 80 % de este ITM (Regla 070-3000(3)): con 16 A, 12.8 A, unos 2 500 W a 220 V con factor de potencia 0.9.",
   pAl: "Potencia por salida de alumbrado en departamentos (modo multifamiliar).",
   pTo: "Potencia por tomacorriente en departamentos (modo multifamiliar).",
   reserva: "Espacios libres por tablero para ampliaciones (Regla 050-108, EM.010).",

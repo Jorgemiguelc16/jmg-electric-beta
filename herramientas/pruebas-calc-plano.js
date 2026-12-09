@@ -65,8 +65,47 @@ module.exports = function probarPlano(ctx) {
   };
   // Sin el modo: el diseño no cambia nada
   const r0 = calc(PROY);
-  ver("sin el modo, circuitos escritos (2 de alumbrado, 2 de tomacorrientes y la ducha)", r0.circ.length, 5);
+  // Alumbrado según la carga (Regla 070-3000(3)): las 18 salidas de 100 W en un circuito (1 800 W, menos del 80 % de
+  // 16 A); tomacorrientes con el máximo de 12 salidas
+  ver("sin el modo, circuitos escritos (1 de alumbrado, 2 de tomacorrientes y la ducha)", r0.circ.length, 4);
   ver("sin el modo, sin datos del plano", r0.plano, undefined);
+  // Regla 070-3000: alumbrado según la carga, hasta el 80 % del ITM de referencia (3), o con el máximo de salidas (1)
+  {
+    const nAl = o =>
+      calc({ ...PROY, ...o })
+        .circ.filter(q => q.tipo === "Alumbrado")
+        .map(q => q.n);
+    // 40 dicroicos LED de 12 W (480 W, 2.4 A): un circuito, aunque pasen de 12
+    ver("070-3000(3): 40 luminarias de 12 W en un circuito", nAl({ al_n: "40", al_p: "12" }), [40]);
+    // 30 × 100 W = 3 000 W: más que 0.8 × 16 A × 220 V × 0.9 = 2 534 W → dos circuitos de 15
+    ver("070-3000(3): 30 × 100 W en dos circuitos", nAl({ al_n: "30", al_p: "100" }), [15, 15]);
+    // ITM de referencia de 10 A: 0.8 × 10 × 220 × 0.9 = 1 584 W → 3 000 W en dos de 15 (1 500 W cada uno)
+    ver("070-3000(3): con ITM de 10 A", nAl({ al_n: "30", al_p: "100", alItm: "10" }), [15, 15]);
+    ver("070-3000(3): con ITM de 10 A, 18 × 100 W en dos", nAl({ al_n: "18", al_p: "100", alItm: "10" }), [9, 9]);
+    // Con el máximo de salidas (1): cada 12, como antes
+    ver("070-3000(1): máximo de 12 salidas", nAl({ al_n: "40", al_p: "12", alSal: "12" }), [10, 10, 10, 10]);
+    // En el plano: el aviso de más de 12 salidas no sale para el alumbrado según la carga
+    const av = o =>
+      calc({
+        ...PROY,
+        ...o,
+        calPlano: "1",
+        PLANO: {
+          ...PROY.PLANO,
+          dis: {
+            ...PROY.PLANO.dis,
+            els: [
+              sim("d1", "tab", 0, 0, { nom: "TG", nc: 1, ct: ["al"] }),
+              ...Array.from({ length: 20 }, (v, i) =>
+                sim(`dl${i}`, "luz", 1 + i * 0.2, 1, { tab: "d1", cir: "C-1", p: 12 })
+              )
+            ]
+          }
+        }
+      }).plano.avisos.some(a => /más que el máximo/.test(a.m));
+    ver("en el plano, 20 luminarias de 12 W sin aviso de más de 12 salidas", av({}), false);
+    ver("con el máximo de salidas, el aviso sí sale", av({ alSal: "12" }), true);
+  }
   // Con el modo
   const r = calc({ ...PROY, calPlano: "1" }),
     q = id => r.circ.find(x => x.id === id) || {};

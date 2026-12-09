@@ -31,6 +31,9 @@ function ctx(p = estado()) {
     fc: ft * fa,
     fp: n("fp") || 0.9,
     maxSal: Math.max(1, Math.min(12, Math.round(n("maxSal") || 12))),
+    // Alumbrado: según la carga (Regla 070-3000(3), hasta el 80 % del ITM de referencia) o con el máximo de salidas
+    alSal: g("alSal") === "12" ? "12" : "carga",
+    alItm: [10, 16, 20, 25, 32].includes(n("alItm")) ? n("alItm") : 16,
     pAl: n("pAl"),
     pTo: n("pTo"),
     reserva: +g("reserva"),

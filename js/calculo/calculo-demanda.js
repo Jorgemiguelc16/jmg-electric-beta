@@ -41,19 +41,38 @@ const lumsExtra = (L, n0, p0) => {
   if (!v.length) return null;
   return { n: v.reduce((s, [m]) => s + m, 0), P: v.reduce((s, [m, p]) => s + m * p, 0), mix: [[n0, p0], ...v] };
 };
+/* Salidas de un grupo repartidas parejo en nc circuitos: [{ ini, n, P }] (las primeras llevan una más) */
+const repartoGrupo = (g, nc) => {
+  const R = [];
+  let rest = g.n,
+    ini = 0;
+  for (let i = 0; i < nc; i++) {
+    const n = Math.ceil(rest / (nc - i));
+    rest -= n;
+    R.push({ ini, n, P: g.mix ? potMix(g.mix, ini, n) : n * g.p });
+    ini += n;
+  }
+  return R;
+};
+/* Circuitos de un grupo de salidas. Tomacorrientes (y alumbrado con «máximo de salidas»): hasta c.maxSal salidas
+   por circuito (Regla 070-3000(1)). Alumbrado «según la carga»: la carga de cada luminaria es conocida, así que un
+   circuito lleva las que entran hasta el 80 % del ITM de referencia c.alItm (Regla 070-3000(3)) */
+function nCircuitos(g, c) {
+  if (g.tipo !== "Alumbrado" || c.alSal !== "carga") return Math.ceil(g.n / c.maxSal);
+  const Pmax = 0.8 * c.alItm * SIST.mono220.V * c.fp,
+    Pt = g.mix ? potMix(g.mix, 0, g.n) : g.n * g.p;
+  let nc = Math.max(1, Math.ceil(Pt / Pmax - 1e-9));
+  // Con luminarias de distintas potencias, uno más mientras algún circuito pase del límite
+  while (nc < g.n && repartoGrupo(g, nc).some(x => x.P > Pmax + 1e-9)) nc++;
+  return nc;
+}
 function grupos(list, c, tab, dvUp, feeder) {
   const out = [];
   let k = 0;
   list.forEach(g => {
     if (g.n <= 0) return;
-    const nc = Math.ceil(g.n / c.maxSal);
-    let rest = g.n,
-      ini = 0;
-    for (let i = 0; i < nc; i++) {
-      const n = Math.ceil(rest / (nc - i));
-      rest -= n;
-      const P = g.mix ? potMix(g.mix, ini, n) : n * g.p;
-      ini += n;
+    const nc = nCircuitos(g, c);
+    repartoGrupo(g, nc).forEach(({ n, P }, i) => {
       const q = circuito(
         { tab, id: "C-" + ++k, desc: g.desc + (nc > 1 ? ` ${i + 1}` : ""), tipo: g.tipo, n, P, L: g.L, fases: 1 },
         c,
@@ -63,7 +82,7 @@ function grupos(list, c, tab, dvUp, feeder) {
       q.src = g.src || null;
       if (g.mix) q.mix = true;
       out.push(q);
-    }
+    });
   });
   return out;
 }

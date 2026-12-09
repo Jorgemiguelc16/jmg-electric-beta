@@ -153,7 +153,7 @@ function fcNota(q) {
   const t = q.src && q.src.t,
     nm = { al: "alumbrado", tg: "tomacorrientes", tc: "tomacorrientes de cocina / lavandería" };
   if (t === "grp")
-    return `Datos de todas las salidas de ${nm[q.src.k]} (máximo ${ctx().maxSal} por circuito): al cambiarlos se recalculan todos los circuitos del grupo.`;
+    return `Datos de todas las salidas de ${nm[q.src.k]} (${q.src.k === "al" && ctx().alSal === "carga" ? `hasta el 80 % de ${ctx().alItm} A por circuito, Regla 070-3000(3)` : `máximo ${ctx().maxSal} por circuito`}): al cambiarlos se recalculan todos los circuitos del grupo.`;
   if (t === "piso")
     return `Datos de ${nm[q.src.k]} del ${ORD(q.src.i + 2)} piso: al cambiarlos se recalculan todos sus circuitos. La potencia por salida es la de Salidas, común a todos los pisos.`;
   if (t === "plano") {

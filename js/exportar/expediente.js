@@ -234,7 +234,7 @@ function expediente(r, estilo = "formal", lamsDis = []) {
     "Tableros y sus alimentadores",
     "Fuente: cálculo del proyecto."
   );
-  B += `<p>Los circuitos derivados de alumbrado y tomacorrientes se agrupan con un máximo de ${c.maxSal} salidas por circuito (Regla 070-3000). Las cargas especiales tienen circuito independiente. Cada tablero tiene un interruptor general termomagnético en su cabecera, aguas arriba de los diferenciales (Regla 150-400(4)). Los circuitos se protegen con interruptores termomagnéticos de curva C${r.circ.some(q => q.motor) ? " (curva D en circuitos de motores)" : ""} y con interruptores diferenciales de 30 mA ${c.idMode === "grupo" ? "agrupados cada tres circuitos (Regla 150-400(8))" : "en cada circuito (Regla 150-400(9))"}. Cada tablero cuenta con ${c.reserva} espacio(s) de reserva equipados (Regla 050-108).</p>
+  B += `<p>${c.alSal === "carga" ? `Los circuitos derivados de tomacorrientes se agrupan con un máximo de ${c.maxSal} salidas por circuito (Regla 070-3000(1)); los de alumbrado, cuya carga por salida es conocida, hasta el 80 % de un interruptor de ${c.alItm} A (Regla 070-3000(3)).` : `Los circuitos derivados de alumbrado y tomacorrientes se agrupan con un máximo de ${c.maxSal} salidas por circuito (Regla 070-3000).`} Las cargas especiales tienen circuito independiente. Cada tablero tiene un interruptor general termomagnético en su cabecera, aguas arriba de los diferenciales (Regla 150-400(4)). Los circuitos se protegen con interruptores termomagnéticos de curva C${r.circ.some(q => q.motor) ? " (curva D en circuitos de motores)" : ""} y con interruptores diferenciales de 30 mA ${c.idMode === "grupo" ? "agrupados cada tres circuitos (Regla 150-400(8))" : "en cada circuito (Regla 150-400(9))"}. Cada tablero cuenta con ${c.reserva} espacio(s) de reserva equipados (Regla 050-108).</p>
     <p>El sistema de puesta a tierra está formado por ${r.pat.nVar > 1 ? `${r.pat.nVar} electrodos (varillas) de cobre en paralelo` : "un electrodo (varilla) de cobre"} de ${fmt(c.pat.Lv, 2)} m, conectados a la barra de tierra del tablero general con conductor de cobre de ${r.Selec} mm² (Tabla 17). Todos los circuitos llevan conductor de protección.</p>`;
   B += sub("Normas aplicables");
   B += tbl(
@@ -267,7 +267,10 @@ function expediente(r, estilo = "formal", lamsDis = []) {
         `${DV_ALIM} % alimentadores · ${DV_DER} % derivados · ${DV_TOT} % total (Regla 050-102)`
       ],
       ["Sección mínima", `${c.sminA} mm² alimentadores · ${c.sminD} mm² derivados`],
-      ["Salidas máximas por circuito", c.maxSal],
+      ["Salidas máximas por circuito", c.alSal === "carga" ? `${c.maxSal} (tomacorrientes)` : c.maxSal],
+      ...(c.alSal === "carga"
+        ? [["Circuitos de alumbrado", `según la carga, hasta el 80 % de ${c.alItm} A (Regla 070-3000(3))`]]
+        : []),
       ["Espacios de reserva por tablero", c.reserva]
     ],
     "Parámetros de diseño",

@@ -94,12 +94,13 @@ mal += require("./pruebas-calc-plano.js")(ctx);
     });
   });
   // Vivienda de 3 pisos con TD-1 (C6): antes TD-1 102 %, TD-2 103 % y TD-3 155 % (con una fase vacía) y el total en
-  // 1.2 %; ahora cada tablero en su mínimo, con sus tres fases usadas, y el total dentro del 10 %
+  // 1.2 %; ahora cada tablero en su mínimo, con sus tres fases usadas, y el total dentro del 10 %. Con el alumbrado
+  // según la carga (070-3000(3)) el TD-1 tiene un circuito menos y su mínimo es 28.3 %
   const c6 = calc(casos.find(c => c.id === "C6").p),
     tb = k => c6.bal.tabs.find(t => t.tab === k);
   if (
     !(
-      tb("TD-1").desb < 5 &&
+      tb("TD-1").desb < 29 &&
       tb("TD-2").desb < 51 &&
       tb("TD-3").desb < 81 &&
       Math.min(...tb("TD-3").ph) > 0 &&

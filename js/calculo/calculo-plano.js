@@ -735,7 +735,17 @@ function planoCalc(PL, c, v) {
           sin.map(o => o.id),
           "ruta"
         );
-      if (cargo.length > c.maxSal && tipo !== "esp")
+      // Regla 070-3000: el alumbrado «según la carga», hasta el 80 % del ITM de referencia (3); lo demás, el máximo
+      // de salidas (1)
+      if (tipo === "al" && c.alSal === "carga") {
+        const Ic = P / (SIST.mono220.V * c.fp);
+        if (!tri && Ic > 0.8 * c.alItm + 1e-9)
+          aviso(
+            "info",
+            `${nom} ${cir}: ${Ic.toFixed(1)} A de alumbrado, más del 80 % del ITM de referencia de ${c.alItm} A (Regla 070-3000(3), Parámetros)`,
+            [tb.id]
+          );
+      } else if (cargo.length > c.maxSal && tipo !== "esp")
         aviso(
           "info",
           `${nom} ${cir}: ${cargo.length} salidas, más que el máximo de ${c.maxSal} por circuito elegido en Parámetros (criterio)`,

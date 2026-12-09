@@ -86,13 +86,13 @@ export default ({
   prueba("Ficha del circuito: vista previa, fase, aplicar y deshacer", async ok => {
     await ejemplo("uni");
     await ev(
-      "document.querySelector('input[name=sist][value=tri380]').checked = true; document.querySelector('input[name=sist][value=tri380]').dispatchEvent(new Event('change', {bubbles:true})); calcularAhora(); fichaCirc('TG·C-6')"
+      "document.querySelector('input[name=sist][value=tri380]').checked = true; document.querySelector('input[name=sist][value=tri380]').dispatchEvent(new Event('change', {bubbles:true})); calcularAhora(); fichaCirc('TG·C-5')"
     );
     await poner('[data-fce="L"]', 60);
     await esperar(400);
     ok(/2-1×10 mm²/.test(await ev("$('fcRes').textContent")), "vista previa con 10 mm² a 60 m");
     ok(
-      (await J("[cargas[0].L, LAST.circ.find(q => q.key === 'TG·C-6').S]")).join() === "12,4",
+      (await J("[cargas[0].L, LAST.circ.find(q => q.key === 'TG·C-5').S]")).join() === "12,4",
       "el proyecto no cambia"
     );
     await poner('[data-fce="_fase"]', "T");
@@ -220,9 +220,9 @@ export default ({
         /Conforme/.test(await ev("$('propBody').textContent")),
       "resumen con la máxima demanda y el estado"
     );
-    await ev("selNode('circ:TG·C-6')");
-    ok(/C-6 · Ducha eléctrica/.test(await ev("$('propBody').textContent")), "muestra el circuito elegido");
-    await clic('#propBody .pp-abrir[data-node="circ:TG·C-6"]');
+    await ev("selNode('circ:TG·C-5')");
+    ok(/C-5 · Ducha eléctrica/.test(await ev("$('propBody').textContent")), "muestra el circuito elegido");
+    await clic('#propBody .pp-abrir[data-node="circ:TG·C-5"]');
     ok(!(await ev("$('fichaDlg').hidden")), "«Abrir ficha del circuito» abre la ficha");
     await ev("cerrarFicha()");
     // Un dato que falta: aparece en Por revisar y abre su ventana con el dato enfocado

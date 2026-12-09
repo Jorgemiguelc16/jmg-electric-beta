@@ -13,7 +13,7 @@ const ALCANCE_DIS = [
 const ALCANCE = [
   "Máxima demanda · Reglas 050-200 y 050-202",
   "Otros usos · Regla 050-210 y Tabla 14; escuelas, hospitales y hoteles (050-204 a 050-208)",
-  "Circuitos derivados · máx. 12 salidas (070-3000)",
+  "Circuitos derivados · máx. 12 salidas; alumbrado según la carga (070-3000)",
   "Conductores según Tabla 2 y factores 5A / 5C",
   "Interruptor general por tablero y diferenciales (150-400)",
   "Tipo de cable según el uso (020-126, RM 175-2008-MEM/DM)",
@@ -74,7 +74,7 @@ const NORMAS = [
   [
     "CNE-U · 150-400 · 070-3000",
     "Tableros en vivienda y salidas por circuito",
-    "Interruptor general en el tablero de cada vivienda, diferencial de 30 mA (por grupos de tres circuitos o por circuito) con su corriente nominal según la Nota de la regla, y máximo 12 salidas por circuito.",
+    "Interruptor general en el tablero de cada vivienda, diferencial de 30 mA (por grupos de tres circuitos o por circuito) con su corriente nominal según la Nota de la regla, y máximo 12 salidas por circuito (el alumbrado, con carga conocida, hasta el 80 % de su protección).",
     "Esquema de protección y distribución de circuitos."
   ],
   [
@@ -212,7 +212,7 @@ const FAQ = [
   ],
   [
     "¿Los interruptores cuentan como salidas?",
-    "No. En el límite de 12 salidas por circuito (Regla 070-3000) se cuentan los focos y los tomacorrientes."
+    "No. En el límite de 12 salidas por circuito (Regla 070-3000(1)) se cuentan los focos y los tomacorrientes. En el alumbrado, como la potencia de cada luminaria es conocida, pueden ser más de 12 mientras la corriente no pase del 80 % del interruptor (Regla 070-3000(3)): Parámetros › Cargas y circuitos."
   ],
   [
     "¿Qué edificaciones puedo calcular?",
