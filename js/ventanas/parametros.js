@@ -29,6 +29,7 @@ const PP_TABS = {
   prot: ["fs-p-prot", "fs-p-dv"],
   pat: ["fs-p-pat", "fs-p-pozo", "fs-p-met"],
   alt: ["fs-p-alt"],
+  lum: ["fs-p-lum"],
   bm: ["fs-p-bm"],
   mat: ["fs-p-mat"]
 };
@@ -38,6 +39,7 @@ const PP_SEC = {
   prot: ["Protección y ΔV", "M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z M9 12l2 2 4-4"],
   pat: ["Tierra y metrado", "M12 3v10M6 13h12M8 16h8M10 19h4"],
   alt: ["Alturas", "M6 3v18M3 6l3-3 3 3M3 18l3 3 3-3M12 8h8M12 12h6M12 16h8"],
+  lum: ["Iluminación", "M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"],
   bm: ["Banco de medidores", "M4 5h7v6H4zM13 5h7v6h-7zM4 13h7v6H4zM13 13h7v6h-7z"],
   mat: ["Materiales", "M4 4h7v7H4zM13 4h7v7h-7zM4 15h16M4 19h11"]
 };
@@ -52,6 +54,8 @@ function parametros(abrir) {
     PP_PEND = null;
     $("ppDlg").hidden = true;
     vwFondo();
+    // Abierta desde el cálculo de iluminación: se vuelve a él
+    if (typeof ilVolver === "function") ilVolver();
   }
 }
 // Texto propio de una etiqueta (sin el de su control)
@@ -70,6 +74,8 @@ function ppNombre(lb) {
 /* Origen de un parámetro según su explicación: la referencia a la norma si la nombra (Regla, Tabla, Art., Norma,
    EM.010, A.120, NTP, IEC), o «Criterio» si es criterio del proyectista */
 function ppOrigen(ay) {
+  // Si la explicación empieza diciendo que es criterio, lo es aunque cite la norma que lo pide (EM.010, Art. 6.5)
+  if (/^criterio/i.test(String(ay || "").trim())) return ["crit", "Criterio"];
   const t = String(ay || ""),
     m = t.match(
       /(Reglas? \d{3}-\d{3,4}(?:\(\d+\))?(?:\([a-z]\))?|Tabla \d+[A-Z]?|EM\.010(?:, Art\. [\d.]+)?|A\.120(?:, Art\. \d+)?|A\.130|NTP [\d.\-]+|IEC [\d\-]+|Norma DGE)/

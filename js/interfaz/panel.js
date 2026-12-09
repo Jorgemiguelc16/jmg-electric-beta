@@ -75,6 +75,7 @@ const FS_PARAM = {
   "fs-p-met": "pat",
   "fs-p-pozo": "pat",
   "fs-p-alt": "alt",
+  "fs-p-lum": "lum",
   "fs-p-bm": "bm",
   "fs-p-mat": "mat"
 };

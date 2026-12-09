@@ -180,6 +180,7 @@ $("editor").addEventListener("click", e => {
   if (a === "muros") return murAbrir();
   if (a === "amb") return ambAbrir();
   if (a === "lux") return luxAbrir();
+  if (a === "ilum") return ilAbrir();
   if (a === "buscar") return buAbrir();
   if (a === "presentar") return edPresentar(true);
   if (a === "atajos") return atjAbrir();

@@ -38,11 +38,14 @@ async function exportar() {
   // Presupuesto: solo si el proyecto tiene precios unitarios (js/resultados/presupuesto.js; una hoja más)
   const PRE = typeof preCalc === "function" ? preCalc(r) : null,
     conPre = !!(PRE && PRE.nP);
+  // Cálculo de iluminación: solo si el diseño tiene ambientes que piden iluminancia (r.ilum; una hoja más)
+  const conIl = !!r.ilum;
   const wsTG = multi ? wb.addWorksheet("TG", { properties: { tabColor: { argb: "FFC62828" } } }) : null,
     wsBM = multi ? wb.addWorksheet("Medidores", { properties: { tabColor: { argb: "FF2F7A4B" } } }) : null,
-    NH = (multi ? 10 : 8) + (conPre ? 1 : 0);
+    NH = (multi ? 10 : 8) + (conPre ? 1 : 0) + (conIl ? 1 : 0);
   const wsT = wb.addWorksheet("Metrado", { properties: { tabColor: { argb: "FF22507C" } } });
   const wsP = conPre ? wb.addWorksheet("Presupuesto", { properties: { tabColor: { argb: "FF9A5A23" } } }) : null;
+  const wsI = conIl ? wb.addWorksheet("Iluminación", { properties: { tabColor: { argb: "FFC77D2E" } } }) : null;
   const wsX = wb.addWorksheet("Anexos", { properties: { tabColor: { argb: "FF5A6775" } } });
   const setup = (ws, orient, widths) => {
     ws.columns = widths.map(w => ({ width: w }));
@@ -212,6 +215,7 @@ async function exportar() {
     wsT,
     wsP,
     PRE,
+    wsI,
     wsX,
     setup,
     cell,
@@ -233,6 +237,7 @@ async function exportar() {
   await excelPlanos(X);
   excelMetrado(X);
   excelPresupuesto(X);
+  excelIluminacion(X);
 
   wb.calcProperties.fullCalcOnLoad = true;
   return await wb.xlsx.writeBuffer();

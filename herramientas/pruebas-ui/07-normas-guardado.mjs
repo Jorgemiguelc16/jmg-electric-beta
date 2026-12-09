@@ -503,6 +503,20 @@ export default ({
     );
     await ev("document.querySelector('[data-ppr=temp]').click(); 1");
     ok(!(await J("'temp' in PP_PEND")), "«Restablecer» vuelve al valor de la plataforma");
+    // Iluminación: sección con sus criterios (EM.010, Art. 6) y los valores por defecto
+    await ev("document.querySelector('[data-ppt=lum]').click(); 1");
+    ok(
+      (await J(
+        "['lumFM','lumHt','lumSup','lumRt','lumRp','lumRs','lumEf','lumHd','lumDa'].every(k => !!document.querySelector('[data-ppc=' + k + ']'))"
+      )) &&
+        (await J(
+          "['lumFM','lumRt','lumEf'].every(k => document.querySelector('[data-ppc=' + k + '] .pp-tag').textContent === 'Criterio')"
+        )) &&
+        (await J(
+          "[DEFV.lumFM, DEFV.lumHt, DEFV.lumRt, DEFV.lumRp, DEFV.lumRs, DEFV.lumEf, DEFV.lumHd, DEFV.lumDa].join()"
+        )) === "0.8,0.85,70,50,20,100,6,365",
+      "sección Iluminación: factor de mantenimiento, plano de trabajo, suposiciones, reflectancias y eficacia, como criterio"
+    );
     await poner("#ppBus", "altura");
     ok(
       /Resultados de «altura»/.test(await ev("$('ppCab').textContent")) &&

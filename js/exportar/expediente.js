@@ -344,6 +344,13 @@ function expediente(r, estilo = "formal", lamsDis = []) {
       ${p.nVar > 1 ? `<dt>Electrodos en paralelo</dt><dd>${mx(`${sb("R", "n")} = ${fr(`${sb("R", "t")} · ${mi("F")}`, mi("n"))} = ${fr(`${fmt(p.Rt, 2)} × ${fmt(p.F, 2)}`, p.nVar)} = <b>${fmt(p.Rn, 2)} Ω</b>`)}<span class="ex-dn">separación ≥ longitud de la varilla</span></dd>` : ""}
       <dt>Verificación</dt><dd>${fmt(p.nVar > 1 ? p.Rn : p.Rt, 2)} Ω ${(p.nVar > 1 ? p.Rn : p.Rt) <= 25 ? "≤" : ">"} 25 Ω (Regla 060-712) ${pill((p.nVar > 1 ? p.Rn : p.Rt) <= 25)}</dd></dl></div>`;
   }
+  // Cálculo de iluminación del diseño (EM.010, Art. 6), si tiene ambientes que piden iluminancia
+  const IL = exIluminacion(r, { tbl, kv, mi, sb, fr, mx, n1, nEc: ne });
+  if (IL) {
+    B += sub("Cálculo de iluminación");
+    B += IL.html;
+    ne = IL.ne;
+  }
   B += sub("Verificaciones normativas");
   B += deCard(cardAlertas(r, ""));
   // Recomendaciones de diseño que el proyectista revisó y aceptó (las pendientes no se imprimen)
@@ -629,7 +636,9 @@ function expediente(r, estilo = "formal", lamsDis = []) {
       "Iluminancia mantenida de diseño por ambiente",
       "Fuente: RNE EM.010, Anexo «Requisitos mínimos de iluminación»; los valores marcados «Criterio» los fija el proyectista."
     );
-    B += `<p class="ex-nota">La iluminancia indicada es el valor mínimo que debe alcanzar el alumbrado de cada ambiente; la verificación con las luminarias elegidas se hace con su fotometría (cálculo de iluminación del fabricante).</p>`;
+    B += r.ilum
+      ? `<p class="ex-nota">La iluminancia indicada es el valor mínimo que debe alcanzar el alumbrado de cada ambiente; su verificación con las luminarias del diseño está en el cálculo de iluminación de la memoria de cálculo.</p>`
+      : `<p class="ex-nota">La iluminancia indicada es el valor mínimo que debe alcanzar el alumbrado de cada ambiente; la verificación con las luminarias elegidas se hace con su fotometría (cálculo de iluminación del fabricante).</p>`;
   } else
     B += `<p>Los niveles de iluminación por ambiente se toman del Anexo de la Norma EM.010 («Requisitos mínimos de iluminación»). Para listarlos aquí, marque los ambientes en el diseño sobre el plano (ventana Ambientes e iluminación).</p>`;
   // C. Protocolo de pruebas para llenar en obra

@@ -354,7 +354,9 @@ function disValido(v) {
                     : {}),
                   ...(Array.isArray(e.ar.p) && e.ar.p.length === 2 && e.ar.p.every(n) ? { p: e.ar.p.slice() } : {}),
                   // Edificio: tipo de departamento del área
-                  ...(Number.isInteger(e.ar.dep) && e.ar.dep >= 0 && e.ar.dep < 100 ? { dep: e.ar.dep } : {})
+                  ...(Number.isInteger(e.ar.dep) && e.ar.dep >= 0 && e.ar.dep < 100 ? { dep: e.ar.dep } : {}),
+                  // Tipo de luminaria elegido para el cálculo de iluminación del ambiente
+                  ...(typeof e.ar.lt === "string" && /^L[0-9]{1,3}$/.test(e.ar.lt) ? { lt: e.ar.lt } : {})
                 }
               }
             : {}),
@@ -440,7 +442,9 @@ function disValido(v) {
           return L.length ? { colCir: Object.fromEntries(L) } : {};
         })()
       : {}),
-    // Catálogo de luminarias del proyecto: tipo (L1, L2…), descripción, potencia, control y si es de emergencia
+    // Catálogo de luminarias del proyecto: tipo (L1, L2…), descripción, potencia, flujo luminoso (lm, de la ficha del
+    // fabricante; sin él, el cálculo de iluminación usa la eficacia de Parámetros), factor de utilización del
+    // fabricante (fu), control y si es de emergencia
     ...(Array.isArray(v.lums) && v.lums.length
       ? {
           lums: v.lums
@@ -450,6 +454,9 @@ function disValido(v) {
               id: x.id,
               n: txt(x.n, 60),
               w: n(x.w) && x.w >= 0 ? Math.min(100000, x.w) : 0,
+              ...(n(x.lm) && x.lm > 0 ? { lm: Math.min(1000000, Math.round(x.lm)) } : {}),
+              // Factor de utilización del fabricante (sin él, la tabla genérica del cálculo de iluminación)
+              ...(n(x.fu) && x.fu >= 0.05 && x.fu <= 1.5 ? { fu: Math.round(x.fu * 100) / 100 } : {}),
               ...(["sensor", "foto", "temp", "dimmer"].includes(x.ctrl) ? { ctrl: x.ctrl } : {}),
               ...(["emer", "senal"].includes(x.emer) ? { emer: x.emer } : {})
             }))

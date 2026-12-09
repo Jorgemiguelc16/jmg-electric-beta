@@ -420,6 +420,29 @@ export default ({
     // Tipos de luminaria
     await ev("lumAbrir(); 1");
     ok((await ev("$('luLista').querySelectorAll('.lu-fila').length")) === 2, "ventana de tipos de luminaria con L1");
+    // Flujo luminoso: sin dato, el estimado con la eficacia de Parámetros; con el de la ficha, ese y se guarda
+    ok(
+      await ev(
+        "(() => { const t = dsD().lums[0], c = $('luLista').querySelector('[data-lu-k=lm]'); return !t.lm && c.placeholder === '≈ ' + Math.round(t.w * PROY.lumEf) && lumFlujo(t).sug; })()"
+      ),
+      "tipo sin flujo: se estima con potencia × eficacia (criterio)"
+    );
+    await poner("#luLista [data-lu-k=lm]", 1800);
+    ok(
+      await ev("dsD().lums[0].lm === 1800 && lumFlujo(dsD().lums[0]).lm === 1800 && !lumFlujo(dsD().lums[0]).sug"),
+      "el flujo de la ficha del fabricante queda en el tipo"
+    );
+    ok(
+      (await J("disValido(JSON.parse(JSON.stringify(dsD()))).lums[0].lm")) === 1800,
+      "el flujo se conserva al abrir el proyecto (validación)"
+    );
+    // Cálculo de iluminación (motor): lee el diseño del editor con los criterios de Parámetros
+    ok(
+      await ev(
+        "(() => { const R = lumCalc({ f: EPL.f, plantas: EPL.plantas, dis: dsD() }, ctx(), lumPar(PROY)); return !!R && Array.isArray(R.areas) && R.par.fm === 0.8 && R.par.hd === 6 && Number.isFinite(R.tot.W); })()"
+      ),
+      "el cálculo de iluminación lee el diseño del editor"
+    );
     await ev("lumCerrar(); 1");
     // Alimentador dibujado: clic en el tablero › Alimentador, y luego en el medidor
     await ev("DS_SEL.clear(); 1");

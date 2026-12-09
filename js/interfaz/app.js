@@ -18,6 +18,7 @@ const NODEFS = {
     "fs-p-pozo",
     "fs-p-met",
     "fs-p-alt",
+    "fs-p-lum",
     "fs-p-bm",
     "fs-p-dat"
   ],

@@ -4,7 +4,7 @@
    cargan en orden desde index.html (ver GUIA-DEL-CODIGO.md). */
 /* ---------- Tipos de luminaria del proyecto: L1, L2… con su descripción, potencia, control y uso ---------- */
 const LU_VW = ventanaMovil(document.querySelector("#lumDlg .vw"), "jmg-electric-luminarias", {
-  w: 880,
+  w: 940,
   h: 420,
   minW: 560,
   minH: 260
@@ -20,6 +20,7 @@ function lumAbrir() {
 function lumCerrar() {
   $("lumDlg").hidden = true;
   vwFondo();
+  if (typeof ilVolver === "function") ilVolver();
 }
 /* Biblioteca de luminarias de uso común hoy, con potencias típicas del mercado (criterio de la plataforma: se
    reemplazan con las de la ficha técnica del fabricante): [descripción, W, control, uso] */
@@ -114,6 +115,13 @@ const LU_BIB = [
   ]
 ];
 let LU_VERBIB = false;
+/* Flujo luminoso (lm) de un tipo: el de la ficha técnica del fabricante (lm) o, si falta, potencia × eficacia de
+   Parámetros (lumEf, criterio del proyectista); «sug» indica que es el estimado */
+function lumFlujo(t) {
+  if (t && t.lm > 0) return { lm: t.lm, sug: false };
+  const ef = lumPar(typeof PROY !== "undefined" ? PROY : null).ef;
+  return { lm: Math.round(((t && t.w) || 0) * ef), sug: true };
+}
 function luBibHTML() {
   const q = ($("luBusca") && $("luBusca").value.trim().toLowerCase()) || "";
   return LU_BIB.map(([g, L]) => {
@@ -141,10 +149,10 @@ function lumRender() {
   $("luBib").hidden = !LU_VERBIB;
   if (LU_VERBIB) $("luBibL").innerHTML = luBibHTML();
   $("luLista").innerHTML = L.length
-    ? `<div class="lu-fila lu-cab"><span>Tipo</span><span>Descripción</span><span>Potencia</span><span>Control</span><span>Uso</span><span>En el plano</span><span></span></div>` +
+    ? `<div class="lu-fila lu-cab"><span>Tipo</span><span>Descripción</span><span>Potencia</span><span title="Flujo luminoso de la ficha técnica del fabricante. Vacío: potencia × eficacia de Parámetros (criterio)">Flujo</span><span title="Factor de utilización del fabricante para el cálculo de iluminación. Vacío: la tabla genérica (criterio)">FU</span><span>Control</span><span>Uso</span><span>En el plano</span><span></span></div>` +
       L.map(
         (t, i) =>
-          `<div class="lu-fila"><b>${t.id}</b><input type="text" data-lu-k="n" data-i="${i}" value="${esc(t.n)}" list="luSug" maxlength="60" placeholder="Descripción: panel LED, dicroico…" aria-label="Descripción del tipo ${t.id}"><span class="tc-u"><input type="number" data-lu-k="w" data-i="${i}" value="${t.w || ""}" min="0" step="1" placeholder="0" aria-label="Potencia del tipo ${t.id}"><em>W</em></span><select data-lu-k="ctrl" data-i="${i}" aria-label="Control">${op(DS_CTRL, t.ctrl)}</select><select data-lu-k="emer" data-i="${i}" aria-label="Uso">${op(DS_EMER, t.emer)}</select><span class="lu-uso">${uso[t.id] || 0} luminaria${uso[t.id] === 1 ? "" : "s"}${sel ? ` · <button type="button" class="linkbtn" data-lu-asig="${i}" title="Pone este tipo a las ${sel} luminarias elegidas">asignar</button>` : ""}</span><button type="button" class="vw-btn" data-lu-x="${i}" title="Quitar el tipo (las luminarias quedan sin tipo)" aria-label="Quitar el tipo ${t.id}">×</button></div>`
+          `<div class="lu-fila"><b>${t.id}</b><input type="text" data-lu-k="n" data-i="${i}" value="${esc(t.n)}" list="luSug" maxlength="60" placeholder="Descripción: panel LED, dicroico…" aria-label="Descripción del tipo ${t.id}"><span class="tc-u"><input type="number" data-lu-k="w" data-i="${i}" value="${t.w || ""}" min="0" step="1" placeholder="0" aria-label="Potencia del tipo ${t.id}"><em>W</em></span><span class="tc-u" title="${t.lm ? "Flujo luminoso de la ficha técnica" : `Sin dato: se estima ${lumFlujo(t).lm} lm con la eficacia de Parámetros (criterio). Escriba el de la ficha del fabricante`}"><input type="number" data-lu-k="lm" data-i="${i}" value="${t.lm || ""}" min="0" step="10" placeholder="≈ ${lumFlujo(t).lm}" aria-label="Flujo luminoso del tipo ${t.id}"><em>lm</em></span><input type="number" data-lu-k="fu" data-i="${i}" value="${t.fu || ""}" min="0.05" max="1.5" step="0.01" placeholder="tabla" title="Factor de utilización de la ficha del fabricante. Vacío: el de la tabla genérica del cálculo de iluminación (criterio)" aria-label="Factor de utilización del tipo ${t.id}"><select data-lu-k="ctrl" data-i="${i}" aria-label="Control">${op(DS_CTRL, t.ctrl)}</select><select data-lu-k="emer" data-i="${i}" aria-label="Uso">${op(DS_EMER, t.emer)}</select><span class="lu-uso">${uso[t.id] || 0} luminaria${uso[t.id] === 1 ? "" : "s"}${sel ? ` · <button type="button" class="linkbtn" data-lu-asig="${i}" title="Pone este tipo a las ${sel} luminarias elegidas">asignar</button>` : ""}</span><button type="button" class="vw-btn" data-lu-x="${i}" title="Quitar el tipo (las luminarias quedan sin tipo)" aria-label="Quitar el tipo ${t.id}">×</button></div>`
       ).join("")
     : '<p class="rev-ok">Aún no hay tipos. Agregue uno por cada luminaria distinta del proyecto: dicroico, panel, gradas, con sensor, emergencia…</p>';
 }
@@ -187,7 +195,11 @@ $("lumDlg").addEventListener("click", e => {
   }
   if (x) {
     const t = D.lums[+x.dataset.luX];
-    D.els.forEach(el => el.lt === t.id && delete el.lt);
+    D.els.forEach(el => {
+      if (el.lt === t.id) delete el.lt;
+      // El ambiente que se calculaba con este tipo vuelve al automático
+      if (el.ar && el.ar.lt === t.id) delete el.ar.lt;
+    });
     D.lums.splice(+x.dataset.luX, 1);
     if (!D.lums.length) delete D.lums;
     edCambio();
@@ -214,9 +226,19 @@ $("lumDlg").addEventListener("change", e => {
     v = c.value;
   if (k === "n") t.n = v.replace(/[<>]/g, "").trim().slice(0, 60);
   else if (k === "w") t.w = Math.max(0, Math.min(100000, parseFloat(v) || 0));
-  else if (v) t[k] = v;
+  else if (k === "lm") {
+    const lm = Math.round(Math.min(1000000, parseFloat(v) || 0));
+    if (lm > 0) t.lm = lm;
+    else delete t.lm;
+  } else if (k === "fu") {
+    const fu = Math.round((parseFloat(v) || 0) * 100) / 100;
+    if (fu >= 0.05 && fu <= 1.5) t.fu = fu;
+    else delete t.fu;
+  } else if (v) t[k] = v;
   else delete t[k];
   edCambio();
+  // El estimado del flujo cambia con la potencia
+  if (k === "w" || k === "lm" || k === "fu") lumRender();
 });
 $("lumDlg").addEventListener("keydown", e => {
   if (e.key === "Escape") {

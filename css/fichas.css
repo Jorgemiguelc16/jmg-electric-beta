@@ -781,6 +781,12 @@ legend .dd-x {
 .pp-c-ctl input {
   width: 130px;
 }
+/* Textos (por ejemplo, las suposiciones del factor de mantenimiento): todo el ancho de la tarjeta */
+.pp-c-ctl input[type="text"] {
+  flex: 1;
+  width: auto;
+  min-width: 0;
+}
 .pp-uni {
   font: 600 11.5px var(--f-body);
   color: var(--dl-ink2);

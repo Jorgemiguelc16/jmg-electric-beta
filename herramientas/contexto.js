@@ -25,6 +25,7 @@ const MOTOR = [
   "js/calculo/calculo-tierra-fases.js",
   "js/calculo/calculo-plano.js",
   "js/calculo/iluminacion.js",
+  "js/calculo/iluminacion-calc.js",
   "js/calculo/calculo-vivienda.js",
   "js/calculo/calculo-edificio.js",
   "js/calculo/verificaciones.js",

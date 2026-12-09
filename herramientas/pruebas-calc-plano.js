@@ -406,6 +406,115 @@ module.exports = function probarPlano(ctx) {
   MV3.PLANO.dis.els.find(e => e.id === "d54").mon = "d50";
   ver("montante desde la caja de paso: sube sin canalización aparte", calc({ ...MV3, calPlano: "1" }).T[0].Ld, 14.1);
 
+  /* Cálculo de iluminación (js/calculo/iluminacion-calc.js), método de los lúmenes, a mano. Techo 2.9 m, plano de
+     trabajo 0.85 m, FM 0.80, reflectancias 70/50/20 %, 100 lm/W, 6 h al día, 365 días.
+     Oficina 6 × 4 m (EM.010 «ofi2», 500 lx): h = 2.05, K = 2·24 / (2.05·20) = 1.1707; FU entre K 1 (0.62) y 1.25
+     (0.68) = 0.66; N = ⌈500·24 / (4000·0.66·0.8)⌉ = ⌈5.68⌉ = 6; con las 6 dibujadas Em = 6·4000·0.66·0.8 / 24 = 528 lx.
+     Estacionamiento 10 × 2 m («est4», 75 lx a nivel del suelo): h = 2.9, K = 40 / (2.9·24) = 0.575 → borde de la
+     tabla, FU 0.47; un downlight de 18 W sin flujo: 1800 lm estimados, Em = 1800·0.47·0.8 / 20 = 33.84 lx (bajo);
+     N = ⌈75·20 / (1800·0.47·0.8)⌉ = 3. La luminaria de emergencia (símbolo o tipo) no cuenta; la del depósito dentro
+     de la oficina cuenta en el depósito, que no tiene tipo de ambiente. */
+  const rc = (x0, y0, x1, y1) => [x0, y0, x1, y0, x1, y1, x0, y1],
+    area = (id, pts, ar) => ({ id, t: "lin", c: true, pts, capa: "E-AREAS", ar: { tp: "tech", n: "", ...ar } }),
+    IL = {
+      capas: [],
+      els: [
+        area("a1", rc(0, 0, 6, 4), { n: "Oficina", amb: "ofi2" }),
+        area("a2", rc(10, 0, 20, 2), { n: "Estacionamiento", amb: "est4" }),
+        area("a3", rc(0.1, 3.4, 0.6, 3.9), { n: "Depósito" }),
+        ...[1, 3, 5].flatMap(x => [1, 3].map(y => sim(`l${x}${y}`, "luz", x, y, { lt: "L1" }))),
+        sim("le", "emer", 2, 2),
+        sim("lx", "luz", 4, 2, { lt: "L3" }),
+        sim("lc", "luz", 0.35, 3.65, { lt: "L1" }),
+        sim("lp", "luz", 15, 1, { lt: "L2" })
+      ],
+      lums: [
+        { id: "L1", n: "Panel LED", w: 40, lm: 4000 },
+        { id: "L2", n: "Downlight LED", w: 18 },
+        { id: "L3", n: "Emergencia", w: 3, emer: "emer" }
+      ]
+    },
+    pIL = vm.runInContext("proyectoDe", ctx)(JSON.parse(JSON.stringify(PROY))),
+    cIL = vm.runInContext("ctx", ctx)(pIL),
+    LP = vm.runInContext("lumPar", ctx)(pIL),
+    lumCalc = vm.runInContext("lumCalc", ctx),
+    RL = lumCalc({ f: 1, plantas: [], dis: IL }, cIL, LP),
+    of = RL.areas.find(a => a.id === "a1"),
+    es = RL.areas.find(a => a.id === "a2"),
+    de = RL.areas.find(a => a.id === "a3");
+  ver("iluminación: parámetros por defecto", RL.par, {
+    fm: 0.8,
+    ht: 0.85,
+    rt: 70,
+    rp: 50,
+    rs: 20,
+    ef: 100,
+    hd: 6,
+    da: 365
+  });
+  ver("oficina: área y perímetro", [of.m2, of.per], [24, 20]);
+  ver("oficina: iluminancia pedida (EM.010)", of.Em, 500);
+  ver("oficina: altura sobre el plano de trabajo", of.h, 2.05);
+  ver("oficina: índice del local", Math.round(of.K * 1e4) / 1e4, 1.1707);
+  ver("oficina: factor de utilización (tabla genérica)", of.fu, 0.66);
+  ver("oficina: luminarias necesarias", of.N, 6);
+  ver("oficina: dibujadas (sin la de emergencia ni la del depósito)", of.n, 6);
+  ver("oficina: iluminancia resultante", Math.round(of.EmR * 100) / 100, 528);
+  ver("oficina: potencia, W/m² y energía al año", [of.W, of.Wm2, Math.round(of.kWh * 10) / 10], [240, 10, 525.6]);
+  ver("oficina: cumple", of.estado, "ok");
+  ver("estacionamiento: plano de trabajo en el piso", [es.suelo, es.h], [true, 2.9]);
+  ver("estacionamiento: borde de la tabla (K < 0.6)", es.fu, 0.47);
+  ver("estacionamiento: flujo estimado del tipo sin lúmenes", [es.lm, es.lmEst, es.est], [1800, true, true]);
+  ver("estacionamiento: resultante y necesarias", [Math.round(es.EmR * 100) / 100, es.N, es.ref], [33.84, 3, "L2"]);
+  ver("estacionamiento: bajo lo pedido", es.estado, "bajo");
+  ver("depósito sin tipo de ambiente: cuenta su luminaria", [de.estado, de.n, de.N], ["sinAmb", 1, null]);
+  ver("iluminación: totales", [RL.tot.n, RL.tot.W, RL.tot.bajo], [8, 298, 1]);
+  ver(
+    "factor de utilización con otras reflectancias (50/30/10)",
+    vm.runInContext("lumFU", ctx)(48 / 41, 50, 30, 10),
+    0.55
+  );
+  // El factor de utilización del fabricante reemplaza a la tabla; el tipo elegido para el ambiente manda
+  const IL2 = JSON.parse(JSON.stringify(IL));
+  IL2.lums[0].fu = 0.5;
+  IL2.els[0].ar.lt = "L2";
+  const of2 = lumCalc({ f: 1, plantas: [], dis: IL2 }, cIL, LP).areas.find(a => a.id === "a1");
+  ver("tipo elegido para el ambiente: L2 con la tabla", [of2.ref, of2.fu, of2.fuFab, of2.N], ["L2", 0.66, false, 13]);
+  ver("FU del fabricante en las luminarias dibujadas", Math.round(of2.EmR * 100) / 100, 400);
+  ver(
+    "validar conserva el FU del tipo y el tipo del ambiente",
+    (() => {
+      const v = vm.runInContext("disValido", ctx)(JSON.parse(JSON.stringify(IL2)));
+      return [v.lums[0].fu, v.els[0].ar.lt];
+    })(),
+    [0.5, "L2"]
+  );
+  // calcular() deja el cálculo de iluminación para la memoria (r.ilum) solo si algún ambiente pide iluminancia, con
+  // los niveles de ESE proyecto (LUX) y sin cambiar el cálculo eléctrico
+  const conIl = calc({ ...PROY, PLANO: { ...PROY.PLANO, dis: IL }, lumSup: "Limpieza anual" }),
+    ofR = conIl.ilum && conIl.ilum.areas.find(a => a.nom === "Oficina");
+  ver(
+    "r.ilum con ambientes: oficina con 6 necesarias",
+    [ofR && ofR.N, conIl.ilum && conIl.ilum.sup],
+    [6, "Limpieza anual"]
+  );
+  ver(
+    "r.ilum: tipos de alumbrado normal (sin el de emergencia)",
+    conIl.ilum.tipos.map(t => [t.id, t.lm, t.lmEst, t.usadas]),
+    [
+      ["L1", 4000, false, 7],
+      ["L2", 1800, true, 1]
+    ]
+  );
+  ver("sin ambientes, sin r.ilum", calc(PROY).ilum, undefined);
+  const conLux = calc({ ...PROY, PLANO: { ...PROY.PLANO, dis: IL }, LUX: { v: { ofi2: 750 }, prop: [] } });
+  ver(
+    "r.ilum usa los niveles del proyecto calculado (750 lx, criterio)",
+    [conLux.ilum.areas.find(a => a.nom === "Oficina").Em, vm.runInContext("ambTipo('ofi2').lux", ctx)],
+    [750, 500]
+  );
+  ver("el cálculo eléctrico no cambia con el diseño de iluminación", conIl.circ.length, r0.circ.length);
+
   const s = ((Date.now() - t0) / 1000).toFixed(2);
   if (fallas.length) {
     console.log("✘ Cálculo con el diseño:");

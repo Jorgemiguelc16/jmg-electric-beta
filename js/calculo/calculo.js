@@ -143,6 +143,27 @@ function calcular(p) {
     /* Equipos adicionales y gabinete elegidos en la ficha de cada tablero (TEQ del modo): no intervienen en el
        cálculo, pero el metrado y los planos los leen de aquí, para que el resultado dependa solo del proyecto */
     r.teq = JSON.parse(JSON.stringify((p.TEQ || {})[p.MODE] || {}));
+    /* Cálculo de iluminación del diseño (js/calculo/iluminacion-calc.js), para la memoria: solo si el diseño tiene
+       ambientes que piden iluminancia. Es informativo: no cambia el cálculo eléctrico */
+    let il = null;
+    if (p.PLANO && p.PLANO.dis && typeof lumCalc === "function") {
+      // Con los niveles de iluminación de este proyecto (LUX), no los del abierto
+      const LUX0 = LUX;
+      if (p.LUX) LUX = luxValido(p.LUX);
+      try {
+        il = lumCalc(p.PLANO, c, lumPar(p));
+      } finally {
+        LUX = LUX0;
+      }
+    }
+    if (il && il.areas.some(a => a.Em != null))
+      r.ilum = {
+        ...il,
+        sup: String(p.lumSup || "")
+          .replace(/[<>]/g, "")
+          .trim()
+          .slice(0, 200)
+      };
     return r;
   } finally {
     P = P0;

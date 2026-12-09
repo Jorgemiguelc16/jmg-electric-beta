@@ -102,7 +102,17 @@ const KEYS = [
   "esqPisos",
   "Ltd1",
   "calPlano",
-  "hEnt"
+  "hEnt",
+  // Cálculo de iluminación (criterio del proyectista, EM.010 Art. 6)
+  "lumFM",
+  "lumHt",
+  "lumSup",
+  "lumRt",
+  "lumRp",
+  "lumRs",
+  "lumEf",
+  "lumHd",
+  "lumDa"
 ];
 const SKEY = BETA ? "jmg-electric-beta-v1" : "jmg-electric-v1",
   DEFV = {};
@@ -201,7 +211,9 @@ function proyectoDe(o) {
       ACEP: n.ACEP,
       TEQ: n.TEQ,
       SECF: n.SECF,
-      PLANO: n.PLANO
+      PLANO: n.PLANO,
+      // Niveles de iluminación del proyecto: el cálculo de iluminación (r.ilum) usa los suyos, no los del abierto
+      LUX: n.LUX
     };
   KEYS.forEach(k => (p[k] = n.campos[k] !== undefined ? n.campos[k] : String(DEFV[k] ?? "")));
   LISTAS_PROY.forEach(k => (p[k] = n.listas[k] || []));

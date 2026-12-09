@@ -267,6 +267,112 @@ export default ({
     );
   });
 
+  prueba(
+    "Cálculo de iluminación: pestaña por ambiente, tipo de luminaria del ambiente, FU del fabricante y aviso en la revisión",
+    async ok => {
+      await ejemplo("uni");
+      await abrirPlano();
+      await ev("document.body.classList.remove('sin-acceso'); $('acceso').hidden = true; 1");
+      // Oficina de 6 × 4 m (EM.010 «ofi2», 500 lx) con 3 paneles de 4000 lm
+      const R = await J(`(() => {
+    const X = ${OX}, Y = ${OY}, u = 1 / EPL.f, D = dsD();
+    D.lums = [{ id: "L1", n: "Panel LED", w: 40, lm: 4000 }, { id: "L2", n: "Downlight LED", w: 18, lm: 1800 }];
+    const a = dsAgregar({ t: "lin", c: true, capa: "E-AREAS", pts: [X, Y, X + 6 * u, Y, X + 6 * u, Y + 4 * u, X, Y + 4 * u], ar: { tp: "tech", n: "Oficina prueba", amb: "ofi2" } });
+    [1, 3, 5].forEach(x => dsAgregar({ t: "sim", k: "luz", x: X + x * u, y: Y + u, r: 0, capa: "E-ALUMBRADO", lt: "L1" }));
+    edCambio();
+    return { a: a.id };
+  })()`);
+      const area = `ilCalc().areas.find(a => a.id === ${JSON.stringify(R.a)})`;
+      await clic('#editor [data-pl="ilum"]');
+      ok(
+        !(await J("$('ambDlg').hidden || $('amPaneCal').hidden")) && (await J("AM_TAB")) === "cal",
+        "la cinta abre la pestaña Cálculo de iluminación"
+      );
+      const A = await J(area),
+        fila = () => ev(`$('ilLista').querySelector('[data-il-lt="${R.a}"]').closest('.il-fila').textContent`);
+      ok(
+        A.Em === 500 && A.n === 3 && A.estado === "bajo" && A.N > 3 && A.ref === "L1",
+        `oficina con 3 paneles: pide 500 lx, faltan luminarias (${A.N} necesarias, ${Math.round(A.EmR)} lx)`
+      );
+      const f1 = await fila();
+      ok(/Bajo lo pedido/.test(f1) && new RegExp(`faltan ${A.N - 3}`).test(f1), "la fila dice cuántas faltan");
+      ok(
+        await J("dsVerificar().some(o => o.nivel === 'aviso' && /menos iluminancia que la pedida/.test(o.t))"),
+        "la revisión avisa del ambiente con menos iluminancia que la pedida"
+      );
+      // Tipo de luminaria del ambiente: con el downlight hacen falta más
+      await poner(`#ilLista [data-il-lt="${R.a}"]`, "L2");
+      const B = await J(area);
+      ok(
+        B.ref === "L2" && B.N > A.N && (await J(`dsD().els.find(e => e.id === ${JSON.stringify(R.a)}).ar.lt`)) === "L2",
+        "el tipo elegido para el ambiente se guarda y da otra cantidad"
+      );
+      // FU del fabricante en la ventana de tipos; al cerrarla se vuelve a la pestaña
+      await clic('#amPaneCal [data-il="lum"]');
+      ok(!(await J("$('lumDlg').hidden")) && (await J("$('ambDlg').hidden")), "«Tipos de luminaria» abre su ventana");
+      await poner("#luLista [data-lu-k=fu]", "0.9");
+      ok((await J("dsD().lums[0].fu")) === 0.9, "el FU del fabricante queda en el tipo");
+      await ev("lumCerrar(); 1");
+      ok(
+        !(await J("$('ambDlg').hidden")) && (await J("AM_TAB")) === "cal",
+        "al cerrar Tipos de luminaria se vuelve al cálculo"
+      );
+      await poner(`#ilLista [data-il-lt="${R.a}"]`, "");
+      const C = await J(area);
+      ok(C.fuFab && C.fu === 0.9 && C.N < A.N, `con el FU del fabricante (0.9) hacen falta menos (${C.N})`);
+      // Con las que faltan, cumple y el aviso se va
+      await J(`(() => {
+    const X = ${OX}, Y = ${OY}, u = 1 / EPL.f;
+    for (let i = 0; i < ${A.N}; i++) dsAgregar({ t: "sim", k: "luz", x: X + (0.5 + (i % 5)) * u, y: Y + 3 * u, r: 0, capa: "E-ALUMBRADO", lt: "L1" });
+    edCambio();
+    return 1;
+  })()`);
+      await ev("ambRender(); 1");
+      ok(
+        (await J(area)).estado === "ok" && /Cumple/.test(await fila()),
+        "con las luminarias necesarias, el ambiente cumple"
+      );
+      ok(
+        !(await J("dsVerificar().some(o => /menos iluminancia que la pedida/.test(o.t))")),
+        "sin el aviso en la revisión"
+      );
+      ok(/kWh al año/.test(await ev("$('ilLista').textContent")), "el total muestra la energía al año");
+      // Memoria: el resultado lleva el cálculo de iluminación (r.ilum) y el Excel y el expediente lo muestran
+      const M = JSON.parse(
+        await ev(`(async () => {
+    const L0 = LAST, p = estado();
+    p.PLANO = EPL;
+    LAST = calcular(p);
+    try {
+      const wb = new ExcelJS.Workbook();
+      await wb.xlsx.load(await exportar());
+      const ws = wb.getWorksheet("Iluminación"), fx = [];
+      ws.eachRow(rw => rw.eachCell(c => c.formula && fx.push(c.formula)));
+      const hojas = wb.worksheets.map(w => w.name),
+        ex = expediente(LAST, "formal", []);
+      return JSON.stringify({ ilum: !!LAST.ilum, hojas, fx: fx.join(" "), anexos: hojas.indexOf("Anexos") - hojas.indexOf("Iluminación"), ex: /Cálculo de iluminación/.test(ex) && /Reporte de consumo energético/.test(ex) && /Limpieza|Ambiente limpio/.test(ex) });
+    } finally {
+      LAST = L0;
+    }
+  })()`)
+      );
+      ok(
+        M.ilum && M.hojas.includes("Iluminación") && M.anexos === 1,
+        "el Excel lleva la hoja Iluminación antes de Anexos"
+      );
+      ok(
+        /ROUNDUP\(/.test(M.fx) && /\*\$E\$\d+\*\$E\$\d+\/1000/.test(M.fx),
+        "la hoja calcula con fórmulas: luminarias necesarias y energía con las horas y los días"
+      );
+      ok(M.ex, "el expediente lleva el cálculo de iluminación, sus suposiciones y el reporte de energía");
+      await ev("ambCerrar(); 1");
+      await clic('[data-ed="cancelar"]');
+      await ev(
+        "document.querySelector('.welcome:not([hidden]) .vw-btn.def, .welcome:not([hidden]) .btn:not(.sec)')?.click(); 1"
+      );
+    }
+  );
+
   prueba("Editor de diseño: la tubería llega justo al dibujo de cada artefacto (sin espacio)", async ok => {
     await ejemplo("uni");
     await abrirPlano();

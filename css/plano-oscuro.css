@@ -22,7 +22,8 @@
 :root[data-theme="dark"] .ds-amb,
 :root[data-theme="dark"] .si-cuerpo,
 :root[data-theme="dark"] .ca-t input[type="text"]:focus,
-:root[data-theme="dark"] .lx-cab {
+:root[data-theme="dark"] .lx-cab,
+:root[data-theme="dark"] .il-cab {
   background: var(--dl-cell);
   color: var(--dl-ink);
 }
@@ -103,6 +104,7 @@
 :root[data-theme="dark"] .dc-t .ok,
 :root[data-theme="dark"] .dc-o.ok,
 :root[data-theme="dark"] .lx-est,
+:root[data-theme="dark"] .il-ok .il-est,
 :root[data-theme="dark"] .lx-uso,
 :root[data-theme="dark"] .rb-paso.ok small,
 :root[data-theme="dark"] .rev-dato .ok,
@@ -114,6 +116,10 @@
 :root[data-theme="dark"] .dc-t .bad,
 :root[data-theme="dark"] .ds-aviso.seg,
 :root[data-theme="dark"] .lux-bajo,
+:root[data-theme="dark"] .il-bajo .il-est,
+:root[data-theme="dark"] .il-bajo .il-res,
+:root[data-theme="dark"] .il-sinLum .il-est,
+:root[data-theme="dark"] .il-fila .am-n .il-falta,
 :root[data-theme="dark"] .rev-dato.pend,
 :root[data-theme="dark"] #edVivoE .bad {
   color: #f08a80;

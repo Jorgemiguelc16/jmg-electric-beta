@@ -135,6 +135,38 @@ function dpVerifNorma(add) {
         })
         .join("; ") + ". Cámbielo en «Niveles de iluminación» o justifíquelo en la memoria."
     );
+  /* Cálculo de iluminación (método de los lúmenes, EM.010 Art. 6): ambientes cuyas luminarias dibujadas no dan la
+     iluminancia que pide su tipo (aviso) y ambientes que la piden sin luminarias dibujadas (información) */
+  const IL = lumCalc({ f: EPL.f, plantas: EPL.plantas, dis: D }, ctx(estado()), lumPar(PROY)),
+    ilBajo = IL ? IL.areas.filter(a => a.estado === "bajo") : [],
+    ilSin = IL ? IL.areas.filter(a => a.estado === "sinLum") : [],
+    ilNom = a => a.nom || a.tipo || "Ambiente";
+  if (ilBajo.length)
+    add(
+      "aviso",
+      `${ilBajo.length} ambiente${ilBajo.length > 1 ? "s" : ""} con menos iluminancia que la pedida (cálculo de iluminación)`,
+      ilBajo.flatMap(a => [a.id, ...a.ids]),
+      ilBajo
+        .slice(0, 6)
+        .map(
+          a =>
+            `${ilNom(a)}: ${fmt(a.EmR, 0)} lx de ${fmt(a.Em, 0)} lx con ${a.n} luminaria${a.n > 1 ? "s" : ""}${a.N ? `; hacen falta ${a.N}` : ""}`
+        )
+        .join("; ") +
+        ". Agregue luminarias o use otras de más flujo (Ambientes e iluminación › Cálculo de iluminación; EM.010, Art. 6)."
+    );
+  if (ilSin.length)
+    add(
+      "info",
+      `${ilSin.length} ambiente${ilSin.length > 1 ? "s" : ""} sin luminarias dibujadas`,
+      ilSin.map(a => a.id),
+      ilSin
+        .slice(0, 6)
+        .map(
+          a => `${ilNom(a)}: pide ${fmt(a.Em, 0)} lx${a.N ? `, hacen falta ${a.N} luminaria${a.N > 1 ? "s" : ""}` : ""}`
+        )
+        .join("; ") + ". El número sale del cálculo de iluminación (Ambientes e iluminación)."
+    );
   const lugar = new Map(sims.map(e => [e.id, ambDe(e.x, e.y)])),
     duchas = dpDuchas(),
     // Duchas o tinas de un ambiente: las que tienen su centro adentro

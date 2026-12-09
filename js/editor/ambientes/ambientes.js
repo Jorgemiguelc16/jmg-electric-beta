@@ -216,8 +216,9 @@ const AM_TP = {
   aulas: "Aulas o alta int.",
   no: "No se cuenta"
 };
-/* Ventana «Ambientes e iluminación»: una sola ventana con dos pestañas, «Ambientes del diseño» (aquí) y «Niveles de
-   iluminación» (js/editor/ambientes/iluminacion-ventana.js), que también elige el tipo de un ambiente */
+/* Ventana «Ambientes e iluminación»: una sola ventana con tres pestañas, «Ambientes del diseño» (aquí), «Niveles de
+   iluminación» (js/editor/ambientes/iluminacion-ventana.js), que también elige el tipo de un ambiente, y «Cálculo de
+   iluminación» (js/editor/ambientes/iluminacion-calculo.js) */
 const AM_VW = ventanaMovil(document.querySelector("#ambDlg .vw"), "jmg-electric-ambientes", {
   w: 1100,
   h: 620,
@@ -226,11 +227,12 @@ const AM_VW = ventanaMovil(document.querySelector("#ambDlg .vw"), "jmg-electric-
 });
 let AM_PL = -1,
   AM_RES = null,
-  // Pestaña a la vista: «amb» (ambientes del diseño) o «lux» (niveles de iluminación)
+  // Pestaña a la vista: «amb» (ambientes del diseño), «lux» (niveles de iluminación) o «cal» (cálculo de iluminación)
   AM_TAB = "amb";
 const AM_PIE = {
   amb: "El tipo se reconoce por el nombre escrito en el plano (criterio): confírmelo o cámbielo con su botón. Iluminancia: Norma EM.010, Anexo, o la del proyecto. Reglas: CNE-Utilización, Reglas 150-700 a 150-708 y Sección 170.",
-  lux: "Iluminancia mantenida mínima Em de la Norma EM.010 (2019), Anexo (la Sección 4, Industria, aún no está). Distinta de la norma: criterio del proyectista; menor que el mínimo: se avisa en la revisión."
+  lux: "Iluminancia mantenida mínima Em de la Norma EM.010 (2019), Anexo (la Sección 4, Industria, aún no está). Distinta de la norma: criterio del proyectista; menor que el mínimo: se avisa en la revisión.",
+  cal: "Método de los lúmenes: N = Em·A / (Φ·FU·FM). Iluminancia pedida: EM.010, Anexo, o la del proyecto. Factor de mantenimiento, reflectancias y horas de uso: criterio del proyectista (Parámetros › Iluminación)."
 };
 const amHayPlano = () => !!(EPL && PL_MOD);
 // Abre la ventana en una pestaña
@@ -249,6 +251,7 @@ function amVentana(tab) {
 function amTabs() {
   $("amPaneAmb").hidden = AM_TAB !== "amb";
   $("amPaneLux").hidden = AM_TAB !== "lux";
+  $("amPaneCal").hidden = AM_TAB !== "cal";
   document.querySelectorAll("#ambDlg [data-am-tab]").forEach(b => {
     b.classList.toggle("on", b.dataset.amTab === AM_TAB);
     b.setAttribute("aria-selected", b.dataset.amTab === AM_TAB);
@@ -260,6 +263,7 @@ function amTabs() {
   $("amPie").textContent = AM_PIE[AM_TAB];
   $("amPie").title = AM_PIE[AM_TAB];
   if (AM_TAB === "amb") ambRender();
+  else if (AM_TAB === "cal") ilRender();
   else luxRender();
 }
 function ambAbrir() {
@@ -273,7 +277,10 @@ function ambCerrar() {
   vwFondo();
 }
 function ambRender() {
-  if ($("ambDlg").hidden || AM_TAB !== "amb") return;
+  if ($("ambDlg").hidden) return;
+  // Lo que cambia los ambientes cambia también el cálculo de iluminación
+  if (AM_TAB === "cal") return ilRender();
+  if (AM_TAB !== "amb") return;
   // Sin plano (ventana abierta desde Parámetros): los ambientes se marcan en el editor
   if (!amHayPlano()) {
     $("amLista").innerHTML =

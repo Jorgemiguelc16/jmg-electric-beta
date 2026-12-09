@@ -357,6 +357,24 @@ const HLP = {
   bmFilas: "Filas de cajas de medidores. Cada fila tiene un largo D = número de conexiones × ancho de caja.",
   bmDist: "Distancia mínima de la cajuela a las instalaciones de gas, agua y desagüe, según la concesionaria.",
   hTecho: "Altura del piso terminado (NPT) al fondo de la losa, según la arquitectura. Ahí va el centro de luz.",
+  lumFM:
+    "Criterio del proyectista (valor usual 0.80, ambiente limpio). Relación entre la iluminancia mantenida y la inicial: considera la suciedad de las luminarias y del ambiente y la depreciación de las lámparas. La EM.010 (Art. 6.5) pide que el proyectista lo establezca y anote sus suposiciones.",
+  lumHt:
+    "Criterio del proyectista (valor usual 0.85 m, altura de una mesa o escritorio). Superficie donde se calcula la iluminancia; la altura útil de la luminaria es el techo menos este valor.",
+  lumSup:
+    "Criterio del proyectista: las suposiciones con las que se fijó el factor de mantenimiento (limpieza, reemplazo de lámparas). Se escriben en la memoria de cálculo, como pide la EM.010 (Art. 6.5).",
+  lumRt:
+    "Criterio del proyectista (valor usual 70 %, techo claro). Parte de la luz que refleja el techo; da el factor de utilización.",
+  lumRp:
+    "Criterio del proyectista (valor usual 50 %, paredes claras). Parte de la luz que reflejan las paredes; da el factor de utilización.",
+  lumRs:
+    "Criterio del proyectista (valor usual 20 %, piso oscuro). Parte de la luz que refleja el piso; da el factor de utilización.",
+  lumEf:
+    "Criterio del proyectista (valor usual 100 lm/W en LED). Solo para los tipos de luminaria sin su flujo luminoso: flujo = potencia × eficacia. Reemplácelo por el flujo de la ficha técnica del fabricante en la ventana Tipos de luminaria.",
+  lumHd:
+    "Criterio del proyectista (6 h por defecto). Horas al día que se usa el alumbrado; con los días al año da el consumo de energía de la iluminación, que la EM.010 (Art. 6.8) pide en la memoria.",
+  lumDa:
+    "Criterio del proyectista (365 días por defecto; en oficinas o colegios, los días laborables). Días al año que se usa el alumbrado, para el consumo de energía.",
   hEnt: "Altura de piso terminado a piso terminado (techo más la losa). Con el diseño, cada montante suma esta altura por cada piso que atraviesa (criterio).",
   calPlano:
     "Con el diseño, los tableros dibujados en el plano dan sus circuitos, la carga conectada y la longitud hasta la salida más alejada (Regla 050-102); las áreas, las cargas especiales y los alimentadores también salen del plano. Los tableros que no están dibujados se calculan con los datos escritos.",
