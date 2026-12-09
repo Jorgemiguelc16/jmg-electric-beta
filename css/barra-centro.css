@@ -1114,3 +1114,95 @@ fieldset.resalta {
   width: 100%;
   height: auto;
 }
+
+/* El Inicio llena el alto de la pantalla (sin franja vacía sobre el pie): la página es una columna que llega al borde
+   de abajo, las tres columnas se estiran hasta el pie, las filas de Mis proyectos se reparten el alto que sobra (hasta
+   un tope, para que dos o tres proyectos no queden enormes) y la vista previa y los accesos ocupan su columna */
+.jbody .wrap:has(> #tab-inicio:not([hidden])) {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  min-height: calc(100vh / var(--zsite, 1) - 52px);
+}
+.jbody .wrap > #tab-inicio:not([hidden]) {
+  flex: 1;
+  width: 100%;
+  grid-template-rows: auto auto minmax(0, 1fr);
+}
+.jbody .wrap:has(> #tab-inicio:not([hidden])) > .pie {
+  width: 100%;
+  max-width: 1200px;
+}
+#tab-inicio .c-grid {
+  align-items: stretch;
+}
+#tab-inicio .c-col > section {
+  display: flex;
+  flex-direction: column;
+}
+#tab-inicio .c-col:has(> section + section) {
+  grid-template-rows: auto minmax(0, 1fr);
+}
+#tab-inicio .c-proys,
+#tab-inicio .c-vista {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+#tab-inicio .c-proys:has(.c-vacio) {
+  display: block;
+}
+#tab-inicio .c-lista {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+#tab-inicio .c-it {
+  flex: 1 0 auto;
+  max-height: 86px;
+}
+#tab-inicio .c-pie {
+  margin-top: auto;
+}
+#tab-inicio .c-vact {
+  margin-top: auto;
+  padding-top: 8px;
+}
+/* La imagen o el unifilar de la vista previa toman el alto que sobra en la columna */
+#tab-inicio .c-vimg,
+#tab-inicio .c-vuni {
+  flex: 1 1 0;
+}
+#tab-inicio .c-vimg {
+  min-height: 146px;
+}
+#tab-inicio .c-vimg img {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  aspect-ratio: auto;
+}
+#tab-inicio .c-vimg img[alt=""] {
+  object-fit: cover;
+}
+#tab-inicio .c-vuni {
+  display: flex;
+  align-items: center;
+}
+/* Un poco más grande: filas, miniaturas y textos de la lista */
+#tab-inicio .c-it {
+  grid-template-columns: 72px minmax(0, 1fr) auto auto;
+  padding: 7px 12px;
+}
+#tab-inicio .c-it img {
+  width: 72px;
+  height: 44px;
+}
+#tab-inicio .c-nm b,
+#tab-inicio .c-md {
+  font-size: 13.5px;
+}
+#tab-inicio .c-nm small {
+  font-size: 11.5px;
+  margin-top: 2px;
+}
