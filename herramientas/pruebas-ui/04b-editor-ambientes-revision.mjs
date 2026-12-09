@@ -499,6 +499,119 @@ export default ({
     );
   });
 
+  prueba("Colocar tomacorrientes: reglas del CNE 150-702, puertas, vista previa y deshacer", async ok => {
+    await ejemplo("uni");
+    await abrirPlano();
+    await ev("document.body.classList.remove('sin-acceso'); $('acceso').hidden = true; 1");
+    // Las reglas, en metros (f = 1), sobre ambientes rectangulares
+    const T = await J(`(() => {
+    const r = (w, h) => [0, 0, w, 0, w, h, 0, h],
+      t = (pts, amb, pu = [], m2 = 0) => ctTomas(pts, CT_REGLA[amb], pu, 1, 0, m2),
+      // Dormitorio 4 × 4.5 con la puerta (hoja de 0.9 m) en la esquina de abajo a la izquierda
+      pu = [{ x: 0.1, y: 0, r: 0.9 }],
+      d = t(r(4, 4.5), "dorm", pu),
+      lejos = d.pos.every(p => Math.hypot(p.x - 0.1, p.y) >= 0.9 + 0.15 - 1e-6),
+      pegados = d.pos.every(p => Math.min(Math.abs(p.x), Math.abs(p.x - 4), Math.abs(p.y), Math.abs(p.y - 4.5)) < 1e-6),
+      dentro = d.pos.every(p => plDentro(p.x + p.nx * 0.1, p.y + p.ny * 0.1, r(4, 4.5)));
+    return {
+      dorm: [d.pos.length, +d.util.toFixed(2), +d.hueco.toFixed(2), lejos, pegados, dentro],
+      sinPuerta: t(r(4, 4.5), "dorm").pos.length,
+      coc: t(r(4, 3), "coc").pos.length,
+      gar: t(r(6, 5), "gar", [], 30).pos.length,
+      pas: t(r(10, 1.2), "pas").pos.length,
+      bano: t(r(2, 1.5), "bano").pos.length,
+      arm: t(r(2, 1), "arm").pos.length,
+      corto: t([0, 0, 0.8, 0, 0.8, 0.8, 0, 0.8], "bano", [{ x: 0.4, y: 0, r: 0.7 }]).pos.length
+    };
+  })()`);
+    ok(
+      T.dorm[0] === 4 && T.dorm[1] === 14.8 && T.dorm[2] <= 2 && T.dorm[3] && T.dorm[4] && T.dorm[5],
+      `dormitorio 4 × 4.5 con puerta: 4 en 14.80 m de pared útil (sin 1.15 m abajo y 1.05 m a la izquierda), ningún punto a más de 2 m (${T.dorm[2]}), lejos de la puerta, pegados al muro y mirando adentro`
+    );
+    ok(T.sinPuerta === 5, `sin puerta, todo el contorno (17 m): 5 (${T.sinPuerta})`);
+    ok(T.coc === 4, `cocina 4 × 3: 3 en el mostrador (cada 1.80 m) y 1 del refrigerador (${T.coc})`);
+    ok(T.gar === 2 && T.pas === 2, `garaje de 30 m²: 2 espacios (${T.gar}); pasadizo de 10 m: 2 (${T.pas})`);
+    ok(T.bano === 1 && T.arm === 0 && T.corto === 0, "baño: 1; clóset: ninguno; sin pared de 0.90 m: ninguno");
+    ok(
+      (await J("ctReglaTxt({ ...CT_PUBLICO })")) === "1 cada 10 m" &&
+        (await J(
+          "(() => { const m = MODE; MODE = 'multi'; const r = ctRegla({ amb: 'pas' }).r; MODE = m; return r; })()"
+        )) === "150-700(12)",
+      "pasadizo de uso público de un edificio: uno doble cada 10 m, 150-700(12)"
+    );
+    // En el plano: un dormitorio sin tomacorrientes, una sala con uno, una terraza y una oficina (no es vivienda)
+    await J(`(() => {
+    const X = ${OX}, Y = ${OY}, u = 1 / EPL.f, rc = (x0, y0, w, h, n, amb) => dsAgregar({ t: "lin", c: true, capa: "E-AREAS", pts: [X + x0 * u, Y + y0 * u, X + (x0 + w) * u, Y + y0 * u, X + (x0 + w) * u, Y + (y0 + h) * u, X + x0 * u, Y + (y0 + h) * u], ar: { tp: "tech", n, amb } });
+    rc(0, 0, 4, 4.5, "Dorm auto", "dorm");
+    rc(5, 0, 4, 3, "Sala auto", "sala");
+    rc(10, 0, 3, 2, "Terraza auto", "terr");
+    rc(14, 0, 4, 4, "Oficina auto", "ofi2");
+    dsAgregar({ t: "sim", k: "toma", x: X + 5 * u, y: Y + 1.5 * u, r: 0, capa: "E-TOMACORRIENTES" });
+    edCambio();
+    return 1;
+  })()`);
+    await esperar(700);
+    const nTo = "dsD().els.filter(ctEsToma).length",
+      fila = nom => `ctPropuesta().find(x => x.nom === ${JSON.stringify(nom)})`;
+    await ev("ambAbrir(); 1");
+    await clic('#ambDlg [data-am="tomas"]');
+    ok(
+      !(await J("$('ctDlg').hidden")) && (await J("$('ambDlg').hidden")),
+      "«Colocar tomacorrientes» abre su ventana desde Ambientes"
+    );
+    const F = await J(
+      "[...document.querySelectorAll('#ctLista .ct-fila')].slice(1).map(f => [f.querySelector('[data-ct-si]').checked, f.textContent])"
+    );
+    const fx = n => F.find(f => f[1].includes(n)) || [false, ""];
+    ok(
+      fx("Dorm auto")[0] && /150-702\(3\)/.test(fx("Dorm auto")[1]),
+      "el dormitorio viene marcado con su regla 150-702(3)"
+    );
+    ok(!fx("Sala auto")[0] && /ya tiene 1/.test(fx("Sala auto")[1]), "la sala que ya tiene uno no se toca");
+    ok(
+      fx("Terraza auto")[0] && (await J(`${fila("Terraza auto")}.k`)) === "tomaPA",
+      "la terraza lleva el tomacorriente a prueba de agua (150-702(4))"
+    );
+    ok(!fx("Oficina auto")[0] && /no es de vivienda/.test(fx("Oficina auto")[1]), "la oficina queda a criterio");
+    // Vista previa; N vuelve a la ventana
+    await clic('#ctDlg [data-ct="ver"]');
+    const n = await J("CT_VER.reduce((s, x) => s + x.n, 0)");
+    ok(
+      (await J("$('ctDlg').hidden")) &&
+        new RegExp(`¿Colocar ${n} tomacorrientes`).test(await ev("$('plCmdL').textContent")),
+      "la vista previa pregunta en la línea de comandos"
+    );
+    await ev("ctPedido('N'); 1");
+    ok(!(await J("$('ctDlg').hidden")) && (await J(nTo)) === 1, "con N vuelve a la ventana sin colocar nada");
+    // Colocar y volver a Ambientes; Ctrl+Z quita todo
+    await clic('#ctDlg [data-ct="colocar"]');
+    ok((await J(nTo)) === 1 + n && n >= 6, `colocados ${n} tomacorrientes`);
+    ok(
+      (await J("$('ctDlg').hidden")) && !(await J("$('ambDlg').hidden")) && (await J("AM_TAB")) === "amb",
+      "al colocar se vuelve a Ambientes"
+    );
+    ok(
+      (await J("dsD().els.filter(e => e.k === 'tomaPA').length")) === 1 &&
+        (await J(`${fila("Dorm auto")}.ids.length`)) === (await J(`${fila("Dorm auto")}.n`)),
+      "el dormitorio quedó con los suyos y la terraza con 1 a prueba de agua"
+    );
+    await ev("edHist(-1); 1");
+    ok((await J(nTo)) === 1, "deshacer quita todos los colocados");
+    // «Todos» reemplaza el de la sala
+    await ev("ambCerrar(); ctAbrir(); $('ctModo').value = 'todos'; ctRender(); 1");
+    const sa = await J(`${fila("Sala auto")}.n`);
+    await clic('#ctDlg [data-ct="colocar"]');
+    ok(
+      (await J(`${fila("Sala auto")}.ids.length`)) === sa && sa >= 3,
+      `«Todos» reemplaza el tomacorriente de la sala por los que pide la regla (${sa})`
+    );
+    await ev("$('ctModo').value = 'sin'; ambCerrar(); 1");
+    await clic('[data-ed="cancelar"]');
+    await ev(
+      "document.querySelector('.welcome:not([hidden]) .vw-btn.def, .welcome:not([hidden]) .btn:not(.sec)')?.click(); 1"
+    );
+  });
+
   prueba("Editor de diseño: la tubería llega justo al dibujo de cada artefacto (sin espacio)", async ok => {
     await ejemplo("uni");
     await abrirPlano();

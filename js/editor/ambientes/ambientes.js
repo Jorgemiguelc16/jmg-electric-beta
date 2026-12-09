@@ -388,6 +388,11 @@ $("ambDlg").addEventListener("click", e => {
   if (b && b.dataset.am === "cerrar") return ambCerrar();
   if (b && b.dataset.am === "max") return AM_VW.maximizar();
   if (b && b.dataset.am === "detectar") return ambDetectar();
+  if (b && b.dataset.am === "tomas") {
+    ambCerrar();
+    CT_VOLVER = true;
+    return ctAbrir();
+  }
   const tb = e.target.closest("[data-am-tab]");
   if (tb) {
     // Otra pestaña: se deja de elegir el tipo

@@ -140,15 +140,18 @@ function dsAlinear(k, q) {
     vy = (s.b[0] - s.a[0]) / L;
     d = 1;
   }
-  // n: del símbolo hacia el muro; el lado del símbolo que se apoya mira en esa dirección
+  return { ...dsApoyar(k, s.p, vx / d, vy / d), seg: s };
+}
+/* Símbolo de pared k apoyado en el punto p del muro: (nx, ny), unitario, va del símbolo hacia el muro; el lado del
+   símbolo que se apoya mira en esa dirección. Devuelve { x, y, r } (r en grados) */
+function dsApoyar(k, p, nx, ny) {
+  const c = DS_CAT[k];
   dsPrims(k);
-  const nx = vx / d,
-    ny = vy / d,
-    b = DS_BB[k],
+  const b = DS_BB[k],
     u = dsUk(k),
     // Lado del símbolo que mira al muro: izquierdo, de abajo o de arriba (unidades del símbolo, y hacia abajo)
     th = c.m === "izq" ? Math.atan2(-ny, -nx) : c.m === "arriba" ? Math.atan2(-nx, ny) : Math.atan2(nx, -ny),
     ext = c.m === "izq" ? -b[0] : c.m === "arriba" ? -b[1] : b[3],
     r = Math.round((((((th * 180) / Math.PI) % 360) + 360) % 360) * 100) / 100;
-  return { x: s.p[0] - nx * ext * u, y: s.p[1] - ny * ext * u, r, seg: s };
+  return { x: p[0] - nx * ext * u, y: p[1] - ny * ext * u, r };
 }
