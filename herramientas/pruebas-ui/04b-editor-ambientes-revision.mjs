@@ -723,6 +723,115 @@ export default ({
       );
     }
   );
+  prueba(
+    "Asignar circuitos: Regla 070-3000, cocina, lavandería, carga especial, interruptores y deshacer",
+    async ok => {
+      await ejemplo("uni");
+      await abrirPlano();
+      await ev("document.body.classList.remove('sin-acceso'); $('acceso').hidden = true; 1");
+      // Tablero TG; sala, cocina, lavandería (con terma) y dormitorio; luminarias de 600 W (alumbrado según la carga:
+      // hasta el 80 % de 16 A, 2534 W con fp 0.9)
+      await J(`(() => {
+    const X = ${OX}, Y = ${OY}, u = 1 / EPL.f, D = dsD(),
+      P = (x, y) => [X + x * u, Y + y * u],
+      rc = (x0, y0, x1, y1, n, amb) => dsAgregar({ t: "lin", c: true, capa: "E-AREAS", pts: [...P(x0, y0), ...P(x1, y0), ...P(x1, y1), ...P(x0, y1)], ar: { tp: "tech", n, amb } }),
+      s = (k, x, y, o = {}) => dsAgregar({ t: "sim", k, x: X + x * u, y: Y + y * u, r: 0, capa: DS_SIS[DS_CAT[k].s].capa, ...o });
+    D.lums = [{ id: "L1", n: "Panel LED", w: 600, lm: 4000 }];
+    s("tab", 5.5, 4.5, { nom: "TG" });
+    rc(0, 0, 5, 4, "Sala ac", "sala");
+    rc(6, 0, 9, 4, "Cocina ac", "coc");
+    rc(10, 0, 12, 3, "Lavandería ac", "lav");
+    rc(0, 5, 4, 9, "Dorm ac", "dorm");
+    [[1, 1], [2.5, 2], [4, 3]].forEach(([x, y]) => s("luz", x, y, { lt: "L1", enc: "a" }));
+    [[7, 1], [8, 3]].forEach(([x, y]) => s("luz", x, y, { lt: "L1" }));
+    s("luz", 11, 1.5, { lt: "L1" });
+    [[1, 6], [3, 8]].forEach(([x, y]) => s("luz", x, y, { lt: "L1" }));
+    [[0.1, 1], [0.1, 3], [4.9, 1], [2, 3.9]].forEach(([x, y]) => s("toma", x, y));
+    [[6.1, 1], [6.1, 3], [8.9, 2]].forEach(([x, y]) => s("toma", x, y));
+    s("toma", 10.1, 1);
+    [[0.1, 6], [3.9, 6], [2, 8.9]].forEach(([x, y]) => s("toma", x, y));
+    s("terma", 11.5, 2.5);
+    s("int", 4.8, 3.8, { enc: "a" });
+    edCambio();
+    return 1;
+  })()`);
+      await esperar(700);
+      await ev("ambAbrir(); 1");
+      await clic('#ambDlg [data-am="circ"]');
+      ok(
+        !(await J("$('acDlg').hidden")) && (await J("$('ambDlg').hidden")),
+        "«Asignar circuitos» abre su ventana desde Ambientes"
+      );
+      const L = await J(`(() => {
+      const D = dsD(), por = new Map(D.els.map(e => [e.id, e])), amb = e => (D.els.find(a => a.ar && plDentro(e.x, e.y, a.pts)) || { ar: {} }).ar.n;
+      return acPropuesta().map(x => ({ cir: x.cir, tipo: x.tipo, ct: x.ct, n: x.els.length, P: x.P, amb: [...new Set(x.els.map(id => amb(por.get(id))))] }));
+    })()`);
+      const al = L.filter(x => x.tipo === "al"),
+        lim = await J("0.8 * ctx(estado()).alItm * SIST.mono220.V * ctx(estado()).fp");
+      ok(
+        al.length === 3 && al.every(x => x.P <= lim + 1e-6) && al.reduce((s, x) => s + x.n, 0) === 8,
+        `alumbrado de 4800 W en 3 circuitos, cada uno hasta el 80 % del ITM (${al.map(x => x.P).join(", ")} W ≤ ${Math.round(lim)} W)`
+      );
+      const amb = al.flatMap(x => x.amb);
+      ok(
+        new Set(amb).size === amb.length,
+        `ningún ambiente partido entre circuitos de alumbrado (${al.map(x => x.amb.join("+")).join(" | ")})`
+      );
+      const ti = t => L.filter(x => x.tipo === t);
+      ok(
+        ti("tg").length === 1 && ti("tg")[0].n === 7 && ti("coc").length === 1 && ti("coc")[0].ct === "tc",
+        "tomacorrientes de sala y dormitorio en un circuito (7 ≤ 12); los de la cocina en el suyo"
+      );
+      ok(
+        ti("lav").length === 1 && ti("lav")[0].n === 1 && ti("esp").length === 1,
+        "lavandería en su propio circuito (150-704(7)) y la terma en uno solo"
+      );
+      ok(
+        L.map(x => x.cir).join(" ") === "C-1 C-2 C-3 C-4 C-5 C-6 C-7",
+        `circuitos numerados en orden: alumbrado, tomacorrientes, cocina, lavandería y carga especial (${L.map(x => x.cir + ":" + x.tipo).join(" ")})`
+      );
+      // Vista previa; N vuelve a la ventana
+      await clic('#acDlg [data-ac="ver"]');
+      ok(
+        (await J("$('acDlg').hidden")) && /¿Asignar 7 circuitos/.test(await ev("$('plCmdL').textContent")),
+        "la vista previa pregunta en la línea de comandos"
+      );
+      await ev("ASC.pedido('N'); 1");
+      ok(
+        !(await J("$('acDlg').hidden")) && (await J("dsD().els.filter(e => e.cir).length")) === 0,
+        "con N vuelve a la ventana sin asignar nada"
+      );
+      await clic('#acDlg [data-ac="colocar"]');
+      const T = await J(`(() => {
+      const D = dsD(), tb = D.els.find(e => e.k === "tab"), it = D.els.find(e => e.k === "int"),
+        lu = D.els.find(e => e.k === "luz" && e.enc === "a");
+      return { nc: tb.nc, ct: (tb.ct || []).join(","), cd: tb.cd || [], sin: D.els.filter(e => dsClase(e) && e.k !== "tab" && !e.cir).length,
+        int: it.cir === lu.cir && it.tab === tb.id };
+    })()`);
+      ok(
+        T.nc === 7 && T.ct === "al,al,al,tg,tc,tc,esp" && T.sin === 0,
+        `el tablero queda con 7 circuitos y sus tipos (${T.ct}); ninguna salida sin circuito`
+      );
+      ok(T.cd.some(d => /^Sala ac/i.test(d)) && T.cd[6] === "Terma eléctrica", `descripciones: ${T.cd.join(" | ")}`);
+      ok(T.int, "el interruptor toma el circuito de las luminarias de su letra");
+      ok((await J("$('acDlg').hidden")) && !(await J("$('ambDlg').hidden")), "al asignar se vuelve a Ambientes");
+      await ev("ambCerrar(); acAbrir(); 1");
+      ok(
+        /No hay salidas sin circuito/.test(await ev("$('acLista').textContent")),
+        "con todo asignado no queda nada que repartir"
+      );
+      await ev("ASC.cerrar(false); edHist(-1); 1");
+      ok(
+        (await J("dsD().els.filter(e => e.cir).length")) === 0 &&
+          !(await J("dsD().els.find(e => e.k === 'tab').nc || 0")),
+        "deshacer quita los circuitos de las salidas y del tablero"
+      );
+      await clic('[data-ed="cancelar"]');
+      await ev(
+        "document.querySelector('.welcome:not([hidden]) .vw-btn.def, .welcome:not([hidden]) .btn:not(.sec)')?.click(); 1"
+      );
+    }
+  );
   prueba("Editor de diseño: la tubería llega justo al dibujo de cada artefacto (sin espacio)", async ok => {
     await ejemplo("uni");
     await abrirPlano();

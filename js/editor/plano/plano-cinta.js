@@ -194,6 +194,10 @@ $("editor").addEventListener("click", e => {
     IT.volver = false;
     return itAbrir();
   }
+  if (a === "acauto") {
+    ASC.volver = false;
+    return acAbrir();
+  }
   if (a === "buscar") return buAbrir();
   if (a === "presentar") return edPresentar(true);
   if (a === "atajos") return atjAbrir();

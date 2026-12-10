@@ -414,12 +414,32 @@
 .it-fila input[type="checkbox"] {
   margin: 0;
 }
+/* Asignar circuitos (js/editor/ambientes/circuitos-auto.js) */
+.ac-fila {
+  display: grid;
+  grid-template-columns: 22px 70px 64px 170px minmax(160px, 1fr) 56px 76px 84px minmax(190px, 1fr);
+  align-items: center;
+  gap: 6px;
+  padding: 4px 0;
+  border-bottom: 1px solid var(--dl-line, #e2e5ea);
+  font: 12px var(--f-body);
+}
+.ac-fila input[type="checkbox"] {
+  margin: 0;
+}
+.ac-fila .il-nom {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 #lcModo,
 #lcPlanta,
 #ctModo,
 #ctPlanta,
 #itModo,
-#itPlanta {
+#itPlanta,
+#acModo,
+#acPlanta {
   padding: 3px 6px;
   font: 12px var(--f-body);
 }

@@ -4694,6 +4694,23 @@
                       <path d="M3 4h18v16H3z" stroke-width="2.4" />
                       <path d="M7 15a2 2 0 1 0 0 .1M8.5 13.5 14 8" stroke="#c77d2e" /></svg
                     ><span>Colocar interruptores</span></button
+                  ><button
+                    type="button"
+                    class="rs"
+                    data-pl="acauto"
+                    data-pl-req
+                    title="Asignar circuitos: reparte las salidas en circuitos de los tableros dibujados (Regla 070-3000), separando alumbrado, tomacorrientes, cocina, lavandería y cargas especiales, con vista previa"
+                    ><svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="#14304f"
+                      stroke-width="1.6"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    >
+                      <path d="M3 4h7v16H3z" stroke-width="2.4" />
+                      <path d="M10 8h11M10 12h11M10 16h11" stroke="#c77d2e" /></svg
+                    ><span>Asignar circuitos</span></button
                   ></div
                 ></div
               ><div class="gl">Colocación</div></div
@@ -7290,6 +7307,12 @@
               data-am="ints"
               title="Coloca en cada ambiente con luminarias su interruptor junto a la puerta y su letra de encendido, con vista previa"
               >Colocar interruptores</button
+            ><button
+              type="button"
+              class="vw-btn"
+              data-am="circ"
+              title="Reparte las salidas en circuitos de los tableros dibujados (Regla 070-3000), con vista previa"
+              >Asignar circuitos</button
             ><span class="ca-sep"></span><span class="vw-nota" id="amCuenta"></span
           ></div>
           <div class="rev-lista am-lista" id="amLista"></div>
@@ -7470,6 +7493,45 @@
             title="Muestra en el plano dónde quedarían, antes de colocarlos"
             >Ver en el plano</button
           ><button class="vw-btn def" type="button" data-it="colocar">Colocar</button></div
+        >
+      </div>
+    </div>
+    <!-- Asignar circuitos (diseño automático B3b): reparte las salidas en circuitos de los tableros dibujados
+     (js/editor/ambientes/circuitos-auto.js) -->
+    <div class="welcome vw-ov" id="acDlg" hidden>
+      <div class="vw rev-box" role="dialog" aria-modal="true" aria-labelledby="acT">
+        <div class="vw-bar"
+          ><svg class="vw-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" aria-hidden="true">
+            <path d="M2 2.5h4v11H2z" />
+            <path d="M6 5h8M6 8h8M6 11h8" /></svg
+          ><span id="acT">Asignar circuitos</span
+          ><button type="button" data-ac="max" title="Maximizar o restaurar" aria-label="Maximizar o restaurar"
+            ><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.1">
+              <rect x="1.5" y="1.5" width="9" height="9" /></svg></button
+          ><button type="button" class="vw-x" data-ac="cerrar" title="Cerrar (Esc)" aria-label="Cerrar">×</button></div
+        >
+        <div class="ca-barra"
+          ><select id="acModo" aria-label="Qué salidas"
+            ><option value="sin">Salidas sin circuito</option
+            ><option value="todos">Todas las salidas: vuelve a repartirlas</option></select
+          ><select id="acPlanta" aria-label="Planta"></select
+          ><span class="ca-sep"></span><button type="button" class="vw-btn" data-ac="todos">Elegir todos</button
+          ><button type="button" class="vw-btn" data-ac="ninguno">Ninguno</button
+          ><span class="vw-nota" id="acCuenta"></span
+        ></div>
+        <div class="rev-lista lc-lista" id="acLista"></div>
+        <div class="vw-pie"
+          ><span class="vw-nota"
+            >Regla 070-3000 con los valores de Parámetros. Criterio: el tablero de cada planta; alumbrado,
+            tomacorrientes, cocina, lavandería y cargas especiales por separado; desde el ambiente más cercano, sin
+            partirlo. Ctrl+Z deshace.</span
+          ><button
+            class="vw-btn"
+            type="button"
+            data-ac="ver"
+            title="Muestra en el plano el circuito de cada salida, antes de asignarlos"
+            >Ver en el plano</button
+          ><button class="vw-btn def" type="button" data-ac="colocar">Asignar</button></div
         >
       </div>
     </div>
@@ -7809,7 +7871,8 @@
     ><script src="js/editor/ambientes/colocar-ventana.js?v=3.4.0-b1"></script
     ><script src="js/editor/ambientes/luminarias-auto.js?v=3.4.0-b1"></script
     ><script src="js/editor/ambientes/tomacorrientes-auto.js?v=3.4.0-b1"></script
-    ><script src="js/editor/ambientes/interruptores-auto.js?v=3.4.0-b1"></script>
+    ><script src="js/editor/ambientes/interruptores-auto.js?v=3.4.0-b1"></script
+    ><script src="js/editor/ambientes/circuitos-auto.js?v=3.4.0-b1"></script>
     <script src="js/editor/plano/capas.js?v=3.4.0-b1"></script>
     <script src="js/interfaz/centro.js?v=3.4.0-b1"></script>
     <script src="js/interfaz/centro-vista.js?v=3.4.0-b1"></script>

@@ -14,13 +14,17 @@
    - propuesta(): las filas, cada una con su ambiente; idDe(x): su clave en sel; listo(x): se puede colocar;
    - cuantos(x): cuántos símbolos coloca; quitar(x): ids que reemplaza; pos(x): sus puntos, para encuadrar la vista;
    - sims(x): [{ k, x, y, r }] los símbolos a colocar; extra(x): datos más de cada símbolo; alColocar(x): después;
-   - filas(L): escribe la lista; cuentaMas(): texto que sigue al contador; cambio(t, d): un cambio en una fila. */
+   - filas(L): escribe la lista; cuentaMas(): texto que sigue al contador; cambio(t, d): un cambio en una fila;
+   - para las ventanas que no colocan símbolos sino que cambian los del plano («Asignar circuitos»): verbo (en vez de
+     «Colocar»), cuenta(sel): el texto del contador, aplicar(sel): hace el cambio y devuelve { n, txt } (txt: el aviso)
+     y dibujar(g, x, d): la vista previa de una fila (en vez de los símbolos de sims). */
 function colocarVentana(o) {
   const P = o.id,
     dlg = $(P + "Dlg"),
     btn = a => dlg.querySelector(`[data-${P}="${a}"]`),
     nom = n => (n === 1 ? o.nombre[0] : o.nombre[2] || `${o.nombre[0]}s`),
-    amb = n => `ambiente${n === 1 ? "" : "s"}`;
+    amb = n => `ambiente${n === 1 ? "" : "s"}`,
+    verbo = o.verbo || "Colocar";
   const C = { pl: -1, sel: {}, vista: null, volver: false };
   C.vw = ventanaMovil(dlg.querySelector(".vw"), o.clave, o.tam);
   C.abrir = () => {
@@ -53,16 +57,24 @@ function colocarVentana(o) {
     o.filas(L);
     const sel = L.filter(x => x.si),
       n = sel.reduce((s, x) => s + o.cuantos(x), 0);
-    $(P + "Cuenta").textContent =
-      (sel.length ? `${n} ${nom(n)} en ${sel.length} ${amb(sel.length)}` : "Ningún ambiente elegido") + mas;
+    $(P + "Cuenta").textContent = o.cuenta
+      ? o.cuenta(sel)
+      : (sel.length ? `${n} ${nom(n)} en ${sel.length} ${amb(sel.length)}` : "Ningún ambiente elegido") + mas;
     btn("colocar").disabled = !sel.length;
     btn("ver").disabled = !sel.length;
-    btn("colocar").textContent = sel.length ? `Colocar ${n}` : "Colocar";
+    btn("colocar").textContent = sel.length ? `${verbo} ${n}` : verbo;
   };
   // Coloca los símbolos de la propuesta (una sola vez en el historial: Ctrl+Z deshace todo)
   C.colocar = L => {
     const sel = L.filter(o.listo);
     if (!sel.length) return 0;
+    if (o.aplicar) {
+      const r = o.aplicar(sel);
+      edCambio();
+      plSobreDibujar();
+      toast(`${r.txt} · Ctrl+Z para deshacer`);
+      return r.n;
+    }
     const D = dsD(),
       quitar = new Set(sel.flatMap(o.quitar));
     if (quitar.size) D.els = D.els.filter(e => !quitar.has(e.id));
@@ -104,15 +116,15 @@ function colocarVentana(o) {
   C.ver = () => {
     const L = o.propuesta().filter(o.listo);
     if (!L.length) return;
-    C.vista = L.map(x => ({ ...x, S: o.sims(x) }));
+    C.vista = L.map(x => ({ ...x, S: o.sims ? o.sims(x) : [] }));
     C.cerrar(false);
     const pts = L.flatMap(o.pos),
       xs = pts.map(p => p.x),
       ys = pts.map(p => p.y),
-      mg = 2 / (EPL.f || 1),
-      n = pts.length;
+      mg = 2 / (EPL.f || 1);
     plVer(Math.min(...xs) - mg, Math.min(...ys) - mg, Math.max(...xs) + mg, Math.max(...ys) + mg);
-    plPedir(`¿Colocar ${n} ${nom(n)}? (S: sí · N: volver a la ventana)`, "S", C.pedido);
+    const n = L.reduce((s, x) => s + o.cuantos(x), 0);
+    plPedir(`¿${verbo} ${n} ${nom(n)}? (S: sí · N: volver a la ventana)`, "S", C.pedido);
     plSobreDibujar();
   };
   C.sobre = (g, d) => {
@@ -120,12 +132,13 @@ function colocarVentana(o) {
     const gv = PL_OSCURO ? "#8fc1f0" : "#1f6fd6";
     g.save();
     g.globalAlpha = 0.6;
-    C.vista.forEach(x =>
+    C.vista.forEach(x => {
+      if (o.dibujar) return o.dibujar(g, x, d);
       x.S.forEach(s => {
         const [X, Y] = plAPant(s.x, s.y);
         dsDibSim(g, s.k, X, Y, (s.r * Math.PI) / 180, dsUk(s.k) * PLV.s, gv, null, d);
-      })
-    );
+      });
+    });
     g.restore();
   };
   dlg.addEventListener("click", e => {
