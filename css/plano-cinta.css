@@ -391,3 +391,41 @@
   cursor: default;
   pointer-events: none;
 }
+
+/* Cinta Insertar en pantallas angostas (1366 o 1536 px): si el grupo Colocación no cabe, se pliega en un botón que
+   abre sus comandos debajo, como en las cintas de Office (js/editor/plano/plano-cinta.js, edColAjustar). Mientras
+   está abierto, la cinta deja de recortar lo que sale por abajo. */
+.ed-ribbon .ed-colb {
+  display: none;
+}
+.ed-ribbon .rgrp.plegado {
+  position: relative;
+}
+.ed-ribbon .rgrp.plegado > .ed-colb {
+  display: flex;
+}
+.ed-ribbon .rgrp.plegado > .gi {
+  display: none;
+}
+.ed-ribbon .rgrp.plegado > .ed-colb[aria-expanded="true"] {
+  background: var(--ws-sel, #dde9f6);
+  box-shadow: inset 0 0 0 1px var(--ws-hover-b, #cfdbea);
+}
+.ed-ribbon.col-abierto {
+  overflow: visible;
+  position: relative;
+  z-index: 30;
+}
+.ed-ribbon .rgrp.plegado.abierto > .gi {
+  display: flex;
+  position: absolute;
+  top: calc(100% + 1px);
+  right: 0;
+  z-index: 30;
+  padding: 8px 10px;
+  gap: 8px;
+  background: var(--ws-ribbon, #f7f8fa);
+  border: 1px solid var(--ws-line, #d5dbe2);
+  border-radius: 0 0 6px 6px;
+  box-shadow: 0 10px 24px rgba(15, 25, 40, 0.18);
+}

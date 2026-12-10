@@ -649,6 +649,55 @@ export default ({
     );
   });
 
+  prueba(
+    "Cinta Insertar: en una laptop (1366 px) el grupo Colocación se pliega en «Colocar ▾»; con espacio, completo",
+    async ok => {
+      await ejemplo("uni");
+      await abrirPlano();
+      await clic('[data-tab-e="insertar"]');
+      await esperar(200);
+      const g = "document.querySelector('#editor .rgrp[data-plegable]')";
+      ok(
+        (await J(`${g}.classList.contains('plegado')`)) &&
+          (await J(
+            `${g}.getBoundingClientRect().right <= document.querySelector('#editor .ed-ribbon').getBoundingClientRect().right`
+          )),
+        "a 1366 px el grupo se pliega y entra en la cinta"
+      );
+      await clic("#editor [data-edcol]");
+      ok(
+        (await J(`${g}.classList.contains('abierto')`)) &&
+          (await J("document.querySelector('#editor [data-pl=\"lcauto\"]').getBoundingClientRect().width > 0")),
+        "«Colocar ▾» abre los comandos debajo (Colocar luminarias a la vista)"
+      );
+      await clic('#editor [data-pl="ctauto"]');
+      ok(
+        !(await J(`${g}.classList.contains('abierto')`)) && !(await J("$('ctDlg').hidden")),
+        "un comando del panel se ejecuta y el panel se cierra"
+      );
+      await ev("CT.cerrar(false); 1");
+      await cdp("Emulation.setDeviceMetricsOverride", {
+        width: 1920,
+        height: 900,
+        deviceScaleFactor: 1,
+        mobile: false
+      });
+      await esperar(300);
+      ok(!(await J(`${g}.classList.contains('plegado')`)), "a 1920 px el grupo se ve completo, como siempre");
+      await cdp("Emulation.setDeviceMetricsOverride", {
+        width: 1366,
+        height: 768,
+        deviceScaleFactor: 1,
+        mobile: false
+      });
+      await esperar(300);
+      await clic('[data-ed="cancelar"]');
+      await ev(
+        "document.querySelector('.welcome:not([hidden]) .vw-btn.def, .welcome:not([hidden]) .btn:not(.sec)')?.click(); 1"
+      );
+    }
+  );
+
   prueba("Editor de diseño: presentación y paneles ocultos sin perder el plano ni el zoom", async ok => {
     await ejemplo("uni");
     await abrirPlano();

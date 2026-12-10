@@ -116,6 +116,7 @@ $("editor").addEventListener("click", e => {
     $("editor")
       .querySelectorAll("[data-rib-e]")
       .forEach(r => (r.hidden = r.dataset.ribE !== tab.dataset.tabE));
+    edColAjustar();
     return;
   }
   if (tg) {
@@ -281,3 +282,43 @@ $("plUnidad").addEventListener("change", e => {
   toast("Unidad del dibujo cambiada: compruébela midiendo una cota conocida");
 });
 edInfo();
+
+/* Cinta Insertar en pantallas angostas (1366 o 1536 px): si sus grupos no caben, el grupo marcado data-plegable
+   (Colocación) se pliega en un botón «Colocar ▾» que abre sus mismos comandos debajo, como en las cintas de Office.
+   Con espacio, se ve completo como siempre. Un clic en un comando, fuera del panel o Esc lo cierran. */
+function edColCerrar() {
+  const g = document.querySelector("#editor .rgrp[data-plegable].abierto");
+  if (!g) return;
+  g.classList.remove("abierto");
+  g.querySelector("[data-edcol]").setAttribute("aria-expanded", "false");
+  g.closest(".ed-ribbon").classList.remove("col-abierto");
+}
+function edColAjustar() {
+  const g = document.querySelector("#editor .rgrp[data-plegable]");
+  if (!g || g.closest(".rib").hidden) return;
+  edColCerrar();
+  g.classList.remove("plegado");
+  const cinta = g.closest(".ed-ribbon").getBoundingClientRect();
+  if (!cinta.width) return;
+  g.classList.toggle("plegado", g.getBoundingClientRect().right > cinta.right - 4);
+}
+new ResizeObserver(() => edColAjustar()).observe(document.querySelector("#editor .ed-ribbon"));
+document.addEventListener("click", e => {
+  const b = e.target.closest("#editor [data-edcol]");
+  if (b) {
+    const g = b.closest(".rgrp"),
+      abrir = !g.classList.contains("abierto");
+    edColCerrar();
+    if (abrir) {
+      g.classList.add("abierto");
+      b.setAttribute("aria-expanded", "true");
+      g.closest(".ed-ribbon").classList.add("col-abierto");
+    }
+    return;
+  }
+  // La casilla «Encajar en el muro» deja el panel abierto; un comando o un clic fuera lo cierran
+  if (!e.target.closest("#editor .rgrp.plegado.abierto label")) edColCerrar();
+});
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape" && document.querySelector("#editor .rgrp[data-plegable].abierto")) edColCerrar();
+});
