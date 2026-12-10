@@ -89,6 +89,7 @@ B+=paso("Poner el tablero y definir sus circuitos",{
 B+=paso("Colocar los focos, interruptores y tomacorrientes",{
  haga:["En la pestaña <b>Insertar</b>, pulse <b>Salida en techo</b> (2) y haga clic en el centro de cada ambiente.","Pulse <b>Unipolar</b> (3) y ponga un interruptor junto a cada puerta, del lado de la manija.","Pulse <b>Con tierra</b> (4) y ponga los tomacorrientes en los muros. En el baño y la lavandería, use <b>A prueba de agua</b>.","Ponga la <b>Terma</b>, el <b>Medidor</b> en la fachada y el <b>Pozo a tierra</b> en el jardín o patio (5)."],
  vera:"Los símbolos de la Norma DGE sobre el plano. Los de pared se pegan solos al muro.",
+ txt2:`<p><b>Atajo:</b> con los ambientes marcados, <b>Insertar › Colocar luminarias</b> pone en cada ambiente las luminarias que pide el cálculo de iluminación, en una matriz pareja, y <b>Insertar › Colocar tomacorrientes</b> pone los que pide el CNE-Utilización en cada ambiente de la vivienda. Los dos muestran antes dónde quedarían y se deshacen con Ctrl + Z (ver ${refCap("Iluminación y diseño automático")}). En esta guía se colocan a mano para aprender cómo funciona cada símbolo.</p>`,
  no:"¿Quedó al revés? Con el símbolo elegido, la tecla <span class=\"k\">R</span> lo gira. <span class=\"k\">Esc</span> sale de la herramienta. En <b>Biblioteca de símbolos</b> (1) están todos.",
  fig:["g-insertar","Los artefactos ya colocados."]});
 
@@ -159,6 +160,8 @@ B+=tbl(["Quiero…","Camino"],[
 B+=fig("g-reemplazar","Buscar y reemplazar: los seis focos del circuito C-1 pasan a 18 W.");
 B+=sub("Dibujo y presentación");
 B+=tbl(["Quiero…","Camino"],[
+ ["Poner las luminarias que pide la norma","<b>Insertar › Colocar luminarias</b>: elija los ambientes, pulse <b>Ver en el plano</b> y luego <b>Colocar</b>."],
+ ["Poner los tomacorrientes que pide el CNE","<b>Insertar › Colocar tomacorrientes</b>: igual que las luminarias. Revise después la cocina y el baño."],
  ["Cambiar el orden de los circuitos","Doble clic en el tablero › flechas ▲ ▼. Todo lo conectado se renumera solo."],
  ["Dar un color a cada circuito","<b>Inicio › Capas › Colores de circuitos</b>."],
  ["Que se vea bien en el fondo negro de AutoCAD","En Colores de circuitos › <b>Aplicar colores… › Vivos</b>."],
@@ -171,6 +174,8 @@ B+=tbl(["Quiero…","Camino"],[
  ["Cambiar el plano del arquitecto por uno nuevo","<b>Inicio › Actualizar arquitectura</b>. El diseño no se pierde."]]);
 B+=sub("Cálculo y documentos");
 B+=tbl(["Quiero…","Camino"],[
+ ["Saber si un ambiente tiene suficiente luz","<b>Inicio › Cálculo de iluminación</b>: la columna <b>Estado</b> dice si cumple y cuántas luminarias faltan."],
+ ["Cambiar el factor de mantenimiento o las reflectancias","<b>Parámetros › Parámetros de diseño › Iluminación</b>."],
  ["Cambiar el tipo de cable o un criterio","<b>Parámetros › Parámetros de diseño</b>. Escriba en <b>Buscar parámetro</b> lo que necesita."],
  ["Elegir cajas, tubos y tableros del metrado","<b>Resultados › Materiales</b> o <b>Parámetros › Materiales</b>."],
  ["Saber por qué un cable es tan grueso","<b>Resultados › Cuadro de conductores</b>. La marca <b>ΔV</b> indica que manda la caída de tensión."],
@@ -191,7 +196,8 @@ B+=tbl(["Lo que pasa","Por qué","Qué hacer"],[
  ["No puedo elegir un muro","El plano está atenuado o la capa, oculta","En <b>Vista</b>, desmarque <b>Plano atenuado</b>."],
  ["«Sin conectar: 4 artefactos»","Falta una tubería, o su extremo no llegó al símbolo","Pulse <b>Elegirlos</b> y dibuje la tubería haciendo clic sobre el símbolo."],
  ["Un foco no toma su circuito","La cadena no llega al tablero","Siga las tuberías hasta el tablero. O elija el circuito en <b>Propiedades</b>."],
- ["El circuito dice más de 12 salidas","La norma limita a 12 (Regla 070-3000)","Pase algunas a otro circuito. Los interruptores no cuentan."],
+ ["Un circuito de tomacorrientes dice más de 12 salidas","La norma limita a 12 (Regla 070-3000(1))","Pase algunas a otro circuito. Los interruptores no cuentan. El alumbrado se agrupa por su carga (070-3000(3)): puede pasar de 12 si su corriente no supera el 80 % del interruptor."],
+ ["Un ambiente dice «Bajo lo pedido»","Sus luminarias no dan la iluminancia de la EM.010","Agregue luminarias, use un tipo con más flujo o <b>Insertar › Colocar luminarias</b> con <b>Todos</b>."],
  ["Un ambiente no se detecta","Su contorno tiene un vano ancho o no está cerrado","<b>Dibujo › Área por puntos</b>."],
  ["El cálculo no cambia al dibujar","El proyecto usa los datos escritos","<b>Láminas › Datos para el cálculo</b> › elija <b>Sí: con este diseño</b>."],
  ["Dice «pendiente»","Falta un dato","Pase el mouse por encima: dice cuál falta."],

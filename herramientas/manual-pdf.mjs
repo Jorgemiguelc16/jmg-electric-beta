@@ -6,7 +6,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 const raiz = join(dirname(fileURLToPath(import.meta.url)), ".."),
-  pdf = join(raiz, "manual", "JMG-ELECTRIC-Manual-v3.3.pdf"),
+  pdf = join(raiz, "manual", "JMG-ELECTRIC-Manual-v3.4.pdf"),
   chrome = [
     "C:/Program Files/Google/Chrome/Application/chrome.exe",
     "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe"

@@ -95,6 +95,37 @@ for (let i = 0; i < 100 && (await ev("AM_OCUP")); i++) await esperar(100);
 await foto("g-ambientes", [['#ambDlg [data-am="detectar"]', 1]]);
 await ev("ambCerrar(); 1");
 
+// Diseño automático: tipos de luminaria con su flujo, propuesta de luminarias y de tomacorrientes (sin colocarlas)
+await ev(`(() => {
+  dsD().lums = [{ id: "L1", n: "Panel LED 60 × 60", w: 36, lm: 3600 }, { id: "L2", n: "Downlight LED", w: 18, lm: 1800, sep: 1.2 }];
+  edCambio(); lcAbrir(); return 1;
+})()`);
+await esperar(500);
+await foto("g-colocar-lum", [
+  ["#lcModo", 1],
+  ["#lcLista .lc-fila:not(.il-cab) input", 2],
+  ["#lcLista select", 3],
+  ["#lcLista .lc-mat", 4],
+  ['#lcDlg [data-lc="ver"]', 5],
+  ['#lcDlg [data-lc="colocar"]', 6]
+]);
+await ev(`document.querySelector('#lcDlg [data-lc="ver"]').click(); 1`);
+await esperar(500);
+await foto("g-colocar-lum-ver", [["#plCmd", 1]]);
+await ev("lcPedido('N'); lcCerrar(false); ctAbrir(); 1");
+await esperar(500);
+await foto("g-colocar-tomas", [
+  ["#ctModo", 1],
+  ["#ctLista .ct-fila:not(.il-cab) input", 2],
+  ["#ctCuenta", 3],
+  ['#ctDlg [data-ct="ver"]', 4],
+  ['#ctDlg [data-ct="colocar"]', 5]
+]);
+await ev(`document.querySelector('#ctDlg [data-ct="ver"]').click(); 1`);
+await esperar(500);
+await foto("g-colocar-tomas-ver", [["#plCmd", 1]]);
+await ev("ctPedido('N'); ctCerrar(false); plAjustar(); 1");
+
 // Tablero y artefactos
 await ev(`(() => {
   const s = (k, x, y, r, cir, o = {}) => dsAgregar({ t: "sim", k, x, y, r, capa: dsCapa(DS_SIS[DS_CAT[k].s].capa).n, ...(cir ? { cir, tab: TB } : {}), ...o });
@@ -124,6 +155,19 @@ await foto("g-insertar", [
   ['#editor [data-pl="col:tab"]', 5]
 ]);
 await ev("tabAbrir(TB); 1");
+// Para la foto, las luminarias dibujadas con el tipo L1 (luego vuelven a quedar sin tipo, como en la guía)
+await ev(
+  'window.LT0 = dsD().els.filter(e => e.k === "luz"); LT0.forEach(e => (e.lt = "L1")); edCambio(); ilAbrir(); 1'
+);
+await esperar(500);
+await foto("g-iluminacion", [
+  ['#ambDlg [data-am-tab="cal"]', 1],
+  ["#ilLista .il-fila:not(.il-cab)", 2],
+  ["#ilSoloMal", 3],
+  ['#ambDlg [data-il="auto"]', 4],
+  ['#ambDlg [data-il="par"]', 5]
+]);
+await ev("ambCerrar(); LT0.forEach(e => delete e.lt); edCambio(); 1");
 await foto("g-tablero", [
   ["#taNom", 1],
   ["#taN", 2],
@@ -298,6 +342,20 @@ await ev(
 await esperar(500);
 await foto("g-pisos");
 await ev("datosProyecto(false); 1");
+if (!SOLO || SOLO === "g-inicio") {
+  await ev("guardarAhora && guardarAhora(); 1");
+  for (const [m, n, u] of [
+    ["multi", "Edificio multifamiliar Los Pinos", "Cayma, Arequipa"],
+    ["com", "Oficinas administrativas", "Yanahuara, Arequipa"]
+  ]) {
+    await ev(
+      `(() => { cargarEjemplo(${JSON.stringify(m)}); cambiarDato("p_nombre", ${JSON.stringify(n)}); cambiarDato("p_ubic", ${JSON.stringify(u)}); calcularAhora(); return 1; })()`
+    );
+    await esperar(500);
+    await ev("guardarAhora && guardarAhora(); 1");
+    await esperar(400);
+  }
+}
 await ev("cerrarWS(); setTab('inicio'); scrollTo(0, 0); 1");
 await esperar(800);
 await foto("g-inicio");
