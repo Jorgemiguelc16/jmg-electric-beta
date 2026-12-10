@@ -475,4 +475,26 @@ export default ({
       await ev("cerrarWS(); 1");
     }
   );
+  prueba(
+    "Campanita de novedades: el punto se ve solo con una novedad sin abrir y se apaga al abrir Novedades",
+    async ok => {
+      const est = () =>
+        J(
+          "({ dot: !document.querySelector('.jib[data-go=novedades] .dot').hidden, menu: document.querySelector('.jside .tab[data-tab=novedades]').classList.contains('nuevo') })"
+        );
+      await ev("localStorage.removeItem('jmg-electric-nov-vista'); novPunto(); 1");
+      let e = await est();
+      ok(e.dot && e.menu, "sin abrir: punto en la campanita y en el menú");
+      await ev("setTab('novedades'); 1");
+      e = await est();
+      ok(!e.dot && !e.menu, "al abrir Novedades se apagan los dos");
+      ok(
+        (await ev("localStorage.getItem('jmg-electric-nov-vista')")) === (await ev("NOV_FIRMA")),
+        "queda guardada la novedad vista"
+      );
+      await ev("localStorage.setItem('jmg-electric-nov-vista', 'v0.0.0:x'); novPunto(); 1");
+      ok((await est()).dot, "una novedad distinta vuelve a encender el punto");
+      await ev("novVista(); setTab('inicio'); 1");
+    }
+  );
 };

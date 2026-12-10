@@ -52,6 +52,35 @@ $("glossList").innerHTML = GLOSARIO.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`
 $("faqList").innerHTML = FAQ.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join("");
 $("changeList").innerHTML = NOVEDADES.map(([v, t]) => `<li><b>${v}</b><span>${t}</span></li>`).join("");
 
+/* Punto de la campanita (y del menú Novedades): se ve solo si la novedad más reciente aún no se abrió en este
+   navegador. La firma cambia con la versión y con el texto, así una novedad nueva del sitio de pruebas también avisa. */
+const NOV_KEY = "jmg-electric-nov-vista",
+  NOV_FIRMA = (() => {
+    let h = 0;
+    for (const c of NOVEDADES[0].join("|")) h = (h * 31 + c.charCodeAt(0)) | 0;
+    return `${NOVEDADES[0][0]}:${(h >>> 0).toString(36)}`;
+  })();
+function novPunto() {
+  let v = "";
+  try {
+    v = localStorage.getItem(NOV_KEY) || "";
+  } catch (e) {}
+  const nueva = v !== NOV_FIRMA;
+  document.querySelectorAll(".jib[data-go=novedades]").forEach(b => {
+    const d = b.querySelector(".dot");
+    if (d) d.hidden = !nueva;
+    b.title = nueva ? `Hay novedades nuevas (${NOVEDADES[0][0]})` : "Novedades de la versión";
+  });
+  document.querySelectorAll(".jside .tab[data-tab=novedades]").forEach(b => b.classList.toggle("nuevo", nueva));
+}
+function novVista() {
+  try {
+    localStorage.setItem(NOV_KEY, NOV_FIRMA);
+  } catch (e) {}
+  novPunto();
+}
+novPunto();
+
 /* ================= Soporte ================= */
 function msgSoporte() {
   const t = $("sp_tipo").value,
