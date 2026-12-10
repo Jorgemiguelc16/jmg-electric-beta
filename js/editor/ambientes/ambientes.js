@@ -403,6 +403,11 @@ $("ambDlg").addEventListener("click", e => {
     ASC.volver = true;
     return acAbrir();
   }
+  if (b && b.dataset.am === "tubs") {
+    ambCerrar();
+    TU.volver = true;
+    return tuAbrir();
+  }
   const tb = e.target.closest("[data-am-tab]");
   if (tb) {
     // Otra pestaña: se deja de elegir el tipo

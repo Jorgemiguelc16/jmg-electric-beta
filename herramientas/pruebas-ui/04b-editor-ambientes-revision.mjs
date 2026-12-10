@@ -832,6 +832,104 @@ export default ({
       );
     }
   );
+  prueba(
+    "Trazar tuberías: árbol desde el tablero, interruptor desde su luminaria, piso y techo, montante entre plantas",
+    async ok => {
+      await ejemplo("uni");
+      await abrirPlano();
+      await ev("document.body.classList.remove('sin-acceso'); $('acceso').hidden = true; 1");
+      // Dos plantas; TG en la primera con C-1 (alumbrado: dos luminarias, su interruptor y una luminaria en la segunda
+      // planta) y C-2 (dos tomacorrientes)
+      await J(`(() => {
+    const X = ${OX}, Y = ${OY}, u = 1 / EPL.f, D = dsD(),
+      s = (k, x, y, o = {}) => dsAgregar({ t: "sim", k, x: X + x * u, y: Y + y * u, r: 0, capa: DS_SIS[DS_CAT[k].s].capa, ...o });
+    EPL.plantas = [{ n: "1er piso", x0: X - u, y0: Y - u, x1: X + 11 * u, y1: Y + 8 * u }, { n: "2do piso", x0: X + 12 * u, y0: Y - u, x1: X + 24 * u, y1: Y + 8 * u }];
+    plPreparar();
+    const tb = s("tab", 1, 1, { nom: "TG", nc: 2, ct: ["al", "tg"] }), c1 = { tab: tb.id, cir: "C-1" }, c2 = { tab: tb.id, cir: "C-2" };
+    s("luz", 3, 3, { ...c1, enc: "a" });
+    s("luz", 7, 3, { ...c1, enc: "b" });
+    s("int", 7, 6, { ...c1, enc: "a" });
+    s("luz", 16, 3, { ...c1, enc: "a" });
+    s("toma", 4, 0.2, c2);
+    s("toma", 8, 0.2, c2);
+    edCambio();
+    return 1;
+  })()`);
+      await esperar(700);
+      await ev("ambAbrir(); 1");
+      await clic('#ambDlg [data-am="tubs"]');
+      ok(
+        !(await J("$('tuDlg').hidden")) && (await J("$('ambDlg').hidden")),
+        "«Trazar tuberías» abre su ventana desde Ambientes"
+      );
+      const fila = c => `tuPropuesta().find(x => x.cir === "${c}")`;
+      ok(
+        (await J(`${fila("C-1")}.falta`)) === 1 &&
+          /falta el montante a 2do piso/.test(await ev("$('tuLista').textContent")),
+        "sin montante, la luminaria de la otra planta queda sin tubería y la fila lo avisa"
+      );
+      // Montante entre las dos plantas
+      await J(`(() => {
+    const X = ${OX}, Y = ${OY}, u = 1 / EPL.f,
+      a = dsAgregar({ t: "sim", k: "subida", x: X + 9 * u, y: Y + 5 * u, r: 0, capa: "E-DIBUJO" }),
+      b = dsAgregar({ t: "sim", k: "bajada", x: X + 21 * u, y: Y + 5 * u, r: 0, capa: "E-DIBUJO" });
+    dpEnlazar(a, b);
+    edCambio(); TU.render();
+    return 1;
+  })()`);
+      const R = await J(`(() => {
+      const D = dsD(), por = new Map(D.els.map(e => [e.id, e])), tb = D.els.find(e => e.k === "tab");
+      return tuPropuesta().map(x => ({ cir: x.cir, n: x.segs.length, falta: x.falta, piso: x.piso,
+        desdeTab: x.segs.filter(s => s.c0 === tb.id).length,
+        mon: x.segs.filter(s => ["subida", "bajada"].includes((por.get(s.c0) || por.get(s.c1) || {}).k) || ["subida", "bajada"].includes((por.get(s.c1) || {}).k)).length,
+        int: x.segs.filter(s => (por.get(s.c1) || {}).k === "int").map(s => por.get(s.c0).enc) }));
+    })()`);
+      const [r1, r2] = R;
+      ok(
+        r1.falta === 0 && r1.n === 5 && r1.desdeTab === 1 && r1.mon === 2,
+        `alumbrado: 5 tuberías, una sola desde el tablero, por el montante a la otra planta (${JSON.stringify(r1)})`
+      );
+      ok(
+        r1.int.length === 1 && r1.int[0] === "a" && !r1.piso,
+        "el interruptor sale de la luminaria de su letra; alumbrado por el techo"
+      );
+      ok(r2.n === 2 && r2.desdeTab === 1 && r2.piso, "tomacorrientes: 2 tuberías por el piso desde el tablero");
+      // Vista previa y trazado
+      await clic('#tuDlg [data-tu="ver"]');
+      ok(
+        /¿Trazar 2 circuitos/.test(await ev("$('plCmdL').textContent")),
+        "la vista previa pregunta en la línea de comandos"
+      );
+      await ev("TU.pedido('N'); 1");
+      await clic('#tuDlg [data-tu="colocar"]');
+      const T = await J(`(() => {
+      const D = dsD(), t = D.els.filter(e => e.t === "tub"),
+        r = planoCalc({ f: EPL.f, plantas: EPL.plantas, dis: D }, ctx(estado()), { al_p: 100, tg_p: 180, tc_p: 180, hEnt: 3.1 });
+      return { n: t.length, conCir: t.every(e => e.tab && e.cir && e.c0 && e.c1), piso: t.filter(e => e.modo === "piso").length,
+        cond: t.every(e => e.cond && e.condA), sin: r.avisos.filter(a => /sin recorrido/.test(a.m)).map(a => a.m) };
+    })()`);
+      ok(
+        T.n === 7 && T.conCir && T.piso === 2,
+        `7 tuberías con su tablero, su circuito y conectadas a sus dos extremos (${T.n})`
+      );
+      ok(T.cond, "con sus conductores automáticos");
+      ok(
+        !T.sin.length,
+        `el cálculo encuentra el recorrido de todas las salidas, también la de la otra planta${T.sin.length ? ": " + T.sin.join(" | ") : ""}`
+      );
+      await ev("ambCerrar(); tuAbrir(); 1");
+      ok(
+        /ya tiene/.test(await ev("$('tuLista').textContent")),
+        "los circuitos con tuberías no se tocan en «Circuitos sin tuberías»"
+      );
+      await ev("TU.cerrar(false); edHist(-1); 1");
+      ok((await J("dsD().els.filter(e => e.t === 'tub').length")) === 0, "deshacer quita todas las tuberías trazadas");
+      await clic('[data-ed="cancelar"]');
+      await ev(
+        "document.querySelector('.welcome:not([hidden]) .vw-btn.def, .welcome:not([hidden]) .btn:not(.sec)')?.click(); 1"
+      );
+    }
+  );
   prueba("Editor de diseño: la tubería llega justo al dibujo de cada artefacto (sin espacio)", async ok => {
     await ejemplo("uni");
     await abrirPlano();

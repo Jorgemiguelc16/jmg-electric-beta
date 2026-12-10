@@ -191,6 +191,7 @@ function dpSobre(g, q, d) {
   if (typeof ctSobre === "function") ctSobre(g, d);
   if (typeof itSobre === "function") itSobre(g, d);
   if (typeof acSobre === "function") acSobre(g, d);
+  if (typeof tuSobre === "function") tuSobre(g, d);
   const gv = PL_OSCURO ? "#8fc1f0" : "#1f6fd6";
   if (PLH.h === "blq" && PLH.blq && q) {
     g.save();

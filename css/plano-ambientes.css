@@ -432,6 +432,19 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+/* Trazar tuberías (js/editor/ambientes/tuberias-auto.js) */
+.tu-fila {
+  display: grid;
+  grid-template-columns: 22px 70px 64px 190px 60px 70px 76px 56px minmax(220px, 1fr);
+  align-items: center;
+  gap: 6px;
+  padding: 4px 0;
+  border-bottom: 1px solid var(--dl-line, #e2e5ea);
+  font: 12px var(--f-body);
+}
+.tu-fila input[type="checkbox"] {
+  margin: 0;
+}
 #lcModo,
 #lcPlanta,
 #ctModo,
@@ -439,7 +452,9 @@
 #itModo,
 #itPlanta,
 #acModo,
-#acPlanta {
+#acPlanta,
+#tuModo,
+#tuPlanta {
   padding: 3px 6px;
   font: 12px var(--f-body);
 }
