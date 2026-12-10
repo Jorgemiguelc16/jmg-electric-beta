@@ -1291,3 +1291,92 @@ fieldset.resalta {
   font-size: 11.5px;
   margin-top: 2px;
 }
+
+/* Portada del Inicio: tarjeta con la foto de la torre bien a la vista a la derecha; el título y los botones van a
+   la izquierda, sobre la parte blanca, y ya no la tapan. En el tema oscuro, la foto de las torres de noche. */
+#tab-inicio .c-hero {
+  display: grid;
+  align-content: center;
+  justify-content: start;
+  gap: 9px;
+  padding: 11px 18px 13px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--panel) url(../img/torre-clara.jpg) right 30% / 60% auto no-repeat;
+  box-shadow: var(--sombra-c);
+}
+#tab-inicio .c-hero .t {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 14px;
+}
+#tab-inicio .c-hero::before {
+  background: linear-gradient(
+    90deg,
+    var(--panel) 40%,
+    color-mix(in srgb, var(--panel) 60%, transparent) 52%,
+    transparent 72%
+  );
+}
+#tab-inicio .c-hero::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 3px;
+  background: linear-gradient(90deg, #ffc800, rgba(255, 200, 0, 0.15) 70%, transparent);
+  pointer-events: none;
+}
+:root[data-theme="dark"] #tab-inicio .c-hero {
+  background-image: url(../img/torres-noche.jpg);
+  background-position: right 70%;
+}
+
+/* Fondo claro con más cuerpo: un tono cálido algo más hondo arriba que se aclara hacia abajo (las tarjetas blancas
+   resaltan) y una sombra suave en las tarjetas. Solo en el tema claro y fuera del editor. */
+:root {
+  --sombra-c: 0 1px 2px rgba(20, 24, 30, 0.05), 0 6px 16px -10px rgba(20, 24, 30, 0.28);
+}
+:root[data-theme="light"] body:not(.ws-on) {
+  background-color: color-mix(in srgb, var(--bg) 92%, #b9ae95);
+  background-image: linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px), linear-gradient(var(--grid2) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid2) 1px, transparent 1px),
+    radial-gradient(ellipse 60% 50% at 100% 0, rgba(255, 200, 0, 0.08), transparent),
+    linear-gradient(180deg, color-mix(in srgb, var(--bg) 84%, #b9ae95), var(--bg) 85%);
+  background-size:
+    80px 80px,
+    80px 80px,
+    16px 16px,
+    16px 16px,
+    100% 100%,
+    100% 100%;
+  background-attachment: scroll, scroll, scroll, scroll, fixed, fixed;
+}
+:root[data-theme="dark"] {
+  --sombra-c: 0 1px 2px rgba(0, 0, 0, 0.3), 0 6px 16px -10px rgba(0, 0, 0, 0.6);
+}
+#tab-inicio .c-st,
+#tab-inicio .c-proys,
+#tab-inicio .c-vista,
+#tab-inicio .c-qa > *,
+#tab-inicio .c-nt {
+  box-shadow: var(--sombra-c);
+}
+/* Para que la portada más alta quepa en una laptop (1366 × 768): accesos rápidos algo más bajos */
+#tab-inicio .c-qa > * {
+  min-height: 28px;
+}
+@media (max-height: 680px) {
+  #tab-inicio.centro {
+    gap: 6px;
+  }
+  #tab-inicio .c-hero {
+    gap: 6px;
+    padding: 7px 16px 9px;
+  }
+  #tab-inicio .c-st {
+    padding-block: 0;
+  }
+}
