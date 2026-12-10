@@ -393,6 +393,11 @@ $("ambDlg").addEventListener("click", e => {
     CT.volver = true;
     return ctAbrir();
   }
+  if (b && b.dataset.am === "ints") {
+    ambCerrar();
+    IT.volver = true;
+    return itAbrir();
+  }
   const tb = e.target.closest("[data-am-tab]");
   if (tb) {
     // Otra pestaña: se deja de elegir el tipo

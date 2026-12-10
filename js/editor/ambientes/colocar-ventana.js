@@ -9,7 +9,7 @@
    - id: prefijo de los elementos de index.html («lc»: #lcDlg, #lcPlanta, #lcLista, #lcCuenta, data-lc…);
    - clave y tam: dónde se recuerdan la posición y el tamaño de la ventana, y su tamaño ({ w, h, minW, minH });
    - volverA: la pestaña de la ventana Ambientes a la que se vuelve («cal» o «amb»);
-   - nombre: [singular, participio] para los avisos («luminaria», «colocada»);
+   - nombre: [singular, participio, plural si no es el singular + «s»] para los avisos («luminaria», «colocada»);
    - antes(): texto del aviso si todavía no se puede abrir (además de tener el plano), o "";
    - propuesta(): las filas, cada una con su ambiente; idDe(x): su clave en sel; listo(x): se puede colocar;
    - cuantos(x): cuántos símbolos coloca; quitar(x): ids que reemplaza; pos(x): sus puntos, para encuadrar la vista;
@@ -19,7 +19,7 @@ function colocarVentana(o) {
   const P = o.id,
     dlg = $(P + "Dlg"),
     btn = a => dlg.querySelector(`[data-${P}="${a}"]`),
-    nom = n => `${o.nombre[0]}${n === 1 ? "" : "s"}`,
+    nom = n => (n === 1 ? o.nombre[0] : o.nombre[2] || `${o.nombre[0]}s`),
     amb = n => `ambiente${n === 1 ? "" : "s"}`;
   const C = { pl: -1, sel: {}, vista: null, volver: false };
   C.vw = ventanaMovil(dlg.querySelector(".vw"), o.clave, o.tam);

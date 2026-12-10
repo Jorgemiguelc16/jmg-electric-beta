@@ -4677,6 +4677,23 @@
                         stroke="#c77d2e"
                       /></svg
                     ><span>Colocar tomacorrientes</span></button
+                  ><button
+                    type="button"
+                    class="rs"
+                    data-pl="itauto"
+                    data-pl-req
+                    title="Colocar interruptores: en cada ambiente con luminarias, su interruptor junto a la puerta y su letra de encendido; escalera de tres vías (CNE-U 170-328), con vista previa"
+                    ><svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="#14304f"
+                      stroke-width="1.6"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    >
+                      <path d="M3 4h18v16H3z" stroke-width="2.4" />
+                      <path d="M7 15a2 2 0 1 0 0 .1M8.5 13.5 14 8" stroke="#c77d2e" /></svg
+                    ><span>Colocar interruptores</span></button
                   ></div
                 ></div
               ><div class="gl">Colocación</div></div
@@ -7267,6 +7284,12 @@
               data-am="tomas"
               title="Coloca en cada ambiente de vivienda los tomacorrientes que pide el CNE-Utilización (Regla 150-702), pegados al muro, con vista previa"
               >Colocar tomacorrientes</button
+            ><button
+              type="button"
+              class="vw-btn"
+              data-am="ints"
+              title="Coloca en cada ambiente con luminarias su interruptor junto a la puerta y su letra de encendido, con vista previa"
+              >Colocar interruptores</button
             ><span class="ca-sep"></span><span class="vw-nota" id="amCuenta"></span
           ></div>
           <div class="rev-lista am-lista" id="amLista"></div>
@@ -7407,6 +7430,46 @@
             title="Muestra en el plano dónde quedarían, antes de colocarlos"
             >Ver en el plano</button
           ><button class="vw-btn def" type="button" data-ct="colocar">Colocar</button></div
+        >
+      </div>
+    </div>
+    <!-- Colocar interruptores (diseño automático B3a): en cada ambiente con luminarias, su interruptor junto a la
+     puerta y su letra de encendido (js/editor/ambientes/interruptores-auto.js) -->
+    <div class="welcome vw-ov" id="itDlg" hidden>
+      <div class="vw rev-box" role="dialog" aria-modal="true" aria-labelledby="itT">
+        <div class="vw-bar"
+          ><svg class="vw-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" aria-hidden="true">
+            <path d="M2 2.5h12v11H2z" />
+            <circle cx="5" cy="10" r="1.3" />
+            <path d="M6 9l4-4" /></svg
+          ><span id="itT">Colocar interruptores</span
+          ><button type="button" data-it="max" title="Maximizar o restaurar" aria-label="Maximizar o restaurar"
+            ><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.1">
+              <rect x="1.5" y="1.5" width="9" height="9" /></svg></button
+          ><button type="button" class="vw-x" data-it="cerrar" title="Cerrar (Esc)" aria-label="Cerrar">×</button></div
+        >
+        <div class="ca-barra"
+          ><select id="itModo" aria-label="Qué ambientes"
+            ><option value="sin">Ambientes sin interruptor</option
+            ><option value="todos">Todos: reemplaza los interruptores que tienen</option></select
+          ><select id="itPlanta" aria-label="Planta"></select
+          ><span class="ca-sep"></span><button type="button" class="vw-btn" data-it="todos">Elegir todos</button
+          ><button type="button" class="vw-btn" data-it="ninguno">Ninguno</button
+          ><span class="vw-nota" id="itCuenta"></span
+        ></div>
+        <div class="rev-lista lc-lista" id="itLista"></div>
+        <div class="vw-pie"
+          ><span class="vw-nota"
+            >Criterio: junto a la puerta principal, del lado de la manija, a 0.15 m del vano. Escalera: tres vías en
+            cada planta, CNE-U 170-328(1). Baño: fuera del alcance de la ducha, 170-326(3). Quedan sin circuito. Ctrl+Z
+            deshace.</span
+          ><button
+            class="vw-btn"
+            type="button"
+            data-it="ver"
+            title="Muestra en el plano dónde quedarían, antes de colocarlos"
+            >Ver en el plano</button
+          ><button class="vw-btn def" type="button" data-it="colocar">Colocar</button></div
         >
       </div>
     </div>
@@ -7745,7 +7808,8 @@
     ><script src="js/editor/ambientes/iluminacion-calculo.js?v=3.4.0-b1"></script
     ><script src="js/editor/ambientes/colocar-ventana.js?v=3.4.0-b1"></script
     ><script src="js/editor/ambientes/luminarias-auto.js?v=3.4.0-b1"></script
-    ><script src="js/editor/ambientes/tomacorrientes-auto.js?v=3.4.0-b1"></script>
+    ><script src="js/editor/ambientes/tomacorrientes-auto.js?v=3.4.0-b1"></script
+    ><script src="js/editor/ambientes/interruptores-auto.js?v=3.4.0-b1"></script>
     <script src="js/editor/plano/capas.js?v=3.4.0-b1"></script>
     <script src="js/interfaz/centro.js?v=3.4.0-b1"></script>
     <script src="js/interfaz/centro-vista.js?v=3.4.0-b1"></script>

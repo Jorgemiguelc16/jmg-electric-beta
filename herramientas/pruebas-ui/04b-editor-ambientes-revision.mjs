@@ -612,6 +612,117 @@ export default ({
     );
   });
 
+  prueba(
+    "Colocar interruptores: junto a la puerta, letras, escalera de tres vías y baño (170-326, 170-328)",
+    async ok => {
+      await ejemplo("uni");
+      await abrirPlano();
+      await ev("document.body.classList.remove('sin-acceso'); $('acceso').hidden = true; 1");
+      /* En el plano (m): dormitorio, baño con ducha y escalera, con sus puertas hacia el pasadizo (muro de 0.20 m);
+       el pasadizo ya tiene su interruptor. Cada puerta: bisagra en el borde del ambiente, hoja de 0.80 m cerrada a
+       lo largo del muro y abierta hacia adentro */
+      await J(`(() => {
+    const X = ${OX}, Y = ${OY}, u = 1 / EPL.f, D = dsD(),
+      P = (x, y) => [X + x * u, Y + y * u],
+      rc = (x0, y0, x1, y1, n, amb) => dsAgregar({ t: "lin", c: true, capa: "E-AREAS", pts: [...P(x0, y0), ...P(x1, y0), ...P(x1, y1), ...P(x0, y1)], ar: { tp: "tech", n, amb } }),
+      puerta = (hx, hy, e) => {
+        const p = [];
+        for (let i = 0; i <= 8; i++) {
+          const a = (-Math.PI / 2) * (i / 8);
+          p.push(...P(hx + 0.8 * Math.cos(a), hy + 0.8 * Math.sin(a)));
+        }
+        PL_MOD.trazos.push({ ent: "ARC", capa: "A-PUERTAS", p, e });
+      };
+    D.lums = [{ id: "L1", n: "Panel LED", w: 40, lm: 4000 }];
+    rc(0, 0, 4, 4.5, "Dorm int", "dorm");
+    rc(4.2, 2.7, 6.2, 4.5, "Baño int", "bano");
+    rc(7, 0, 9, 4.5, "Esc int", "esc");
+    rc(0, 4.7, 9, 6, "Pas int", "pas");
+    puerta(0.3, 4.5, 990001);
+    puerta(4.4, 4.5, 990002);
+    puerta(7.2, 4.5, 990003);
+    PL_MOD.trazos.push({ ent: "LINE", capa: "A-DUCHA", p: [...P(5.4, 3.8), ...P(6.1, 4.4)], e: 990004 });
+    const luz = (x, y, enc) => dsAgregar({ t: "sim", k: "luz", x: X + x * u, y: Y + y * u, r: 0, capa: "E-ALUMBRADO", lt: "L1", ...(enc ? { enc } : {}) });
+    luz(2, 2, "c");
+    luz(5.2, 3.2);
+    luz(8, 2);
+    luz(4, 5.3, "a");
+    dsAgregar({ t: "sim", k: "int", x: X + 1 * u, y: Y + 5.9 * u, r: 0, capa: "E-ALUMBRADO", enc: "a" });
+    edCambio();
+    return 1;
+  })()`);
+      await esperar(700);
+      const fila = nom => `itPropuesta().find(x => x.nom === ${JSON.stringify(nom)})`,
+        enM = nom =>
+          J(
+            `(() => { const x = ${fila(nom)}, u = 1 / EPL.f; return x && x.P && [+((x.P.x - ${OX}) / u).toFixed(2), +((x.P.y - ${OY}) / u).toFixed(2)]; })()`
+          ),
+        nInt = "dsD().els.filter(dsEsInt).length";
+      await ev("ambAbrir(); 1");
+      await clic('#ambDlg [data-am="ints"]');
+      ok(
+        !(await J("$('itDlg').hidden")) && (await J("$('ambDlg').hidden")),
+        "«Colocar interruptores» abre su ventana desde Ambientes"
+      );
+      const F = await J(
+        "[...document.querySelectorAll('#itLista .it-fila')].slice(1).map(f => [f.querySelector('[data-it-si]').checked, f.textContent])"
+      );
+      const fx = n => F.find(f => f[1].startsWith(n)) || [false, ""];
+      ok(
+        fx("Dorm int")[0] && fx("Baño int")[0] && fx("Esc int")[0] && /Pas int/.test(fx("Dorm int")[1]),
+        "dormitorio, baño y escalera vienen marcados, con su puerta hacia el pasadizo"
+      );
+      ok(!fx("Pas int")[0] && /ya tiene 1/.test(fx("Pas int")[1]), "el pasadizo que ya tiene interruptor no se toca");
+      const pd = await enM("Dorm int");
+      ok(
+        pd && pd[0] === 1.25 && pd[1] === 4.5 && (await J(`${fila("Dorm int")}.letra`)) === "c",
+        `dormitorio: del lado de la manija, a 0.15 m del vano (${pd}), con la letra que ya tenían sus luminarias (c)`
+      );
+      const pb = await enM("Baño int");
+      ok(
+        (await J(`${fila("Baño int")}.fuera`)) && pb && pb[1] === 4.7 && /170-326/.test(fx("Baño int")[1]),
+        `baño con ducha junto a la puerta: el interruptor va por fuera, en el pasadizo (${pb}), 170-326(3)`
+      );
+      ok(
+        (await J(`${fila("Esc int")}.k`)) === "int3" && /170-328\(1\)/.test(fx("Esc int")[1]),
+        "escalera: interruptor de tres vías, 170-328(1)"
+      );
+      const le = await J("itPropuesta().filter(x => x.si).map(x => x.letra)");
+      ok(
+        new Set(le).size === le.length && !le.includes("a"),
+        `letras distintas y sin repetir la del pasadizo (${le.join(", ")})`
+      );
+      // Vista previa; N vuelve a la ventana
+      await clic('#itDlg [data-it="ver"]');
+      ok(
+        (await J("$('itDlg').hidden")) && /¿Colocar 3 interruptores/.test(await ev("$('plCmdL').textContent")),
+        "la vista previa pregunta en la línea de comandos"
+      );
+      await ev("IT.pedido('N'); 1");
+      ok(!(await J("$('itDlg').hidden")) && (await J(nInt)) === 1, "con N vuelve a la ventana sin colocar nada");
+      // Colocar: los interruptores y las luminarias quedan con la misma letra; Ctrl+Z quita todo
+      const antes = await J("itPropuesta().filter(x => x.si).map(x => [x.letra, x.lums])");
+      await clic('#itDlg [data-it="colocar"]');
+      ok((await J(nInt)) === 4, "colocados 3 interruptores");
+      ok(
+        await J(`(() => {
+      const D = dsD();
+      return ${JSON.stringify(antes)}.every(([l, lums]) => {
+        return lums.every(id => D.els.find(e => e.id === id).enc === l) && D.els.some(e => dsEsInt(e) && e.enc === l);
+      }) && D.els.filter(e => e.k === "int3").length === 1;
+    })()`),
+        "cada luminaria quedó con la letra de su interruptor; uno de tres vías en la escalera"
+      );
+      ok((await J("$('itDlg').hidden")) && !(await J("$('ambDlg').hidden")), "al colocar se vuelve a Ambientes");
+      await ev("edHist(-1); 1");
+      ok((await J(nInt)) === 1, "deshacer quita todos los colocados");
+      await ev("PL_MOD.trazos = PL_MOD.trazos.filter(t => !(t.e >= 990001 && t.e <= 990004)); ambCerrar(); 1");
+      await clic('[data-ed="cancelar"]');
+      await ev(
+        "document.querySelector('.welcome:not([hidden]) .vw-btn.def, .welcome:not([hidden]) .btn:not(.sec)')?.click(); 1"
+      );
+    }
+  );
   prueba("Editor de diseño: la tubería llega justo al dibujo de cada artefacto (sin espacio)", async ok => {
     await ejemplo("uni");
     await abrirPlano();
