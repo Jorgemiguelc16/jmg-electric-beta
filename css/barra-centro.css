@@ -849,10 +849,6 @@ fieldset.resalta {
   border: 0;
   background: none;
 }
-.c-nm .sin,
-.c-vdat .sin {
-  color: var(--muted);
-}
 /* Mis proyectos: lista de dos líneas por proyecto (el que se señala se ve en grande en la vista previa) */
 .c-lista {
   display: grid;
@@ -915,21 +911,6 @@ fieldset.resalta {
   padding: 3px 11px;
   font-size: 12px;
   min-height: 0;
-}
-.c-nm .okk,
-.c-vdat .okk {
-  color: var(--ok);
-  font-weight: 600;
-}
-.c-nm .pend,
-.c-vdat .pend {
-  color: #a86b12;
-  font-weight: 600;
-}
-.c-nm .bad,
-.c-vdat .bad {
-  color: var(--bad);
-  font-weight: 600;
 }
 /* Vista previa del proyecto */
 .c-vista {
@@ -1379,4 +1360,118 @@ fieldset.resalta {
   #tab-inicio .c-st {
     padding-block: 0;
   }
+}
+
+/* Mis proyectos y vista previa con aspecto sobrio: el tipo en gris y mayúsculas pequeñas, el estado en una insignia
+   con ícono debajo de la máxima demanda, la fila señalada sin fondo amarillo y la máxima demanda en un recuadro
+   oscuro como la barra superior (el dorado queda solo de acento). */
+.c-tag {
+  font: 600 9.5px/1.55 var(--f-body);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  background: var(--panel2);
+  color: var(--muted);
+  border: 1px solid var(--line);
+  padding: 0 6px;
+  border-radius: 3px;
+}
+.c-est {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font: 600 10.5px/1.65 var(--f-body);
+  padding: 0 8px 0 6px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, currentColor 28%, transparent);
+  background: color-mix(in srgb, currentColor 8%, transparent);
+  white-space: nowrap;
+}
+.c-est svg {
+  width: 11px;
+  height: 11px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.c-est.okk {
+  color: var(--ok);
+}
+.c-est.pend {
+  color: var(--warn);
+}
+.c-est.bad {
+  color: var(--bad);
+}
+.c-est.sin {
+  color: var(--muted);
+}
+#tab-inicio .c-md {
+  display: grid;
+  justify-items: end;
+  gap: 3px;
+  min-width: 96px;
+}
+#tab-inicio .c-md b {
+  font: 600 14px var(--f-mono);
+  color: var(--ink);
+}
+#tab-inicio .c-md b small {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--muted);
+}
+#tab-inicio .c-it.sel,
+#tab-inicio .c-it.pin,
+:root[data-theme="dark"] #tab-inicio .c-it.sel,
+:root[data-theme="dark"] #tab-inicio .c-it.pin {
+  background: color-mix(in srgb, var(--ink) 4%, var(--panel));
+}
+#tab-inicio .c-vdat b {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+#tab-inicio .c-vdat b > small {
+  font-weight: 500;
+  color: var(--muted);
+}
+#tab-inicio .c-vnum div,
+:root[data-theme="dark"] #tab-inicio .c-vnum div {
+  background: var(--panel2);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 5px 9px 4px;
+}
+#tab-inicio .c-vnum span {
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+#tab-inicio .c-vnum div:first-child,
+:root[data-theme="dark"] #tab-inicio .c-vnum div:first-child {
+  background: #1f252c;
+  border-color: #1f252c;
+  box-shadow: inset 3px 0 0 #ffc800;
+}
+#tab-inicio .c-vnum div:first-child span {
+  color: #aab2bb;
+}
+#tab-inicio .c-vnum div:first-child b {
+  color: #fff;
+}
+#tab-inicio .c-vnum div:first-child b small {
+  color: #ffc800;
+}
+:root[data-theme="dark"] #tab-inicio .c-vnum div:first-child {
+  background: #0f1317;
+  border-color: var(--line);
+}
+#tab-inicio .c-nm {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }

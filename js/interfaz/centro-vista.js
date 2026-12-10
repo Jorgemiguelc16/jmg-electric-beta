@@ -53,15 +53,23 @@ function datosProy(o) {
   const R = calcProy(o);
   return R ? resumenDatos(R) : null;
 }
-// Estado del último cálculo, en una palabra con su color
+// Estado del último cálculo: insignia sobria con su ícono (conforme, datos pendientes, revisar o sin calcular)
+const EST_ICO = {
+  okk: '<path d="M4 8.5 7 11.5 12.5 5"/>',
+  pend: '<circle cx="8" cy="8" r="5.5"/><path d="M8 5v3.2l2 1.3"/>',
+  bad: '<path d="M8 4v5M8 11.6v.2"/>',
+  sin: '<path d="M3.5 8a4.5 4.5 0 1 0 1.4-3.3M3.5 3v2.2h2.2"/>'
+};
 function estProy(r) {
+  const b = (c, t, tit) =>
+    `<span class="c-est ${c}"${tit ? ` title="${tit}"` : ""}><svg viewBox="0 0 16 16" aria-hidden="true">${EST_ICO[c]}</svg>${t}</span>`;
   return !r
-    ? `<span class="sin" title="Abra el proyecto una vez para ver su estado">● Ábralo para actualizar</span>`
+    ? b("sin", "Sin calcular", "Abra el proyecto una vez para ver su estado")
     : r.pend > 0
-      ? `<span class="pend">● ${r.pend} dato${r.pend === 1 ? "" : "s"} pendiente${r.pend === 1 ? "" : "s"}</span>`
+      ? b("pend", `${r.pend} dato${r.pend === 1 ? "" : "s"} pendiente${r.pend === 1 ? "" : "s"}`)
       : r.ok
-        ? `<span class="okk">● Conforme</span>`
-        : `<span class="bad">● Revisar</span>`;
+        ? b("okk", "Conforme")
+        : b("bad", "Revisar");
 }
 
 /* Unifilar simplificado (SVG de 320 × 150): acometida, medidor e interruptor general con su alimentador; la barra del
@@ -189,7 +197,7 @@ function vistaProy(id) {
     `${fig}
     <h3>${esc(o.p_nombre)}<span class="c-tag">${esc(t.tag)}</span></h3>
     <div class="c-vnum"><div><span>Máx. demanda</span><b>${kw(r && r.MD)}</b></div><div><span>Pot. instalada</span><b>${kw(d.Pi)}</b></div><div><span>Circuitos</span><b>${d.nc || "—"}</b></div></div>
-    <div class="c-vdat">${fila("Lugar y datos", [esc((o.p_ubic || "").split(",")[0]), descProy(o, t)].filter(Boolean).join(" · "))}${fila("Estado", `${estProy(r)} · ${fechaCorta(o.savedAt)}`)}</div>
+    <div class="c-vdat">${fila("Lugar y datos", [esc((o.p_ubic || "").split(",")[0]), descProy(o, t)].filter(Boolean).join(" · "))}${fila("Estado", `<small>${fechaCorta(o.savedAt)}</small>${estProy(r)}`)}</div>
     <div class="c-vact"><button type="button" class="btn sm" data-c="abrir" data-id="${id}">${r && r.pend > 0 ? "Continuar" : "Abrir"}</button><button type="button" class="btn sec sm" data-c="pdf" data-id="${id}">Expediente PDF</button><button type="button" class="btn sec sm" data-c="metrado" data-id="${id}">Metrado</button></div>`;
 }
 // Unifilar completo en grande (el mismo de la lámina), sobre la página

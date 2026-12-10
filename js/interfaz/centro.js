@@ -78,8 +78,8 @@ function centro() {
           r = o.res;
         return `<div class="c-it${o.id === PID ? " fix" : ""}" data-id="${o.id}" title="Clic para fijarlo en la vista previa"><img src="${imgProy(o, t)}" alt="">
         <span class="c-nm"><b>${esc(o.p_nombre)}</b><span class="c-tag">${esc(t.tag)}</span>
-        <small>${[esc((o.p_ubic || "").split(",")[0]), descProy(o, t)].filter(Boolean).join(" · ")} · ${estProy(r)} · ${fechaCorta(o.savedAt)}</small></span>
-        <span class="c-md">${r && r.MD ? fmt(r.MD / 1000, 2) + " kW" : "—"}</span>
+        <small>${[esc((o.p_ubic || "").split(",")[0]), descProy(o, t), fechaCorta(o.savedAt)].filter(Boolean).join(" · ")}</small></span>
+        <span class="c-md"><b>${r && r.MD ? `${fmt(r.MD / 1000, 2)} <small>kW</small>` : "—"}</b>${estProy(r)}</span>
         <button type="button" class="btn sm" data-c="abrir" data-id="${o.id}">${r && r.pend > 0 ? "Continuar" : "Abrir"}</button></div>`;
       })
       .join("");
