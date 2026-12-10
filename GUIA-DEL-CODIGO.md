@@ -227,40 +227,42 @@ termina con su recuadro de notas (`notasSvg()`, `planos/dibujo.js`) y su rótulo
 
 ## 3. Los estilos de `css/`
 
-La apariencia está en 27 archivos que `index.html` carga **en este orden**. El orden importa: si dos reglas dicen
+La apariencia está en 29 archivos que `index.html` carga **en este orden**. El orden importa: si dos reglas dicen
 cosas distintas sobre lo mismo, gana la de más abajo, aunque esté en otro archivo. Los colores y tamaños se
 definen una sola vez como variables (`--bg`, `--panel`, `--acc`…) en `sitio.css` y en `temas.css` /
 `paletas.css`, y las demás reglas las usan.
 
 | #   | Archivo                   | Qué contiene                                                                                                                   |
 | --- | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| 1   | `sitio.css`               | Variables, cabecera, Inicio, formularios, resultados, normas, ajustes y marca                                                  |
-| 2   | `sitio-paginas.css`       | Continuación: portada y lista de proyectos, vistas de resultados, Guía, Soporte, Ajustes y Herramientas en columnas, impresión |
-| 3   | `sitio-dialogos.css`      | Continuación: portada del Inicio, respaldo, bienvenida, diálogo DXF, datos pendientes, resultado preliminar y versiones        |
-| 4   | `aplicacion.css`          | Espacio de trabajo: barra de título, cinta, explorador, documento, propiedades y barra de estado                               |
-| 5   | `aplicacion-dialogos.css` | Continuación: asistente de nuevo proyecto, ayudas ⓘ, paneles laterales, avisos, presupuesto y estado del guardado              |
-| 6   | `expediente.css`          | Expediente técnico (PDF): portada, índices, secciones y notación matemática                                                    |
-| 7   | `expediente-tablas.css`   | Continuación: tablas técnicas, ecuaciones y manual en PDF                                                                      |
-| 8   | `temas.css`               | Temas claro, oscuro y automático (solo en pantalla)                                                                            |
-| 9   | `paletas.css`             | Paletas de identidad, selector de paleta, cinta compacta, Ajustes, Novedades, recomendaciones, logo y zoom                     |
-| 10  | `barra-centro.css`        | Barra superior, menú lateral, Centro de ingeniería y firma del autor                                                           |
-| 11  | `inicio-proyectos.css`    | Continuación: Inicio compacto, Mis proyectos, vista previa con sus cifras y unifilar, unifilar completo                        |
-| 12  | `inicio-portada.css`      | Continuación: el Inicio llena la pantalla, portada con la foto, fondo claro, lista sobria y menú lateral cuidado               |
-| 13  | `acceso.css`              | Pantalla de ingreso, menú de la cuenta y Administración                                                                        |
-| 14  | `admin.css`               | Administración: PIN, barra de herramientas y la hoja de cuentas (js/cuenta/)                                                   |
-| 15  | `admin-panel.css`         | Continuación: panel del administrador (calendario, agenda, pendientes, notas y actividad)                                      |
-| 16  | `ventanas.css`            | Menús de la cinta, cuadro de conductores y ficha del circuito                                                                  |
-| 17  | `ventanas-cargas.css`     | Continuación: editor de cargas especiales y Verificar longitudes                                                               |
-| 18  | `ventanas-metrado.css`    | Continuación: precios unitarios, Planos para AutoCAD y materiales del metrado                                                  |
-| 19  | `fichas.css`              | Ficha del tablero, datos del proyecto, departamentos y paneles laterales                                                       |
-| 20  | `parametros.css`          | Continuación: ventana Parámetros de diseño (navegación, tarjetas, rótulos de origen y efecto en el cálculo)                    |
-| 21  | `plano.css`               | Editor de diseño: barra de título, lienzo del plano, línea de indicaciones, láminas, editor de símbolos y revisión             |
-| 22  | `plano-cinta.css`         | Continuación: sin plano, leyendo el plano, panel de plantas y capas, barra de estado, panel de propiedades y cinta del editor  |
-| 23  | `plano-diseno.css`        | Continuación del editor (mismo orden de cascada): elementos del diseño, propiedades, capas, menú y barra de estado             |
-| 24  | `plano-ventanas.css`      | Ventanas del editor: biblioteca, tablero, luminarias y datos para el cálculo                                                   |
-| 25  | `plano-ambientes.css`     | Ventana «Ambientes e iluminación»: ambientes del diseño, niveles de iluminación y cálculo de iluminación                       |
-| 26  | `plano-paneles.css`       | Revisión, panel Proyecto, buscar y reemplazar, Potencias y colores de circuitos                                                |
-| 27  | `plano-oscuro.css`        | Tema oscuro (gris) de las ventanas del editor                                                                                  |
+| 1   | `sitio.css`               | Variables, franja y cabecera, Inicio, tipo de edificación y barra de cálculo                                                   |
+| 2   | `sitio-formularios.css`   | Continuación: formularios, tarjetas del sistema de suministro, resultados, normas, ajustes, marca y unifilar                   |
+| 3   | `sitio-paginas.css`       | Continuación: portada y lista de proyectos, vistas de resultados, Guía, Soporte, Ajustes y Herramientas en columnas, impresión |
+| 4   | `sitio-dialogos.css`      | Continuación: portada del Inicio, respaldo, bienvenida, diálogo DXF, datos pendientes, resultado preliminar y versiones        |
+| 5   | `aplicacion.css`          | Espacio de trabajo: barra de título, cinta, explorador, documento, propiedades y barra de estado                               |
+| 6   | `aplicacion-dialogos.css` | Continuación: asistente de nuevo proyecto, ayudas ⓘ, paneles laterales, avisos, presupuesto y estado del guardado              |
+| 7   | `expediente.css`          | Expediente técnico (PDF): portada, índices, secciones y notación matemática                                                    |
+| 8   | `expediente-tablas.css`   | Continuación: tablas técnicas, ecuaciones y manual en PDF                                                                      |
+| 9   | `temas.css`               | Temas claro, oscuro y automático (solo en pantalla)                                                                            |
+| 10  | `paletas.css`             | Paletas de identidad, selector de paleta, cinta compacta, Ajustes, Novedades, recomendaciones, logo y zoom                     |
+| 11  | `barra-centro.css`        | Barra superior, menú lateral, Centro de ingeniería y firma del autor                                                           |
+| 12  | `inicio-proyectos.css`    | Continuación: Inicio compacto, Mis proyectos, vista previa con sus cifras y unifilar, unifilar completo                        |
+| 13  | `inicio-portada.css`      | Continuación: el Inicio llena la pantalla, portada con la foto, fondo claro, lista sobria y menú lateral cuidado               |
+| 14  | `acceso.css`              | Pantalla de ingreso, menú de la cuenta y Administración                                                                        |
+| 15  | `admin.css`               | Administración: PIN, barra de herramientas y la hoja de cuentas (js/cuenta/)                                                   |
+| 16  | `admin-panel.css`         | Continuación: panel del administrador (calendario, agenda, pendientes, notas y actividad)                                      |
+| 17  | `ventanas.css`            | Menús de la cinta, cuadro de conductores y ficha del circuito                                                                  |
+| 18  | `ventanas-cargas.css`     | Continuación: editor de cargas especiales y Verificar longitudes                                                               |
+| 19  | `ventanas-metrado.css`    | Continuación: precios unitarios, Planos para AutoCAD y materiales del metrado                                                  |
+| 20  | `fichas.css`              | Ficha del tablero, datos del proyecto, departamentos y paneles laterales                                                       |
+| 21  | `parametros.css`          | Continuación: ventana Parámetros de diseño (navegación, tarjetas, rótulos de origen y efecto en el cálculo)                    |
+| 22  | `plano.css`               | Editor de diseño: barra de título, lienzo del plano, línea de indicaciones, láminas, editor de símbolos, buscar y atajos       |
+| 23  | `plano-revision.css`      | Continuación: metrado del diseño, plantillas y versiones, resumen por planta, revisión, reglas de seguridad y duchas           |
+| 24  | `plano-cinta.css`         | Continuación: sin plano, leyendo el plano, panel de plantas y capas, barra de estado, panel de propiedades y cinta del editor  |
+| 25  | `plano-diseno.css`        | Continuación del editor (mismo orden de cascada): elementos del diseño, propiedades, capas, menú y barra de estado             |
+| 26  | `plano-ventanas.css`      | Ventanas del editor: biblioteca, tablero, luminarias y datos para el cálculo                                                   |
+| 27  | `plano-ambientes.css`     | Ventana «Ambientes e iluminación»: ambientes del diseño, niveles de iluminación y cálculo de iluminación                       |
+| 28  | `plano-paneles.css`       | Revisión, panel Proyecto, buscar y reemplazar, Potencias y colores de circuitos                                                |
+| 29  | `plano-oscuro.css`        | Tema oscuro (gris) de las ventanas del editor                                                                                  |
 
 Las rutas de imágenes dentro de `css/` empiezan con `../img/`. **Para un estilo nuevo**, va en el archivo de
 su tema; si cambia algo de otro archivo, comprobar con `npm run capturas` que solo cambió lo buscado.
