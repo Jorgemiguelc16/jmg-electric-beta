@@ -107,7 +107,7 @@ $("amPaneCal").addEventListener("click", e => {
   // La otra ventana se abre sola (esta se cierra) y, al cerrarla, se vuelve aquí
   if (b.dataset.il === "auto") {
     ambCerrar();
-    LC_VOLVER = true;
+    LC.volver = true;
     return lcAbrir();
   }
   IL_VOLVER = true;

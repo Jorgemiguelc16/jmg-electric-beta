@@ -19,11 +19,33 @@
    ancho de la hoja más 0.15 m de la bisagra, que es el vano y la puerta abierta contra la pared. En terraza, patio
    y garaje van a prueba de agua (09-93-19). Quedan sin circuito (se asignan después). Ventana con una fila por
    ambiente, vista previa en el plano y Ctrl+Z para deshacer, como «Colocar luminarias». */
-const CT_VW = ventanaMovil(document.querySelector("#ctDlg .vw"), "jmg-electric-colocar-tomacorrientes", {
-  w: 1000,
-  h: 560,
-  minW: 680,
-  minH: 300
+/* La ventana (pieza común: js/editor/ambientes/colocar-ventana.js). CT.sel: elección por ambiente { [id]: { si, k, n } };
+   CT.volver: se abrió desde la ventana de ambientes y al cerrar se vuelve a ella */
+const CT = colocarVentana({
+  id: "ct",
+  clave: "jmg-electric-colocar-tomacorrientes",
+  tam: { w: 1000, h: 560, minW: 680, minH: 300 },
+  volverA: "amb",
+  nombre: ["tomacorriente", "colocado"],
+  propuesta: () => ctPropuesta(),
+  idDe: x => x.id,
+  listo: x => x.si && x.n,
+  cuantos: x => x.n,
+  quitar: x => x.ids,
+  pos: x => x.T.pos,
+  sims: x => ctSims(x),
+  filas: L => ctFilas(L),
+  cuentaMas: () => {
+    const nPu = ctPuertas().length;
+    return nPu
+      ? ` · ${nPu} puerta${nPu === 1 ? "" : "s"} en el plano`
+      : " · no se encontraron puertas en el plano: revise los vanos";
+  },
+  cambio: (t, d) => {
+    if (d.ctK !== undefined) CT.sel[d.ctK] = { ...(CT.sel[d.ctK] || {}), k: t.value };
+    else if (d.ctN !== undefined)
+      CT.sel[d.ctN] = { ...(CT.sel[d.ctN] || {}), n: Math.max(1, Math.min(20, Math.round(+t.value) || 1)) };
+  }
 });
 // Criterios del proyectista (m): margen de la puerta, distancia a una esquina, separación en el mostrador y área
 // por espacio de carro
@@ -51,13 +73,6 @@ const CT_PUBLICO = { eje: 5, r: "150-700(12)" };
 // Símbolos que se ofrecen y tomacorrientes de pared que se cuentan (y se reemplazan con «Todos»)
 const CT_SIMB = ["toma", "tomaPA", "toma1"];
 const ctEsToma = e => e.t === "sim" && plArt(e.k)[0] === "to" && plArt(e.k)[1] === "toma" && e.k !== "toma3";
-let CT_PL = -1,
-  // Elección por ambiente: { [id]: { si, k, n } }
-  CT_SEL = {},
-  // Propuesta a la vista en el plano (vista previa) o null
-  CT_VER = null,
-  // Se abrió desde la ventana de ambientes: al cerrar se vuelve a ella
-  CT_VOLVER = false;
 
 /* Puertas del plano de arquitectura: [{ x, y, r }] (bisagra y ancho de la hoja, en unidades del dibujo) */
 function ctPuertas() {
@@ -313,10 +328,10 @@ function ctPropuesta() {
       cy /= e.pts.length / 2;
       return { e, m2: a * f * f, ip: pl.findIndex(p => cx >= p.x0 && cx <= p.x1 && cy >= p.y0 && cy <= p.y1) };
     })
-    .filter(o => CT_PL < 0 || o.ip === CT_PL)
+    .filter(o => CT.pl < 0 || o.ip === CT.pl)
     .map(({ e, m2, ip }) => {
       const R = ctRegla(e.ar),
-        S = CT_SEL[e.id] || {},
+        S = CT.sel[e.id] || {},
         k = CT_SIMB.includes(S.k) ? S.k : R.pa ? "tomaPA" : "toma",
         nGar = R.gar ? (S.n > 0 ? S.n : Math.max(1, Math.floor(m2 / CT_CRIT.carro + 1e-9))) : 0,
         T = R.sin || R.noViv ? { pos: [], util: 0 } : ctTomas(e.pts, R, puertas, f, nGar, m2),
@@ -342,22 +357,8 @@ function ctPropuesta() {
     })
     .sort((a, b) => a.ip - b.ip || dpOrdAmb(a.e.ar.amb) - dpOrdAmb(b.e.ar.amb) || a.nom.localeCompare(b.nom));
 }
-function ctAbrir() {
-  if (!amHayPlano()) return toast("Primero abra el plano de arquitectura en DXF");
-  CT_VER = null;
-  $("ctDlg").hidden = false;
-  vwFondo();
-  CT_VW.abrir();
-  ctRender();
-}
-function ctCerrar(volver = true) {
-  $("ctDlg").hidden = true;
-  vwFondo();
-  if (volver && CT_VOLVER) {
-    CT_VOLVER = false;
-    amVentana("amb");
-  }
-}
+const ctAbrir = () => CT.abrir();
+const ctSobre = (g, d) => CT.sobre(g, d);
 // Nota de una fila: por qué no se colocan o qué revisar
 function ctNota(x) {
   if (x.R.sin) return "elija el tipo de ambiente";
@@ -382,16 +383,9 @@ function ctReglaTxt(R) {
   if (R.uno) return "al menos 1 doble";
   return "ninguno";
 }
-function ctRender() {
-  if ($("ctDlg").hidden) return;
-  const pl = EPL.plantas,
-    L = ctPropuesta(),
-    m = (v, d = 0) => fmt(v, d),
-    nPu = ctPuertas().length;
-  $("ctPlanta").innerHTML =
-    `<option value="-1">${pl.length ? "Todas las plantas" : "Todo el diseño"}</option>` +
-    pl.map((p, i) => `<option value="${i}"${i === CT_PL ? " selected" : ""}>${esc(p.n)}</option>`).join("");
-  $("ctPlanta").hidden = !pl.length;
+// Filas de la ventana: una por ambiente del diseño
+function ctFilas(L) {
+  const m = (v, d = 0) => fmt(v, d);
   const fila = x => {
     const op = CT_SIMB.map(
         k => `<option value="${k}"${k === x.k ? " selected" : ""}>${esc(DS_CAT[k].n)}</option>`
@@ -402,124 +396,10 @@ function ctRender() {
         : `<b>${x.n || "—"}</b>`;
     return `<div class="ct-fila${x.bloq || !x.n ? " lc-bloq" : ""}"><input type="checkbox" data-ct-si="${x.id}"${x.si ? " checked" : ""}${x.bloq || !x.n ? " disabled" : ""} aria-label="Colocar en ${esc(x.nom)}"><span class="il-nom"><b>${esc(x.nom)}</b><small>${esc(x.tipo || "sin tipo")}</small></span><span title="${esc(R.t && R.t.cne ? R.t.cne : "")}">${esc(ctReglaTxt(R))}<em>${R.r ? `CNE ${esc(R.r)}` : ""}</em></span><span class="am-n">${x.T.util ? m(x.T.util, 2) : "—"}</span><span class="am-n">${cant}</span><span class="am-n" title="Mayor distancia de un punto de la pared utilizable al tomacorriente más cercano">${x.T.hueco != null && x.n ? m(x.T.hueco, 2) : "—"}</span><select data-ct-k="${x.id}" aria-label="Símbolo para ${esc(x.nom)}"${R.sin || R.noViv || R.no ? " disabled" : ""}>${op}</select><span class="lc-nota">${esc(ctNota(x))}</span></div>`;
   };
-  const sel = L.filter(x => x.si),
-    n = sel.reduce((s, x) => s + x.n, 0);
   $("ctLista").innerHTML = L.length
     ? `<div class="ct-fila il-cab"><span></span><span>Ambiente</span><span>Regla</span><span class="am-n" title="Pared utilizable: tramos de 0.90 m o más, sin puertas (150-702(6))">Pared útil (m)</span><span class="am-n">Cantidad</span><span class="am-n" title="Mayor distancia de un punto de la pared utilizable al tomacorriente más cercano (máximo 2 m, 150-702(3))">Distancia máx. (m)</span><span>Símbolo</span><span></span></div>` +
       L.map(fila).join("")
     : '<p class="rev-ok">No hay ambientes en el diseño. Márquelos primero (Ambientes del diseño › Detectar ambientes).</p>';
-  $("ctCuenta").textContent =
-    (sel.length
-      ? `${n} tomacorriente${n === 1 ? "" : "s"} en ${sel.length} ambiente${sel.length === 1 ? "" : "s"}`
-      : "Ningún ambiente elegido") +
-    (nPu
-      ? ` · ${nPu} puerta${nPu === 1 ? "" : "s"} en el plano`
-      : " · no se encontraron puertas en el plano: revise los vanos");
-  const bC = document.querySelector('#ctDlg [data-ct="colocar"]');
-  bC.disabled = !sel.length;
-  bC.textContent = sel.length ? `Colocar ${n}` : "Colocar";
-  document.querySelector('#ctDlg [data-ct="ver"]').disabled = !sel.length;
 }
 // Posición y giro de cada tomacorriente de una fila (pegado al muro, mirando al ambiente)
 const ctSims = x => x.T.pos.map(p => ({ k: x.k, ...dsApoyar(x.k, [p.x, p.y], -p.nx, -p.ny) }));
-// Coloca los tomacorrientes de la propuesta (una sola vez en el historial: Ctrl+Z deshace todo)
-function ctColocar(L) {
-  const sel = L.filter(x => x.si && x.n);
-  if (!sel.length) return 0;
-  const D = dsD(),
-    quitar = new Set(sel.flatMap(x => x.ids));
-  if (quitar.size) D.els = D.els.filter(e => !quitar.has(e.id));
-  DS_SEL.clear();
-  let n = 0;
-  sel.forEach(x => {
-    const capa = DS_SIS[DS_CAT[x.k].s].capa;
-    dsCapa(capa);
-    ctSims(x).forEach(s => {
-      DS_SEL.add(dsAgregar({ t: "sim", k: s.k, x: s.x, y: s.y, r: s.r, capa }).id);
-      n++;
-    });
-  });
-  edCambio();
-  plSobreDibujar();
-  toast(
-    `${n} tomacorriente${n === 1 ? "" : "s"} colocado${n === 1 ? "" : "s"} en ${sel.length} ambiente${sel.length === 1 ? "" : "s"}${quitar.size ? ` (se quitaron ${quitar.size})` : ""} · Ctrl+Z para deshacer`
-  );
-  return n;
-}
-// Vista previa en el plano: los tomacorrientes fantasma mientras se confirma en la línea de comandos
-function ctPedido(v) {
-  const L = CT_VER;
-  CT_VER = null;
-  plPedir(null);
-  if (/^s/i.test(v) && L) {
-    ctColocar(L);
-    if (CT_VOLVER) {
-      CT_VOLVER = false;
-      amVentana("amb");
-    }
-  } else {
-    plSobreDibujar();
-    ctAbrir();
-  }
-}
-function ctVer() {
-  const L = ctPropuesta().filter(x => x.si && x.n);
-  if (!L.length) return;
-  CT_VER = L.map(x => ({ ...x, S: ctSims(x) }));
-  ctCerrar(false);
-  const pts = L.flatMap(x => x.T.pos),
-    xs = pts.map(p => p.x),
-    ys = pts.map(p => p.y),
-    mg = 2 / (EPL.f || 1),
-    n = pts.length;
-  plVer(Math.min(...xs) - mg, Math.min(...ys) - mg, Math.max(...xs) + mg, Math.max(...ys) + mg);
-  plPedir(`¿Colocar ${n} tomacorriente${n === 1 ? "" : "s"}? (S: sí · N: volver a la ventana)`, "S", ctPedido);
-  plSobreDibujar();
-}
-function ctSobre(g, d) {
-  if (!CT_VER || $("plCmdIn").hidden || plPedir.fn !== ctPedido) return;
-  const gv = PL_OSCURO ? "#8fc1f0" : "#1f6fd6";
-  g.save();
-  g.globalAlpha = 0.6;
-  CT_VER.forEach(x =>
-    x.S.forEach(s => {
-      const [X, Y] = plAPant(s.x, s.y);
-      dsDibSim(g, s.k, X, Y, (s.r * Math.PI) / 180, dsUk(s.k) * PLV.s, gv, null, d);
-    })
-  );
-  g.restore();
-}
-$("ctDlg").addEventListener("click", e => {
-  if (e.target.id === "ctDlg") return ctCerrar();
-  const b = e.target.closest("[data-ct]");
-  if (!b) return;
-  const a = b.dataset.ct;
-  if (a === "cerrar") return ctCerrar();
-  if (a === "max") return CT_VW.maximizar();
-  if (a === "todos" || a === "ninguno") {
-    ctPropuesta().forEach(x => (CT_SEL[x.id] = { ...(CT_SEL[x.id] || {}), si: a === "todos" }));
-    return ctRender();
-  }
-  if (a === "ver") return ctVer();
-  if (a === "colocar") {
-    const n = ctColocar(ctPropuesta());
-    if (n) ctCerrar();
-  }
-});
-$("ctDlg").addEventListener("change", e => {
-  const t = e.target,
-    d = t.dataset;
-  if (t.id === "ctPlanta") CT_PL = +t.value;
-  else if (d.ctSi !== undefined) CT_SEL[d.ctSi] = { ...(CT_SEL[d.ctSi] || {}), si: t.checked };
-  else if (d.ctK !== undefined) CT_SEL[d.ctK] = { ...(CT_SEL[d.ctK] || {}), k: t.value };
-  else if (d.ctN !== undefined)
-    CT_SEL[d.ctN] = { ...(CT_SEL[d.ctN] || {}), n: Math.max(1, Math.min(20, Math.round(+t.value) || 1)) };
-  ctRender();
-});
-$("ctDlg").addEventListener("keydown", e => {
-  if (e.key === "Escape") {
-    e.preventDefault();
-    ctCerrar();
-  }
-  e.stopPropagation();
-});

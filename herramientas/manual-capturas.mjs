@@ -112,7 +112,7 @@ await foto("g-colocar-lum", [
 await ev(`document.querySelector('#lcDlg [data-lc="ver"]').click(); 1`);
 await esperar(500);
 await foto("g-colocar-lum-ver", [["#plCmd", 1]]);
-await ev("lcPedido('N'); lcCerrar(false); ctAbrir(); 1");
+await ev("LC.pedido('N'); LC.cerrar(false); ctAbrir(); 1");
 await esperar(500);
 await foto("g-colocar-tomas", [
   ["#ctModo", 1],
@@ -124,7 +124,7 @@ await foto("g-colocar-tomas", [
 await ev(`document.querySelector('#ctDlg [data-ct="ver"]').click(); 1`);
 await esperar(500);
 await foto("g-colocar-tomas-ver", [["#plCmd", 1]]);
-await ev("ctPedido('N'); ctCerrar(false); plAjustar(); 1");
+await ev("CT.pedido('N'); CT.cerrar(false); plAjustar(); 1");
 
 // Tablero y artefactos
 await ev(`(() => {

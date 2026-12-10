@@ -390,7 +390,7 @@ $("ambDlg").addEventListener("click", e => {
   if (b && b.dataset.am === "detectar") return ambDetectar();
   if (b && b.dataset.am === "tomas") {
     ambCerrar();
-    CT_VOLVER = true;
+    CT.volver = true;
     return ctAbrir();
   }
   const tb = e.target.closest("[data-am-tab]");

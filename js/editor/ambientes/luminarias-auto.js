@@ -10,19 +10,35 @@
    La separación entre luminarias (y la mitad hacia la pared) no pasa de la máxima: altura útil × la relación de
    Parámetros › Iluminación (lumSep, criterio del proyectista, 1.5 por defecto) o la del tipo de luminaria (sep: haz
    abierto 1.5, medio 1.2, cerrado 1.0 u otro valor de la ficha), para que la iluminación sea uniforme. */
-const LC_VW = ventanaMovil(document.querySelector("#lcDlg .vw"), "jmg-electric-colocar-luminarias", {
-  w: 1040,
-  h: 560,
-  minW: 680,
-  minH: 300
+/* La ventana (pieza común: js/editor/ambientes/colocar-ventana.js). LC.sel: elección por ambiente { [id]: { si, lt } };
+   LC.volver: se abrió desde el cálculo de iluminación y al cerrar se vuelve a él */
+const LC = colocarVentana({
+  id: "lc",
+  clave: "jmg-electric-colocar-luminarias",
+  tam: { w: 1040, h: 560, minW: 680, minH: 300 },
+  volverA: "cal",
+  nombre: ["luminaria", "colocada"],
+  antes: () =>
+    (dsD().lums || []).some(t => !t.emer && (t.lm > 0 || t.w > 0))
+      ? ""
+      : "Agregue primero un tipo de luminaria con su potencia o su flujo (Tipos de luminaria)",
+  propuesta: () => lcPropuesta(),
+  idDe: x => x.a.id,
+  listo: x => x.si && x.M,
+  cuantos: x => x.M.pos.length,
+  quitar: x => x.a.ids,
+  pos: x => x.M.pos,
+  sims: x => x.M.pos.map(p => ({ k: x.k, x: p.x, y: p.y, r: x.M.ang ? (x.M.ang + 360) % 360 : 0 })),
+  extra: x => ({ lt: x.lt }),
+  // El ambiente se calcula con el tipo elegido
+  alColocar: x => {
+    if (x.el && x.el.ar && x.lt !== x.a.ref) x.el.ar.lt = x.lt;
+  },
+  filas: L => lcFilas(L),
+  cambio: (t, d) => {
+    if (d.lcLt !== undefined) LC.sel[d.lcLt] = { ...(LC.sel[d.lcLt] || {}), lt: t.value };
+  }
 });
-let LC_PL = -1,
-  // Elección por ambiente: { [id]: { si, lt } }
-  LC_SEL = {},
-  // Propuesta a la vista en el plano (vista previa) o null
-  LC_VER = null,
-  // Se abrió desde el cálculo de iluminación: al cerrar se vuelve a él
-  LC_VOLVER = false;
 
 /* Matriz uniforme y centrada de al menos N puntos en el polígono pts [x0, y0, x1, y1…] (unidades del dibujo, f metros
    por unidad), con la separación no mayor que smax (m; 0: sin límite). Devuelve { nx, ny, su, sv (separaciones en
@@ -121,11 +137,11 @@ function lcPropuesta() {
     modo = $("lcModo").value,
     porId = new Map(D.els.map(e => [String(e.id), e]));
   return R.areas
-    .filter(a => a.Em != null && a.Em > 0 && (LC_PL < 0 || a.ip === LC_PL))
+    .filter(a => a.Em != null && a.Em > 0 && (LC.pl < 0 || a.ip === LC.pl))
     .sort((a, b) => a.ip - b.ip || dpOrdAmb(a.amb) - dpOrdAmb(b.amb) || a.nom.localeCompare(b.nom))
     .map(a => {
       const el = porId.get(String(a.id)),
-        S = LC_SEL[a.id] || {},
+        S = LC.sel[a.id] || {},
         lt = S.lt && tipos.some(t => t.id === S.lt) ? S.lt : a.ref && tipos.some(t => t.id === a.ref) ? a.ref : "",
         t = tipos.find(x => x.id === lt) || null,
         fl = t ? lumFlujo(t) : { lm: 0 },
@@ -154,34 +170,12 @@ function lcPropuesta() {
       };
     });
 }
-function lcAbrir() {
-  if (!amHayPlano()) return toast("Primero abra el plano de arquitectura en DXF");
-  if (!(dsD().lums || []).some(t => !t.emer && (t.lm > 0 || t.w > 0)))
-    return toast("Agregue primero un tipo de luminaria con su potencia o su flujo (Tipos de luminaria)");
-  LC_VER = null;
-  $("lcDlg").hidden = false;
-  vwFondo();
-  LC_VW.abrir();
-  lcRender();
-}
-function lcCerrar(volver = true) {
-  $("lcDlg").hidden = true;
-  vwFondo();
-  if (volver && LC_VOLVER) {
-    LC_VOLVER = false;
-    amVentana("cal");
-  }
-}
-function lcRender() {
-  if ($("lcDlg").hidden) return;
-  const pl = EPL.plantas,
-    L = lcPropuesta(),
-    tipos = (dsD().lums || []).filter(t => !t.emer),
+const lcAbrir = () => LC.abrir();
+const lcSobre = (g, d) => LC.sobre(g, d);
+// Filas de la ventana: una por ambiente que pide iluminancia
+function lcFilas(L) {
+  const tipos = (dsD().lums || []).filter(t => !t.emer),
     m = (v, d = 0) => fmt(v, d);
-  $("lcPlanta").innerHTML =
-    `<option value="-1">${pl.length ? "Todas las plantas" : "Todo el diseño"}</option>` +
-    pl.map((p, i) => `<option value="${i}"${i === LC_PL ? " selected" : ""}>${esc(p.n)}</option>`).join("");
-  $("lcPlanta").hidden = !pl.length;
   const fila = x => {
     const a = x.a,
       op = tipos
@@ -204,119 +198,8 @@ function lcRender() {
                   : "";
     return `<div class="lc-fila${x.bloq ? " lc-bloq" : ""}"><input type="checkbox" data-lc-si="${a.id}"${x.si ? " checked" : ""}${x.bloq || !x.M ? " disabled" : ""} aria-label="Colocar en ${esc(a.nom)}"><span class="il-nom"><b>${esc(a.nom || a.tipo || "Ambiente")}</b><small>${esc(a.tipo)}</small></span><span class="am-n">${m(a.Em)}</span><span class="am-n">${m(a.m2, 2)}</span><select data-lc-lt="${a.id}" aria-label="Tipo de luminaria para ${esc(a.nom)}">${x.lt ? "" : '<option value="">— elija —</option>'}${op}</select><span class="am-n"><b>${x.N || "—"}</b></span><span class="am-n lc-mat">${x.M ? `${x.M.nx} × ${x.M.ny}` : "—"}<em>${x.M ? `${x.M.pos.length} luminaria${x.M.pos.length === 1 ? "" : "s"}` : ""}</em></span><span class="am-n" title="Máxima: ${m(x.smax, 2)} m = ${m(x.rs, 2)} × altura útil ${m(x.a.h, 2)} m${x.t && x.t.sep > 0 ? ` (del tipo ${esc(x.lt)})` : " (Parámetros › Iluminación)"}">${x.M ? `${m(x.M.su, 2)} × ${m(x.M.sv, 2)}` : "—"}<em>${x.M ? `a la pared ${m(x.M.su / 2, 2)} y ${m(x.M.sv / 2, 2)}` : ""}</em></span><span class="am-n il-res">${x.M ? m(x.EmR) : "—"}</span><span class="lc-nota">${nota}</span></div>`;
   };
-  const sel = L.filter(x => x.si),
-    nLum = sel.reduce((s, x) => s + x.M.pos.length, 0);
   $("lcLista").innerHTML = L.length
     ? `<div class="lc-fila il-cab"><span></span><span>Ambiente</span><span class="am-n">Pedida (lx)</span><span class="am-n">Área (m²)</span><span>Luminaria</span><span class="am-n" title="Luminarias necesarias: N = Em·A / (Φ·FU·FM)">N</span><span class="am-n" title="Luminarias a lo largo × a lo ancho del ambiente">Matriz</span><span class="am-n" title="Separación entre luminarias a lo largo × a lo ancho del ambiente; a la pared, la mitad">Separación (m)</span><span class="am-n" title="Iluminancia media con la matriz">Em (lx)</span><span></span></div>` +
       L.map(fila).join("")
     : '<p class="rev-ok">No hay ambientes que pidan iluminancia. Marque los ambientes y elija su tipo (Ambientes del diseño).</p>';
-  $("lcCuenta").textContent = sel.length
-    ? `${nLum} luminaria${nLum === 1 ? "" : "s"} en ${sel.length} ambiente${sel.length === 1 ? "" : "s"}`
-    : "Ningún ambiente elegido";
-  document.querySelector('#lcDlg [data-lc="colocar"]').disabled = !sel.length;
-  document.querySelector('#lcDlg [data-lc="ver"]').disabled = !sel.length;
-  document.querySelector('#lcDlg [data-lc="colocar"]').textContent = sel.length ? `Colocar ${nLum}` : "Colocar";
 }
-// Coloca las luminarias de la propuesta (una sola vez en el historial: Ctrl+Z deshace todo)
-function lcColocar(L) {
-  const sel = L.filter(x => x.si && x.M);
-  if (!sel.length) return 0;
-  const D = dsD(),
-    quitar = new Set();
-  sel.forEach(x => x.a.ids.forEach(id => quitar.add(id)));
-  if (quitar.size) D.els = D.els.filter(e => !quitar.has(e.id));
-  DS_SEL.clear();
-  let n = 0;
-  sel.forEach(x => {
-    const capa = DS_SIS[DS_CAT[x.k].s].capa;
-    dsCapa(capa);
-    x.M.pos.forEach(p => {
-      DS_SEL.add(
-        dsAgregar({ t: "sim", k: x.k, x: p.x, y: p.y, r: x.M.ang ? (x.M.ang + 360) % 360 : 0, capa, lt: x.lt }).id
-      );
-      n++;
-    });
-    // El ambiente se calcula con el tipo elegido
-    if (x.el && x.el.ar && x.lt !== x.a.ref) x.el.ar.lt = x.lt;
-  });
-  edCambio();
-  plSobreDibujar();
-  toast(
-    `${n} luminaria${n === 1 ? "" : "s"} colocada${n === 1 ? "" : "s"} en ${sel.length} ambiente${sel.length === 1 ? "" : "s"}${quitar.size ? ` (se quitaron ${quitar.size})` : ""} · Ctrl+Z para deshacer`
-  );
-  return n;
-}
-// Vista previa en el plano: las luminarias fantasma mientras se confirma en la línea de comandos
-function lcPedido(v) {
-  const L = LC_VER;
-  LC_VER = null;
-  plPedir(null);
-  if (/^s/i.test(v) && L) {
-    lcColocar(L);
-    if (LC_VOLVER) {
-      LC_VOLVER = false;
-      amVentana("cal");
-    }
-  } else {
-    plSobreDibujar();
-    lcAbrir();
-  }
-}
-function lcVer() {
-  const L = lcPropuesta().filter(x => x.si && x.M);
-  if (!L.length) return;
-  LC_VER = L;
-  lcCerrar(false);
-  const pts = L.flatMap(x => x.M.pos),
-    xs = pts.map(p => p.x),
-    ys = pts.map(p => p.y),
-    mg = 2 / (EPL.f || 1);
-  plVer(Math.min(...xs) - mg, Math.min(...ys) - mg, Math.max(...xs) + mg, Math.max(...ys) + mg);
-  const n = pts.length;
-  plPedir(`¿Colocar ${n} luminaria${n === 1 ? "" : "s"}? (S: sí · N: volver a la ventana)`, "S", lcPedido);
-  plSobreDibujar();
-}
-function lcSobre(g, d) {
-  if (!LC_VER || $("plCmdIn").hidden || plPedir.fn !== lcPedido) return;
-  const gv = PL_OSCURO ? "#8fc1f0" : "#1f6fd6";
-  g.save();
-  g.globalAlpha = 0.6;
-  LC_VER.forEach(x =>
-    x.M.pos.forEach(p => {
-      const [X, Y] = plAPant(p.x, p.y);
-      dsDibSim(g, x.k, X, Y, ((x.M.ang || 0) * Math.PI) / 180, dsUk(x.k) * PLV.s, gv, null, d);
-    })
-  );
-  g.restore();
-}
-$("lcDlg").addEventListener("click", e => {
-  if (e.target.id === "lcDlg") return lcCerrar();
-  const b = e.target.closest("[data-lc]");
-  if (!b) return;
-  const a = b.dataset.lc;
-  if (a === "cerrar") return lcCerrar();
-  if (a === "max") return LC_VW.maximizar();
-  if (a === "todos" || a === "ninguno") {
-    lcPropuesta().forEach(x => (LC_SEL[x.a.id] = { ...(LC_SEL[x.a.id] || {}), si: a === "todos" }));
-    return lcRender();
-  }
-  if (a === "ver") return lcVer();
-  if (a === "colocar") {
-    const n = lcColocar(lcPropuesta());
-    if (n) lcCerrar();
-  }
-});
-$("lcDlg").addEventListener("change", e => {
-  const t = e.target;
-  if (t.id === "lcPlanta") LC_PL = +t.value;
-  else if (t.dataset.lcSi !== undefined) LC_SEL[t.dataset.lcSi] = { ...(LC_SEL[t.dataset.lcSi] || {}), si: t.checked };
-  else if (t.dataset.lcLt !== undefined) LC_SEL[t.dataset.lcLt] = { ...(LC_SEL[t.dataset.lcLt] || {}), lt: t.value };
-  lcRender();
-});
-$("lcDlg").addEventListener("keydown", e => {
-  if (e.key === "Escape") {
-    e.preventDefault();
-    lcCerrar();
-  }
-  e.stopPropagation();
-});

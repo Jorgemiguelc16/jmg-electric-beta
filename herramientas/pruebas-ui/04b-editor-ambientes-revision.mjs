@@ -438,10 +438,10 @@ export default ({
     ok(
       (await J("$('lcDlg').hidden")) &&
         /¿Colocar 6 luminarias/.test(await ev("$('plCmdL').textContent")) &&
-        (await J("LC_VER.length")) >= 1,
+        (await J("LC.vista.length")) >= 1,
       "la vista previa cierra la ventana y pregunta en la línea de comandos"
     );
-    await ev("lcPedido('N'); 1");
+    await ev("LC.pedido('N'); 1");
     ok(!(await J("$('lcDlg').hidden")) && (await J(nLum)) === 1, "con N vuelve a la ventana sin colocar nada");
     // Colocar: la oficina cumple; el diseño vuelve al cálculo
     await clic('#lcDlg [data-lc="colocar"]');
@@ -458,7 +458,7 @@ export default ({
     await ev("edHist(-1); 1");
     ok((await J(nLum)) === 1 && (await J(area("Oficina auto"))).n === 0, "deshacer quita todas las colocadas");
     // «Todos»: reemplaza la que tiene la sala por su matriz
-    await ev("lcAbrir(); $('lcModo').value = 'todos'; lcRender(); 1");
+    await ev("lcAbrir(); $('lcModo').value = 'todos'; LC.render(); 1");
     await clic('#lcDlg [data-lc="colocar"]');
     const sa = await J(area("Sala auto"));
     ok(
@@ -575,13 +575,13 @@ export default ({
     ok(!fx("Oficina auto")[0] && /no es de vivienda/.test(fx("Oficina auto")[1]), "la oficina queda a criterio");
     // Vista previa; N vuelve a la ventana
     await clic('#ctDlg [data-ct="ver"]');
-    const n = await J("CT_VER.reduce((s, x) => s + x.n, 0)");
+    const n = await J("CT.vista.reduce((s, x) => s + x.n, 0)");
     ok(
       (await J("$('ctDlg').hidden")) &&
         new RegExp(`¿Colocar ${n} tomacorrientes`).test(await ev("$('plCmdL').textContent")),
       "la vista previa pregunta en la línea de comandos"
     );
-    await ev("ctPedido('N'); 1");
+    await ev("CT.pedido('N'); 1");
     ok(!(await J("$('ctDlg').hidden")) && (await J(nTo)) === 1, "con N vuelve a la ventana sin colocar nada");
     // Colocar y volver a Ambientes; Ctrl+Z quita todo
     await clic('#ctDlg [data-ct="colocar"]');
@@ -598,7 +598,7 @@ export default ({
     await ev("edHist(-1); 1");
     ok((await J(nTo)) === 1, "deshacer quita todos los colocados");
     // «Todos» reemplaza el de la sala
-    await ev("ambCerrar(); ctAbrir(); $('ctModo').value = 'todos'; ctRender(); 1");
+    await ev("ambCerrar(); ctAbrir(); $('ctModo').value = 'todos'; CT.render(); 1");
     const sa = await J(`${fila("Sala auto")}.n`);
     await clic('#ctDlg [data-ct="colocar"]');
     ok(
