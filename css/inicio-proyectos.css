@@ -1,0 +1,525 @@
+/* CENTRO DE INGENIERÍA (continuación de css/barra-centro.css, se carga justo después): Inicio compacto, Mis proyectos,
+   vista previa del proyecto con sus cifras y unifilar, y el unifilar completo sobre la página. */
+/* v2.6.2 · Mano de arrastre sobre el unifilar y resumen del proyecto plegable e independiente */
+.ap-doc .unif {
+  cursor: grab;
+}
+.ap-doc.arrastre .unif {
+  cursor: grabbing;
+}
+.pr-sum {
+  margin: 8px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  box-shadow: 0 2px 8px rgba(20, 48, 79, 0.1);
+  overflow: auto;
+}
+.pr-sum:before {
+  border-radius: 10px 10px 0 0;
+}
+.pr-sum .st {
+  cursor: pointer;
+  user-select: none;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.pr-sum .st::after {
+  content: "▾";
+  font-size: 12px;
+  color: var(--muted);
+  transition: transform 0.15s;
+}
+.pr-sum .st:hover {
+  color: var(--navy);
+}
+.pr-sum.plegado {
+  padding-block: 8px;
+}
+.pr-sum.plegado > :not(.st) {
+  display: none;
+}
+.pr-sum.plegado .st {
+  margin: 0;
+}
+.pr-sum.plegado .st::after {
+  transform: rotate(-90deg);
+}
+
+/* El Inicio cabe en una pantalla: pie cerca y sin espacio de sobra abajo */
+.jbody .wrap:has(> #tab-inicio:not([hidden])) {
+  padding-bottom: 10px;
+}
+.jbody .wrap:has(> #tab-inicio:not([hidden])) > .pie {
+  margin-top: 12px;
+  padding-top: 8px;
+}
+
+/* Inicio compacto (cabe en una pantalla de laptop, 1366 × 768): menú lateral más angosto, encabezado, contadores,
+   tabla y panel derecho más pequeños. El contenido no pasa de 1200 px de ancho. */
+.jbody {
+  grid-template-columns: 170px minmax(0, 1fr);
+}
+.jside .tab {
+  padding: 8px 12px;
+  gap: 9px;
+  font-size: 13.5px;
+  white-space: nowrap;
+}
+.jfoto {
+  min-height: 60px;
+}
+.centro {
+  max-width: 1200px;
+  gap: 8px;
+}
+.c-hero {
+  min-height: 0;
+  padding: 0 14px;
+}
+.c-hero h1 {
+  font-size: 20px;
+}
+.c-hero p {
+  font-size: 12px;
+  margin-top: 1px;
+}
+.c-acts {
+  gap: 10px;
+}
+.btn.c-nuevo,
+.btn.c-abrir,
+.c-acts .rt-cont {
+  font-size: 13px;
+  padding: 7px 13px;
+}
+.c-acts .rt-cont {
+  font-size: 12px;
+}
+.btn.c-nuevo svg,
+.btn.c-abrir svg {
+  width: 15px;
+  height: 15px;
+}
+.c-stats {
+  gap: 10px;
+}
+.c-st {
+  padding: 2px 10px;
+  gap: 10px;
+}
+.c-st .ic {
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+}
+.c-st .ic svg {
+  width: 16px;
+  height: 16px;
+}
+.c-st span {
+  font-size: 11px;
+}
+.c-st b {
+  font-size: 16px;
+}
+.c-st b.s {
+  font-size: 13px;
+}
+.c-grid {
+  grid-template-columns: minmax(0, 1fr) 330px 250px;
+  gap: 18px;
+}
+.c-grid:has(> #cVistaCol[hidden]) {
+  grid-template-columns: minmax(0, 1fr) 250px;
+}
+.c-col {
+  gap: 10px;
+}
+.c-sh {
+  margin-bottom: 4px;
+}
+.c-sh h2 {
+  font-size: 14px;
+}
+.c-pie {
+  padding: 5px 10px;
+  font-size: 11.5px;
+}
+.c-qa {
+  gap: 4px;
+}
+.c-qa > * {
+  min-height: 30px;
+  padding: 2px 10px;
+  gap: 9px;
+}
+.c-qa svg {
+  width: 18px;
+  height: 18px;
+}
+.c-qa b {
+  font-size: 12.5px;
+}
+.c-nrm {
+  gap: 3px;
+}
+.c-nt {
+  grid-template-columns: 54px minmax(0, 1fr);
+  min-height: 24px;
+  padding: 2px 8px;
+  border-radius: 7px;
+}
+.c-nt .nc {
+  font-size: 10px;
+  padding: 1px 6px;
+}
+.c-nt b {
+  font-size: 11.5px;
+}
+/* Pie del Inicio en una línea (la firma y la versión ya están en el menú y en Novedades) */
+.jbody .wrap:has(> #tab-inicio:not([hidden])) > .pie > span:last-child {
+  display: none;
+}
+
+.c-proys {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  overflow: hidden;
+}
+.c-proys:has(.c-vacio) {
+  border: 0;
+  background: none;
+}
+/* Mis proyectos: lista de dos líneas por proyecto (el que se señala se ve en grande en la vista previa) */
+.c-lista {
+  display: grid;
+}
+.c-it {
+  display: grid;
+  grid-template-columns: 60px minmax(0, 1fr) auto auto;
+  gap: 12px;
+  align-items: center;
+  padding: 6px 12px;
+  border-bottom: 1px solid var(--line);
+  cursor: pointer;
+}
+.c-it:hover {
+  background: #fafaf7;
+}
+.c-it.pin {
+  background: #fff3c4;
+}
+.c-it.sel {
+  background: #fffbe6;
+}
+.c-it.fix {
+  box-shadow: inset 3px 0 0 #ffc800;
+}
+.c-it img {
+  width: 60px;
+  height: 36px;
+  object-fit: cover;
+  background: #2a2e33;
+  border-radius: 5px;
+}
+.c-nm {
+  min-width: 0;
+}
+.c-nm b {
+  font: 600 12.5px var(--f-body);
+  color: var(--ink);
+}
+.c-nm .c-tag {
+  margin-left: 6px;
+  vertical-align: 1px;
+}
+.c-nm small {
+  display: block;
+  color: var(--muted);
+  font-size: 11px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.c-md {
+  font: 600 12.5px var(--f-mono);
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.c-it .btn.sm,
+.c-vact .btn.sm {
+  padding: 3px 11px;
+  font-size: 12px;
+  min-height: 0;
+}
+/* Vista previa del proyecto */
+.c-vista {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 8px;
+}
+.c-vimg {
+  position: relative;
+}
+.c-vimg img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 320 / 146;
+  object-fit: contain;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+.c-vimg span:not(:empty) {
+  position: absolute;
+  left: 6px;
+  bottom: 6px;
+  font: 600 10px var(--f-body);
+  background: #16191d;
+  color: #ffc800;
+  padding: 1px 7px;
+  border-radius: 4px;
+}
+.c-vista h3 .c-tag {
+  margin-left: 7px;
+  vertical-align: 2px;
+}
+.c-vista h3 {
+  margin: 8px 2px 6px;
+  font: 600 14px var(--f-body);
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.c-vdat {
+  display: grid;
+  margin: 0 2px;
+  font-size: 12px;
+}
+.c-vdat div {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 2px 0;
+  border-bottom: 1px dotted var(--line);
+}
+.c-vdat span {
+  color: var(--muted);
+}
+.c-vdat b {
+  font-weight: 600;
+  color: var(--ink);
+  text-align: right;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.c-vact {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+:root[data-theme="dark"] .c-vimg img {
+  background: #f4f5f2;
+}
+:root[data-theme="dark"] .c-it.sel {
+  background: color-mix(in srgb, #ffc800 12%, var(--panel));
+}
+
+/* Buscador de Mis proyectos (en la barra del título) */
+.c-sh:has(.c-buscar) {
+  align-items: center;
+  gap: 10px;
+}
+.c-buscar {
+  flex: 1;
+  max-width: 230px;
+  margin-left: auto;
+  padding: 3px 9px;
+  font: 400 12px var(--f-body);
+  letter-spacing: 0;
+  text-transform: none;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--panel);
+  color: var(--ink);
+  min-height: 0;
+}
+.c-buscar:focus {
+  outline: 0;
+  border-color: #ffc800;
+  box-shadow: 0 0 0 2px #ffc80055;
+}
+/* Cifras principales de la vista previa */
+.c-vnum {
+  display: grid;
+  grid-template-columns: 1.2fr 1.2fr 0.8fr;
+  gap: 6px;
+  margin: 0 0 6px;
+}
+.c-vnum div {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  padding: 4px 8px;
+  min-width: 0;
+}
+.c-vnum div:first-child {
+  background: #fff5cc;
+  border-color: #f0d77a;
+}
+.c-vnum span {
+  display: block;
+  font-size: 10.5px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.c-vnum b {
+  font: 600 16px/1.2 var(--f-mono);
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.c-vnum b small {
+  font-size: 11px;
+  color: var(--muted);
+}
+.c-vnada {
+  margin: 0;
+  padding: 18px 10px;
+  color: var(--muted);
+  font-size: 12px;
+  text-align: center;
+}
+:root[data-theme="dark"] .c-it.pin,
+:root[data-theme="dark"] .c-vnum div:first-child {
+  background: color-mix(in srgb, #ffc800 18%, var(--panel));
+}
+:root[data-theme="dark"] .c-it:hover {
+  background: color-mix(in srgb, var(--ink) 5%, var(--panel));
+}
+.c-buscar::placeholder {
+  font-style: normal;
+  color: var(--muted);
+}
+
+/* Vista previa: unifilar simplificado (clic: el completo en grande) y pestañas Unifilar | Plano */
+.c-vuni {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #fff;
+  cursor: zoom-in;
+}
+.c-vuni:hover {
+  border-color: #ffc800;
+}
+.c-vuni svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.c-vuni span {
+  position: absolute;
+  right: 6px;
+  top: 5px;
+  font: 600 9.5px var(--f-body);
+  color: #6b7480;
+  background: #ffffffd9;
+  padding: 0 4px;
+  border-radius: 3px;
+}
+.c-vuni:hover span {
+  color: #111;
+  background: #ffc800;
+}
+.c-vimg span:not(:empty) {
+  max-width: calc(100% - 12px);
+}
+.c-vtab {
+  display: flex;
+  gap: 2px;
+  margin: 0 0 4px;
+}
+.c-vtab button {
+  flex: 1;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--muted);
+  font: 600 11px var(--f-body);
+  padding: 2px 0;
+  border-radius: 5px;
+}
+.c-vtab button.on {
+  background: #16191d;
+  border-color: #16191d;
+  color: #ffc800;
+}
+/* Unifilar completo, sobre la página */
+.c-ampliar {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  background: rgba(10, 12, 14, 0.62);
+  display: grid;
+  place-items: center;
+  padding: 24px;
+}
+.c-amp-box {
+  width: min(1200px, 100%);
+  max-height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35);
+}
+.c-amp-h {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--line);
+  border-left: 4px solid #ffc800;
+}
+.c-amp-h b {
+  font: 600 14px var(--f-body);
+  color: var(--ink);
+}
+.c-amp-h span {
+  color: var(--muted);
+  font-size: 12px;
+  margin-right: auto;
+}
+.c-amp-x {
+  border: 0;
+  background: none;
+  font-size: 16px;
+  color: var(--muted);
+  padding: 2px 6px;
+  border-radius: 6px;
+}
+.c-amp-x:hover {
+  background: var(--bg);
+  color: var(--ink);
+}
+.c-amp-c {
+  overflow: auto;
+  background: #fff;
+  padding: 8px;
+}
+.c-amp-c svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}

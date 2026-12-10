@@ -1,0 +1,369 @@
+/* VENTANAS (continuación de css/ventanas.css, se carga justo después): editor de cargas especiales y Verificar
+   longitudes. */
+/* v2.8 · Editor de cargas especiales (js/tabla-cargas.js): lista de cargas a la izquierda y, a la derecha, los
+   datos de la carga elegida con los grupos y campos de la ficha del circuito (.fc-g, .fc-f, .fc-e). */
+.tc-tabs {
+  margin-top: 8px;
+}
+.tc-tabs[hidden] {
+  display: none;
+}
+.tc-box {
+  container-type: inline-size;
+}
+.tc-main {
+  display: grid;
+  grid-template-columns: 190px minmax(0, 1fr);
+  gap: 10px;
+  flex: 1;
+  min-height: 0;
+  padding: 10px 12px 0;
+}
+.tc-tabs + .tc-main {
+  padding-top: 0;
+}
+.tc-tabs + .tc-main > * {
+  border-top: 0;
+}
+.tc-izq {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border: 1px solid var(--dl-grid2);
+  background: var(--dl-cell);
+}
+.tc-lista {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+.tc-it {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr) auto 12px;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  min-height: 28px;
+  padding: 3px 8px;
+  border: 0;
+  border-bottom: 1px solid var(--dl-grid);
+  background: none;
+  color: var(--dl-ink);
+  font: 400 12px var(--f-body);
+  text-align: left;
+  cursor: pointer;
+}
+.tc-it b {
+  color: var(--dl-ink2);
+  font-weight: 500;
+  text-align: right;
+}
+.tc-it span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.tc-it em {
+  color: var(--dl-ink2);
+  font-style: normal;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.tc-it .cd-est {
+  font-size: 0;
+}
+.tc-it .cd-est:before {
+  margin: 0;
+}
+.tc-it:hover {
+  background: var(--dl-hover);
+}
+.tc-it.mod {
+  background: #e3effb;
+}
+:root[data-theme="dark"] .tc-it.mod {
+  background: #1b3149;
+}
+/* Carga elegida: barra dorada a la izquierda, como la pestaña activa */
+.tc-it.sel {
+  background: var(--dl-hover);
+  box-shadow: inset 3px 0 0 var(--gold, #d9a23a);
+  font-weight: 600;
+}
+.tc-it:focus-visible {
+  outline: 1px dotted var(--dl-ink);
+  outline-offset: -3px;
+}
+.tc-vacio {
+  margin: 0;
+  padding: 12px 10px;
+  color: var(--dl-ink2);
+  font-style: italic;
+}
+.tc-acc {
+  display: flex;
+  gap: 5px;
+  padding: 7px;
+  border-top: 1px solid var(--dl-grid2);
+  background: var(--dl-bg);
+}
+.tc-acc .vw-btn {
+  flex: 1;
+  min-width: 0;
+  padding: 0 6px;
+  font-size: 14px;
+}
+.tc-der {
+  container-type: inline-size;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 0 12px 12px;
+  border: 1px solid var(--dl-grid2);
+  background: var(--dl-cell);
+}
+/* Dato obligatorio vacío: ámbar, como en los formularios */
+.fc-e.tc-falta input {
+  background-color: var(--falta-bg, #fffaf0);
+  border-color: #e0a43a;
+}
+/* Datos de la carga en dos columnas; la descripción ocupa las dos */
+.tc-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 14px;
+}
+.tc-c {
+  display: grid;
+  grid-template-columns: 66px minmax(0, 1fr);
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.tc-c.tc-ancho {
+  grid-column: 1 / -1;
+}
+.tc-c > span {
+  color: var(--dl-ink);
+  white-space: nowrap;
+}
+.tc-c input,
+.tc-c select {
+  min-width: 0;
+  width: 100%;
+  height: 24px;
+  padding: 0 6px;
+  border: 1px solid var(--dl-btn-b);
+  border-radius: 0;
+  background-color: var(--dl-cell);
+  color: var(--dl-ink);
+  font: 400 12px var(--f-body);
+  box-shadow: none;
+}
+.tc-c input:focus,
+.tc-c select:focus {
+  outline: none;
+  border-color: var(--dl-acc);
+  box-shadow: 0 0 0 1px var(--dl-acc);
+}
+.tc-c.mod input,
+.tc-c.mod select {
+  background-color: #e3effb;
+}
+:root[data-theme="dark"] .tc-c.mod input,
+:root[data-theme="dark"] .tc-c.mod select {
+  background-color: #1b3149;
+}
+/* Unidad dentro del cuadro, como en el panel Propiedades */
+.tc-u {
+  position: relative;
+  display: block;
+  min-width: 0;
+}
+.tc-u input {
+  padding-right: 26px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.tc-u em {
+  position: absolute;
+  right: 7px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--dl-ink2);
+  font-style: normal;
+  pointer-events: none;
+}
+.tc-g {
+  margin-top: 12px;
+}
+/* Botones rápidos con las cargas típicas */
+.tc-rap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  margin-top: 10px;
+}
+.tc-rap > span {
+  margin-right: 2px;
+  color: var(--dl-ink2);
+  font-size: 11px;
+}
+.tc-rap .vw-btn {
+  min-width: 0;
+  height: 23px;
+  padding: 0 9px;
+  font-size: 11.5px;
+}
+/* Franja del resultado del circuito; con cambios, vista previa */
+.tc-res {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  margin-top: 12px;
+  padding: 7px 10px;
+  border: 1px solid var(--dl-grid2);
+  border-left: 3px solid var(--dl-grid2);
+  background: var(--dl-th);
+  font-variant-numeric: tabular-nums;
+}
+.tc-res:empty {
+  display: none;
+}
+.tc-res .cd-est {
+  font-size: 0;
+}
+.tc-res .cd-est:before {
+  margin: 0;
+}
+.tc-res b {
+  font-weight: 600;
+}
+.tc-res .tc-ok {
+  margin-left: auto;
+  font-weight: 600;
+}
+.tc-res .tc-rt {
+  color: var(--dl-ink2);
+}
+.tc-res.ir {
+  cursor: pointer;
+}
+.tc-res.ir:hover {
+  border-left-color: var(--gold, #d9a23a);
+}
+.tc-res.previa {
+  border-style: dashed;
+  border-left-style: solid;
+  border-left-color: var(--dl-acc);
+}
+.tc-res em {
+  flex-basis: 100%;
+  color: var(--dl-acc);
+  font-size: 10.5px;
+  font-style: normal;
+}
+/* Angosta: la lista se reduce */
+@container (max-width: 640px) {
+  .tc-main {
+    grid-template-columns: 150px minmax(0, 1fr);
+  }
+  .tc-it em {
+    display: none;
+  }
+}
+/* Circuito elegido con un clic (para «Verificar longitudes») */
+.cd-tabla tbody tr.cd-sel td {
+  box-shadow:
+    inset 0 1px 0 var(--dl-acc),
+    inset 0 -1px 0 var(--dl-acc);
+}
+/* Verificar longitudes (js/longitudes.js): la misma rejilla del cuadro, con la letra de la plataforma */
+.lg-res {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font: 12px var(--f-body);
+  color: var(--dl-ink2);
+}
+.lg-res b {
+  color: var(--dl-ink);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.lg-tabs {
+  margin-top: 6px;
+}
+.lg-tabs[hidden] {
+  display: none;
+}
+.lg-tabla {
+  margin-top: 0;
+}
+.lg-tabla th,
+.lg-tabla td {
+  font-family: var(--f-body);
+}
+.lg-tabla .c {
+  text-align: center;
+}
+.lg-tabla .bad {
+  color: #b3261e;
+}
+.lg-tabla th.lg-c-n {
+  width: 40px;
+  text-align: center;
+}
+.lg-tabla th.lg-c-p {
+  width: 180px;
+}
+.lg-tabla th.lg-c-l {
+  width: 84px;
+}
+.lg-tabla th.lg-c-a {
+  width: 100px;
+}
+.lg-tabla th.lg-c-v {
+  width: 40px;
+}
+.lg-sub {
+  color: var(--dl-ink2);
+  font-size: 11px;
+}
+.lg-tabla tr.lg-tot td {
+  height: 26px;
+  border-top: 2px solid var(--dl-grid2);
+  background: var(--dl-th) !important;
+  font-weight: 600;
+}
+.lg-tabla tr.lg-lej td {
+  font-weight: 600;
+}
+.lg-ver {
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 18px;
+  padding: 0;
+  border: 1px solid var(--dl-btn-b);
+  border-radius: 2px;
+  background: var(--dl-btn);
+  color: var(--dl-ink);
+  cursor: pointer;
+  vertical-align: middle;
+}
+.lg-ver:hover {
+  border-color: var(--dl-acc);
+  color: var(--dl-acc);
+}
+.lg-ver svg {
+  width: 12px;
+  height: 12px;
+}
+.lg-msg {
+  margin: 0;
+  padding: 12px;
+  font: 12px/1.5 var(--f-body);
+  color: var(--dl-ink);
+}

@@ -1,0 +1,405 @@
+/* CENTRO DE INGENIERÍA (continuación de css/inicio-proyectos.css, se carga justo después): el Inicio llena el alto
+   de la pantalla, portada con la foto de la torre, fondo claro, aspecto sobrio de la lista y menú lateral. */
+/* El Inicio llena el alto de la pantalla (sin franja vacía sobre el pie): la página es una columna que llega al borde
+   de abajo, las tres columnas se estiran hasta el pie, las filas de Mis proyectos se reparten el alto que sobra (hasta
+   un tope, para que dos o tres proyectos no queden enormes) y la vista previa y los accesos ocupan su columna */
+.jbody .wrap:has(> #tab-inicio:not([hidden])) {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  min-height: calc(100vh / var(--zsite, 1) - 52px);
+}
+.jbody .wrap > #tab-inicio:not([hidden]) {
+  flex: 1;
+  width: 100%;
+  grid-template-rows: auto auto minmax(0, 1fr);
+}
+.jbody .wrap:has(> #tab-inicio:not([hidden])) > .pie {
+  width: 100%;
+  max-width: 1200px;
+}
+#tab-inicio .c-grid {
+  align-items: stretch;
+}
+#tab-inicio .c-col > section {
+  display: flex;
+  flex-direction: column;
+}
+#tab-inicio .c-col:has(> section + section) {
+  grid-template-rows: auto minmax(0, 1fr);
+}
+#tab-inicio .c-proys,
+#tab-inicio .c-vista {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+#tab-inicio .c-proys:has(.c-vacio) {
+  display: block;
+}
+#tab-inicio .c-lista {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+#tab-inicio .c-it {
+  flex: 1 0 auto;
+  max-height: 86px;
+}
+#tab-inicio .c-pie {
+  margin-top: auto;
+}
+#tab-inicio .c-vact {
+  margin-top: auto;
+  padding-top: 8px;
+}
+/* La imagen o el unifilar de la vista previa toman el alto que sobra en la columna */
+#tab-inicio .c-vimg,
+#tab-inicio .c-vuni {
+  flex: 1 1 0;
+}
+#tab-inicio .c-vimg {
+  min-height: 146px;
+}
+#tab-inicio .c-vimg img {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  aspect-ratio: auto;
+}
+#tab-inicio .c-vimg img[alt=""] {
+  object-fit: cover;
+}
+#tab-inicio .c-vuni {
+  display: flex;
+  align-items: center;
+}
+/* Un poco más grande: filas, miniaturas y textos de la lista */
+#tab-inicio .c-it {
+  grid-template-columns: 72px minmax(0, 1fr) auto auto;
+  padding: 7px 12px;
+}
+#tab-inicio .c-it img {
+  width: 72px;
+  height: 44px;
+}
+#tab-inicio .c-nm b,
+#tab-inicio .c-md {
+  font-size: 13.5px;
+}
+#tab-inicio .c-nm small {
+  font-size: 11.5px;
+  margin-top: 2px;
+}
+
+/* Portada del Inicio: tarjeta con la foto de la torre bien a la vista a la derecha; el título y los botones van a
+   la izquierda, sobre la parte blanca, y ya no la tapan. En el tema oscuro, la foto de las torres de noche. */
+#tab-inicio .c-hero {
+  display: grid;
+  align-content: center;
+  justify-content: start;
+  gap: 9px;
+  padding: 11px 18px 13px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--panel) url(../img/torre-clara.jpg) right 30% / 60% auto no-repeat;
+  box-shadow: var(--sombra-c);
+}
+#tab-inicio .c-hero .t {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 14px;
+}
+#tab-inicio .c-hero::before {
+  /* La foto acompaña sin robar la vista: se funde con el blanco y queda con un velo suave encima */
+  background: linear-gradient(
+    90deg,
+    var(--panel) 40%,
+    color-mix(in srgb, var(--panel) 70%, transparent) 54%,
+    color-mix(in srgb, var(--panel) 38%, transparent) 78%,
+    color-mix(in srgb, var(--panel) 30%, transparent)
+  );
+}
+#tab-inicio .c-hero::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 3px;
+  background: linear-gradient(90deg, #ffc800, rgba(255, 200, 0, 0.15) 70%, transparent);
+  pointer-events: none;
+}
+:root[data-theme="dark"] #tab-inicio .c-hero {
+  background-image: url(../img/torres-noche.jpg);
+  background-position: right 70%;
+}
+
+/* Fondo claro con más cuerpo: un tono cálido algo más hondo arriba que se aclara hacia abajo (las tarjetas blancas
+   resaltan) y una sombra suave en las tarjetas. Solo en el tema claro y fuera del editor. */
+:root {
+  --sombra-c: 0 1px 2px rgba(20, 24, 30, 0.05), 0 6px 16px -10px rgba(20, 24, 30, 0.28);
+}
+:root[data-theme="light"] body:not(.ws-on) {
+  background-color: color-mix(in srgb, var(--bg) 92%, #b9ae95);
+  background-image: linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px), linear-gradient(var(--grid2) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid2) 1px, transparent 1px),
+    radial-gradient(ellipse 60% 50% at 100% 0, rgba(255, 200, 0, 0.08), transparent),
+    linear-gradient(180deg, color-mix(in srgb, var(--bg) 84%, #b9ae95), var(--bg) 85%);
+  background-size:
+    80px 80px,
+    80px 80px,
+    16px 16px,
+    16px 16px,
+    100% 100%,
+    100% 100%;
+  background-attachment: scroll, scroll, scroll, scroll, fixed, fixed;
+}
+:root[data-theme="dark"] {
+  --sombra-c: 0 1px 2px rgba(0, 0, 0, 0.3), 0 6px 16px -10px rgba(0, 0, 0, 0.6);
+}
+#tab-inicio .c-st,
+#tab-inicio .c-proys,
+#tab-inicio .c-vista,
+#tab-inicio .c-qa > *,
+#tab-inicio .c-nt {
+  box-shadow: var(--sombra-c);
+}
+/* Para que la portada más alta quepa en una laptop (1366 × 768): accesos rápidos algo más bajos */
+#tab-inicio .c-qa > * {
+  min-height: 28px;
+}
+@media (max-height: 680px) {
+  #tab-inicio.centro {
+    gap: 6px;
+  }
+  #tab-inicio .c-hero {
+    gap: 6px;
+    padding: 7px 16px 9px;
+  }
+  #tab-inicio .c-st {
+    padding-block: 0;
+  }
+}
+
+/* Mis proyectos y vista previa con aspecto sobrio: el tipo en gris y mayúsculas pequeñas, el estado en una insignia
+   con ícono debajo de la máxima demanda, la fila señalada sin fondo amarillo y la máxima demanda en un recuadro
+   oscuro como la barra superior (el dorado queda solo de acento). */
+.c-tag {
+  font: 600 9.5px/1.55 var(--f-body);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  background: var(--panel2);
+  color: var(--muted);
+  border: 1px solid var(--line);
+  padding: 0 6px;
+  border-radius: 3px;
+}
+.c-est {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font: 600 10.5px/1.65 var(--f-body);
+  padding: 0 8px 0 6px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, currentColor 28%, transparent);
+  background: color-mix(in srgb, currentColor 8%, transparent);
+  white-space: nowrap;
+}
+.c-est svg {
+  width: 11px;
+  height: 11px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.c-est.okk {
+  color: var(--ok);
+}
+.c-est.pend {
+  color: var(--warn);
+}
+.c-est.bad {
+  color: var(--bad);
+}
+.c-est.sin {
+  color: var(--muted);
+}
+#tab-inicio .c-md {
+  display: grid;
+  justify-items: end;
+  gap: 3px;
+  min-width: 96px;
+}
+#tab-inicio .c-md b {
+  font: 600 14px var(--f-mono);
+  color: var(--ink);
+}
+#tab-inicio .c-md b small {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--muted);
+}
+#tab-inicio .c-it.sel,
+#tab-inicio .c-it.pin,
+:root[data-theme="dark"] #tab-inicio .c-it.sel,
+:root[data-theme="dark"] #tab-inicio .c-it.pin {
+  background: color-mix(in srgb, var(--ink) 4%, var(--panel));
+}
+#tab-inicio .c-vdat b {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+#tab-inicio .c-vdat b > small {
+  font-weight: 500;
+  color: var(--muted);
+}
+#tab-inicio .c-vnum div,
+:root[data-theme="dark"] #tab-inicio .c-vnum div {
+  background: var(--panel2);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 5px 9px 4px;
+}
+#tab-inicio .c-vnum span {
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+#tab-inicio .c-vnum div:first-child,
+:root[data-theme="dark"] #tab-inicio .c-vnum div:first-child {
+  background: #1f252c;
+  border-color: #1f252c;
+  box-shadow: inset 3px 0 0 #ffc800;
+}
+#tab-inicio .c-vnum div:first-child span {
+  color: #aab2bb;
+}
+#tab-inicio .c-vnum div:first-child b {
+  color: #fff;
+}
+#tab-inicio .c-vnum div:first-child b small {
+  color: #ffc800;
+}
+:root[data-theme="dark"] #tab-inicio .c-vnum div:first-child {
+  background: #0f1317;
+  border-color: var(--line);
+}
+#tab-inicio .c-nm {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Menú lateral más cuidado: fondo con degradado, opciones con esquinas redondeadas, al pasar el mouse crece una barra
+   dorada a la izquierda y el ícono se enciende en dorado; la opción abierta en dorado con un brillo suave. «Novedades»
+   lleva un punto dorado mientras haya una novedad sin abrir (sitio.js). */
+.jside {
+  background: linear-gradient(180deg, #181b1f, #121417 55%, #0f1113);
+  box-shadow: inset -1px 0 0 rgba(255, 255, 255, 0.05);
+}
+.jside nav.tabs {
+  gap: 2px;
+  padding: 2px 6px 8px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+.jside .tab {
+  position: relative;
+  border-left: 0;
+  border-radius: 8px;
+  padding-inline: 10px;
+  gap: 8px;
+  transition:
+    background-color 0.18s ease,
+    color 0.18s ease,
+    box-shadow 0.18s ease;
+}
+.jside .tab::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 24%;
+  bottom: 24%;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: #ffc800;
+  transform: scaleY(0);
+  transition: transform 0.2s ease;
+}
+.jside .tab svg {
+  color: #9aa1a9;
+  transition:
+    transform 0.2s ease,
+    color 0.2s ease;
+}
+.jside .tab:hover {
+  background: rgba(255, 255, 255, 0.06);
+  color: #fff;
+}
+.jside .tab:hover::before {
+  transform: scaleY(1);
+}
+.jside .tab:hover svg {
+  color: #ffc800;
+  transform: translateX(2px);
+}
+.jside .tab[aria-selected="true"] {
+  background: linear-gradient(90deg, #ffd21f, #ffc400);
+  color: #111;
+  box-shadow:
+    0 4px 14px -6px rgba(255, 200, 0, 0.6),
+    inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+.jside .tab[aria-selected="true"]::before {
+  display: none;
+}
+.jside .tab[aria-selected="true"] svg {
+  color: #111;
+  transform: none;
+}
+.jside .tab:focus-visible {
+  outline: 2px solid #ffc800;
+  outline-offset: -2px;
+}
+.jside .tab.nuevo::after {
+  content: "";
+  margin-left: auto;
+  width: 7px;
+  height: 7px;
+  flex: none;
+  border-radius: 50%;
+  background: #ffc800;
+  box-shadow: 0 0 0 3px rgba(255, 200, 0, 0.18);
+}
+.jside .tab.nuevo[aria-selected="true"]::after {
+  background: #111;
+  box-shadow: none;
+}
+.jib .dot:not([hidden]) {
+  animation: nov-pulso 2.4s ease-out infinite;
+}
+@keyframes nov-pulso {
+  0% {
+    box-shadow: 0 0 0 0 rgba(255, 200, 0, 0.55);
+  }
+  70%,
+  100% {
+    box-shadow: 0 0 0 6px rgba(255, 200, 0, 0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .jside .tab,
+  .jside .tab::before,
+  .jside .tab svg {
+    transition: none;
+  }
+  .jib .dot:not([hidden]) {
+    animation: none;
+  }
+}

@@ -1,0 +1,621 @@
+/* ADMINISTRACIÓN (continuación de css/admin.css, se carga justo después): panel del administrador con calendario,
+   agenda, pendientes, notas y actividad de las cuentas. */
+/* ===== Panel del administrador (compacto) ===== */
+.ap-top {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+.ap-hola {
+  display: grid;
+  line-height: 1.25;
+  margin-right: auto;
+}
+.ap-hola b {
+  font: 600 16px var(--f-head);
+  color: var(--ink);
+}
+.ap-hola span {
+  font-size: 12px;
+  color: var(--muted);
+}
+.ap-hola span::first-letter {
+  text-transform: uppercase;
+}
+.ap-hola em {
+  font-style: normal;
+  font-weight: 600;
+  color: #9a6a00;
+}
+.ap-kpis {
+  display: flex;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel);
+  overflow: hidden;
+}
+.ap-kpi {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 6px 12px;
+  border: 0;
+  border-right: 1px solid var(--line2);
+  background: none;
+  font: 500 12px var(--f-body);
+  color: var(--muted);
+  cursor: pointer;
+}
+.ap-kpi:last-child {
+  border-right: 0;
+}
+.ap-kpi:hover {
+  background: var(--panel2);
+}
+.ap-kpi b {
+  font: 600 15px var(--f-mono);
+  color: var(--ink);
+}
+.ap-kpi.pe:not(.cero) b {
+  color: #b07d00;
+}
+.ap-kpi.ok b {
+  color: var(--ok);
+}
+.ap-kpi.w:not(.cero) b {
+  color: #c46f00;
+}
+.ap-kpi.bad:not(.cero) b {
+  color: var(--bad);
+}
+.ap-kpi.cero b {
+  color: var(--muted);
+}
+.ap-hoja {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 13px;
+  border: 1px solid var(--navy);
+  border-radius: 8px;
+  background: var(--navy);
+  color: #fff;
+  font: 600 12.5px var(--f-body);
+  cursor: pointer;
+}
+.ap-hoja:hover {
+  background: var(--navy2);
+}
+.ap-hoja svg {
+  width: 16px;
+  height: 16px;
+  color: #ffd84d;
+}
+/* Rejilla: calendario y actividad | agenda | pendientes y notas (cada columna se acomoda sola) */
+.ap-grid {
+  display: grid;
+  grid-template-columns: 286px minmax(0, 1fr) minmax(0, 1fr);
+  gap: 10px;
+  align-items: start;
+}
+.ap-colu {
+  display: grid;
+  gap: 10px;
+  align-content: start;
+  min-width: 0;
+}
+.ap-card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px 12px 12px;
+  box-shadow: 0 1px 2px rgba(20, 33, 46, 0.05);
+  min-width: 0;
+}
+.ap-h {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0 0 8px;
+}
+.ap-h svg {
+  width: 16px;
+  height: 16px;
+  color: #b07d00;
+  flex: none;
+}
+.ap-h h3 {
+  margin: 0;
+  margin-right: auto;
+  font: 600 13.5px var(--f-body);
+  color: var(--ink);
+}
+.ap-cal .ap-h h3 {
+  text-transform: capitalize;
+  font-family: var(--f-head);
+  font-size: 14.5px;
+}
+.ap-mas {
+  border: 1px dashed #c9a43a;
+  background: #fffaeb;
+  color: #7a5600;
+  border-radius: 6px;
+  padding: 3px 9px;
+  font: 600 11.5px var(--f-body);
+  cursor: pointer;
+}
+.ap-mas:hover {
+  background: #fff1c2;
+}
+.ap-cnt {
+  font: 600 11px var(--f-mono);
+  background: var(--soft);
+  color: var(--navy);
+  border-radius: 999px;
+  padding: 1px 8px;
+}
+.ap-vacio {
+  margin: 4px 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+/* Mini calendario */
+.ap-nav {
+  display: flex;
+  gap: 2px;
+}
+.ap-nav button {
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--ink);
+  border-radius: 5px;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 6px;
+  font: 600 11.5px var(--f-body);
+  cursor: pointer;
+}
+.ap-nav button:hover {
+  background: var(--soft);
+}
+.ap-sem,
+.ap-mes {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+  text-align: center;
+}
+.ap-sem span {
+  font: 600 10px var(--f-body);
+  color: var(--muted);
+  padding: 2px 0 4px;
+}
+.ap-d {
+  position: relative;
+  height: 34px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  font: 500 12.5px var(--f-body);
+  color: var(--ink);
+  cursor: pointer;
+  padding: 0 0 6px;
+}
+.ap-d:hover {
+  background: var(--soft);
+}
+.ap-d.fin {
+  color: #8a5260;
+}
+.ap-d.pas {
+  color: #a3acb6;
+}
+.ap-d.con {
+  font-weight: 700;
+}
+.ap-d.hoy {
+  background: #ffc800;
+  color: #14212e;
+  font-weight: 700;
+}
+.ap-d.sel {
+  box-shadow: inset 0 0 0 2px var(--navy);
+}
+.ap-d i {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 4px;
+  display: flex;
+  justify-content: center;
+  gap: 2px;
+}
+.ap-d u,
+.ap-ley u,
+.ap-act u {
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  text-decoration: none;
+}
+.ap-card u.ev {
+  background: #e0a800;
+}
+.ap-card u.ta {
+  background: #2f6fb3;
+}
+.ap-card u.venc {
+  background: var(--bad);
+}
+.ap-card u.hecho {
+  background: #b9c1ca;
+}
+.ap-d.hoy u.ev {
+  background: #14212e;
+}
+.ap-ley {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 6px;
+  font-size: 10.5px;
+  color: var(--muted);
+}
+.ap-ley span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+/* Listas: agenda, pendientes y actividad */
+.ap-lista {
+  display: grid;
+  gap: 4px;
+}
+.ap-grupo {
+  display: grid;
+  gap: 4px;
+  margin-bottom: 6px;
+}
+.ap-grupo h4 {
+  margin: 2px 0 0;
+  font: 600 10.5px var(--f-body);
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--muted);
+}
+.ap-grupo h4 span {
+  font-family: var(--f-mono);
+  color: var(--ink);
+  margin-left: 3px;
+}
+.ap-grupo h4 .linkbtn {
+  text-transform: none;
+  letter-spacing: 0;
+  font-weight: 400;
+  margin-left: 6px;
+}
+.ap-grupo.bad h4 {
+  color: var(--bad);
+}
+.ap-grupo.hoy h4 {
+  color: #9a6a00;
+}
+.ap-ev,
+.ap-ta {
+  display: grid;
+  grid-template-columns: 46px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 8px;
+  border-radius: 7px;
+  border: 1px solid var(--line2);
+  border-left: 3px solid #e0a800;
+  background: var(--panel);
+}
+.ap-ev.auto {
+  border-left-color: var(--bad);
+}
+.ap-ev.toca {
+  background: #fffaeb;
+}
+.ap-ev.hecho,
+.ap-ta.hecho {
+  opacity: 0.55;
+}
+.ap-ev.hecho b,
+.ap-ta.hecho b {
+  text-decoration: line-through;
+}
+.ap-hr {
+  font: 600 11.5px var(--f-mono);
+  color: var(--navy);
+}
+.ap-tx {
+  min-width: 0;
+}
+.ap-tx b {
+  display: block;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.ap-tx small {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+  font-size: 11px;
+  color: var(--muted);
+}
+.ap-tx small .bad {
+  color: var(--bad);
+  font-weight: 600;
+}
+.ap-tx small .w {
+  color: #b06400;
+  font-weight: 600;
+}
+.ap-acc {
+  display: flex;
+  gap: 3px;
+  opacity: 0.35;
+  transition: opacity 0.15s;
+}
+.ap-ev:hover .ap-acc,
+.ap-ta:hover .ap-acc,
+.ap-acc:focus-within {
+  opacity: 1;
+}
+.ap-acc button {
+  min-width: 24px;
+  height: 24px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: var(--panel);
+  color: var(--ink);
+  font: 600 12px var(--f-body);
+  cursor: pointer;
+}
+.ap-acc button:hover {
+  background: var(--soft);
+}
+/* Pendientes */
+.ap-ta {
+  grid-template-columns: 22px minmax(0, 1fr) auto;
+  border-left-color: #b9c1ca;
+}
+.ap-ta.p-u {
+  border-left-color: var(--bad);
+}
+.ap-ta.p-a {
+  border-left-color: #e08a00;
+}
+.ap-chk {
+  width: 18px;
+  height: 18px;
+  border: 1.5px solid #9aa5b1;
+  border-radius: 5px;
+  background: var(--panel);
+  color: #fff;
+  font: 700 11px var(--f-body);
+  line-height: 1;
+  cursor: pointer;
+  padding: 0;
+}
+.ap-chk:hover {
+  border-color: var(--ok);
+}
+.ap-ta.hecho .ap-chk {
+  background: var(--ok);
+  border-color: var(--ok);
+}
+.ap-pri {
+  font-weight: 600;
+}
+.p-u .ap-pri {
+  color: var(--bad);
+}
+.p-a .ap-pri {
+  color: #b06400;
+}
+.ap-ver {
+  margin-top: 6px;
+  font-size: 11.5px;
+}
+/* Formularios del panel */
+.ap-form {
+  display: grid;
+  gap: 5px;
+  margin-bottom: 8px;
+  padding: 8px;
+  border-radius: 8px;
+  background: var(--panel2);
+  border: 1px solid var(--line2);
+}
+.ap-form input,
+.ap-form select {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 5px 7px;
+  font: 12.5px var(--f-body);
+  background: var(--panel);
+  color: var(--ink);
+}
+.ap-form input:focus,
+.ap-form select:focus {
+  outline: 0;
+  border-color: #c99d00;
+  box-shadow: 0 0 0 2px rgba(255, 200, 0, 0.3);
+}
+.ap-f3 {
+  display: grid;
+  grid-template-columns: 1.1fr 0.8fr 1.3fr;
+  gap: 5px;
+}
+.ap-fb {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 10px;
+}
+.ap-rap {
+  grid-template-columns: minmax(0, 1fr) 86px 118px 30px;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.ap-form .btn.sm {
+  padding: 5px 10px;
+}
+/* Notas de colores */
+.ap-papeles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 8px;
+}
+.ap-papel {
+  --pa: #fff6c9;
+  --pb: #ecd98a;
+  background: var(--pa);
+  border: 1px solid var(--pb);
+  border-radius: 8px;
+  padding: 5px 7px 6px;
+  box-shadow: 0 2px 4px rgba(20, 33, 46, 0.07);
+}
+.ap-papel.verde {
+  --pa: #e3f4e6;
+  --pb: #b8dcc0;
+}
+.ap-papel.azul {
+  --pa: #e3eefb;
+  --pb: #b7cfec;
+}
+.ap-papel.rosa {
+  --pa: #fbe6ec;
+  --pb: #ebbdca;
+}
+.ap-papel.fij {
+  box-shadow:
+    0 0 0 1.5px var(--pb),
+    0 3px 6px rgba(20, 33, 46, 0.12);
+}
+.ap-pb {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.ap-pb span {
+  flex: 1;
+}
+.ap-pb button {
+  border: 0;
+  background: none;
+  cursor: pointer;
+  font-size: 12px;
+  line-height: 1;
+  padding: 2px;
+  color: #5d6670;
+}
+.ap-pb .ap-col {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  border: 1px solid rgba(0, 0, 0, 0.2);
+  padding: 0;
+}
+.ap-pb .ap-col.amarillo {
+  background: #ffe27a;
+}
+.ap-pb .ap-col.verde {
+  background: #9fd8aa;
+}
+.ap-pb .ap-col.azul {
+  background: #9ec3ef;
+}
+.ap-pb .ap-col.rosa {
+  background: #f2a9bd;
+}
+.ap-pb .ap-col.on {
+  outline: 2px solid var(--navy);
+  outline-offset: 1px;
+}
+.ap-papel textarea {
+  width: 100%;
+  border: 0;
+  background: none;
+  resize: vertical;
+  min-height: 64px;
+  font: 12.5px/1.4 var(--f-body);
+  color: #2a2f35;
+  outline: 0;
+  padding: 2px 0 0;
+}
+/* Actividad de las cuentas */
+.ap-act {
+  display: grid;
+  grid-template-columns: 10px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 7px;
+  width: 100%;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  padding: 4px;
+  text-align: left;
+  font: 12px var(--f-body);
+  color: var(--ink);
+  cursor: pointer;
+}
+.ap-act:hover {
+  background: var(--soft);
+}
+.ap-act u {
+  width: 7px;
+  height: 7px;
+}
+.ap-act.pe u {
+  background: #e0a800;
+}
+.ap-act.ok u {
+  background: var(--ok);
+}
+.ap-act span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ap-act small {
+  font-size: 10.5px;
+  color: var(--muted);
+}
+.adm-pie-panel {
+  margin: 10px 2px 0;
+}
+
+/* Tema oscuro: la hoja de cuentas y sus resaltados en los colores de las ventanas (en el tema claro son blancos y
+   amarillos claros, y con la tinta clara del tema oscuro el texto no se leía) */
+:root[data-theme="dark"] .adm-hoja-w {
+  background: var(--dl-cell);
+}
+:root[data-theme="dark"] .adm-hoja tbody tr:nth-child(even) td:last-child {
+  background: var(--dl-alt);
+}
+:root[data-theme="dark"] .adm-hoja tr.adm-pend td {
+  background: #33261a !important;
+}
+:root[data-theme="dark"] .adm-hoja td small.w {
+  color: #f0b96a;
+}
+:root[data-theme="dark"] .adm-pin-ico,
+:root[data-theme="dark"] .ap-mas,
+:root[data-theme="dark"] .ap-ev.toca {
+  background: #33261a;
+}
+:root[data-theme="dark"] .ap-mas:hover {
+  background: #3d2e1c;
+}

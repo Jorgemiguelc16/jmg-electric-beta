@@ -1,0 +1,393 @@
+/* EDITOR DE DISEÑO (continuación de css/plano.css, se carga justo después): sin plano, leyendo el plano, panel de
+   plantas y capas, barra de estado, panel de propiedades y cinta del editor. */
+/* Sin plano: invitación a abrirlo */
+.pl-vacio {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 24px;
+  text-align: center;
+  color: var(--ws-text2, #66737f);
+  font: 13px/1.5 var(--f-body);
+  cursor: default;
+}
+.pl-vacio svg {
+  width: 92px;
+  color: var(--ws-text2, #66737f);
+  opacity: 0.65;
+  margin-bottom: 4px;
+}
+.pl-vacio h3 {
+  margin: 0;
+  font: 600 16px var(--f-body);
+  color: var(--ws-text, #1f2a36);
+}
+.pl-vacio p {
+  margin: 0;
+  max-width: 460px;
+}
+.pl-vacio .btn {
+  margin: 6px 0 4px;
+}
+.pl-vacio .pl-nota {
+  font-size: 11.5px;
+  opacity: 0.85;
+}
+/* Leyendo el plano */
+.pl-carga {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background: color-mix(in srgb, var(--ws-doc, #fff) 75%, transparent);
+  font: 600 13px var(--f-body);
+  color: var(--ws-text, #1f2a36);
+  z-index: 3;
+}
+.pl-carga i {
+  width: 18px;
+  height: 18px;
+  border: 2px solid var(--ws-line, #d6dde6);
+  border-top-color: #c77d2e;
+  border-radius: 50%;
+  animation: pl-giro 0.8s linear infinite;
+}
+@keyframes pl-giro {
+  to {
+    transform: rotate(360deg);
+  }
+}
+/* Panel de plantas y capas */
+.pl-lado {
+  position: relative;
+  width: 236px;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  border-right: 1px solid var(--ws-line, #d6dde6);
+  background: var(--ws-pane, #fff);
+  font: 12px var(--f-body);
+  color: var(--ws-text, #1f2a36);
+}
+.pl-sec {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  max-height: 38%;
+}
+.pl-sec-dis {
+  flex: 1;
+  max-height: none;
+}
+.pl-h {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 10px 6px;
+  background: var(--ws-pane-h, #f1f4f8);
+  border-bottom: 1px solid var(--ws-line, #d6dde6);
+  font: 600 10.5px var(--f-body);
+  letter-spacing: 0.06em;
+  color: var(--ws-text2, #66737f);
+}
+.pl-sec + .pl-sec .pl-h {
+  border-top: 1px solid var(--ws-line, #d6dde6);
+}
+.pl-h em {
+  font-style: normal;
+  font-weight: 600;
+  letter-spacing: 0;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--ws-sel, #dde9f6);
+  color: var(--ws-text, #1f2a36);
+}
+.pl-h em:empty {
+  display: none;
+}
+.pl-lista {
+  overflow: auto;
+  min-height: 0;
+  flex: 1;
+  padding: 2px 0 6px;
+}
+.pl-fila:hover {
+  background: var(--ws-hover, #e7eef8);
+}
+.pl-fila {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 6px 2px 10px;
+}
+.pl-nom {
+  border: 0;
+  background: none;
+  padding: 2px 0;
+  text-align: left;
+  font: 600 12px var(--f-body);
+  color: var(--ws-text, #1f2a36);
+  cursor: pointer;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pl-dim {
+  font: 10.5px var(--f-mono);
+  color: var(--ws-text2, #66737f);
+}
+.pl-x {
+  border: 0;
+  background: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 4px;
+  font-size: 15px;
+  line-height: 1;
+  color: var(--ws-text2, #66737f);
+  cursor: pointer;
+}
+.pl-x:hover {
+  background: var(--bad-bg, #fde8e6);
+  color: var(--bad, #b3261e);
+}
+.pl-lado .pl-nota {
+  margin: 0;
+  padding: 6px 10px 8px;
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: var(--ws-text2, #66737f);
+}
+/* Barra de estado del editor: coordenadas del cursor, unidad, archivo, enganche y orto */
+.ed-estado {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 0 0 0 12px;
+  border-top: 1px solid var(--ws-line, #d6dde6);
+  background: var(--ws-pane-h, #f1f4f8);
+  font: 11.5px var(--f-mono);
+  color: var(--ws-text2, #66737f);
+  white-space: nowrap;
+  overflow: hidden;
+  height: 26px;
+}
+#plXY {
+  min-width: 210px;
+  color: var(--ws-text, #1f2a36);
+}
+#plEstadoA {
+  margin-left: auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ed-tg {
+  display: flex;
+  height: 100%;
+}
+.ed-tg button {
+  border: 0;
+  border-left: 1px solid var(--ws-line, #d6dde6);
+  background: none;
+  padding: 0 12px;
+  font: 600 10.5px var(--f-mono);
+  letter-spacing: 0.06em;
+  color: var(--ws-text2, #66737f);
+  cursor: pointer;
+}
+.ed-tg button[aria-pressed="true"] {
+  background: var(--ws-sel, #dde9f6);
+  color: var(--ws-text, #1f2a36);
+  box-shadow: inset 0 -2px 0 #c77d2e;
+}
+/* Panel de propiedades */
+.ed-der {
+  width: 250px;
+  border-right: 0;
+  border-left: 1px solid var(--ws-line, #d6dde6);
+}
+.ed-prop {
+  overflow: auto;
+  padding: 4px 0 10px;
+}
+.ed-pt {
+  padding: 8px 10px 6px;
+  font: 600 13px var(--f-body);
+  color: var(--ws-text, #1f2a36);
+}
+.ed-pt small {
+  display: block;
+  font: 400 11px var(--f-body);
+  color: var(--ws-text2, #66737f);
+}
+.ed-pf {
+  display: grid;
+  grid-template-columns: 92px minmax(0, 1fr);
+  gap: 8px;
+  align-items: baseline;
+  padding: 3px 10px;
+  border-top: 1px solid var(--ws-line, #d6dde6);
+}
+/* Sección del panel (Datos eléctricos, Montaje, Dibujo): título en versalitas y sus filas sin rayas entre ellas */
+.ed-ps {
+  margin-top: 6px;
+  padding: 9px 10px 4px;
+  border-top: 1px solid var(--ws-line, #d6dde6);
+  font: 600 10.5px var(--f-body);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ws-text2, #66737f);
+}
+.ed-ps ~ .ed-pf {
+  border-top: 0;
+  padding-block: 2px;
+}
+.ed-pb0 {
+  padding-top: 0;
+}
+.ed-pacc {
+  margin-top: 8px;
+  padding-top: 10px;
+  border-top: 1px solid var(--ws-line, #d6dde6);
+}
+.ed-pf span {
+  color: var(--ws-text2, #66737f);
+}
+.ed-pf b {
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ed-pf b small {
+  display: block;
+  font-size: 10.5px;
+  color: var(--ws-text2, #66737f);
+}
+.ed-sw {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 6px;
+  border-radius: 2px;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.25);
+}
+.ed-prop .pl-nota {
+  border-top: 1px solid var(--ws-line, #d6dde6);
+  padding-top: 8px;
+}
+/* Pestaña Diseño del espacio de trabajo: el plano del proyecto, en dos líneas */
+.pl-info {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  max-width: 240px;
+  padding: 0 8px;
+  font: 12px var(--f-body);
+  color: var(--ws-text, #1f2a36);
+}
+.pl-info b {
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pl-info span {
+  font-size: 11px;
+  color: var(--ws-text2, #66737f);
+}
+/* Cinta del editor: siempre del mismo alto (el plano no salta al cambiar de pestaña); las columnas pasan a otra
+   columna desde el cuarto elemento. Se puede plegar para tener más espacio de trabajo. */
+.ed-ribbon {
+  height: 104px;
+  min-height: 104px;
+  overflow-y: hidden;
+}
+.ed-ribbon .rib {
+  padding-top: 3px;
+}
+.ed-ribbon .rgrp {
+  justify-content: space-between;
+}
+.ed-ribbon .gi {
+  flex: 1;
+  min-height: 0;
+}
+.ed-ribbon .gl {
+  flex: none;
+  padding: 1px 0 4px;
+  line-height: 14px;
+}
+.ed-ribbon .rb {
+  padding: 3px 4px;
+}
+.ed-ribbon .rb svg {
+  width: 26px;
+  height: 26px;
+  margin-bottom: 3px;
+}
+.ed-ribbon .col {
+  display: grid;
+  grid-template-rows: repeat(3, auto);
+  grid-auto-flow: column;
+  column-gap: 4px;
+  align-content: start;
+}
+.ed-ribbon .chk,
+.ed-ribbon .rs {
+  padding-top: 2px;
+  padding-bottom: 2px;
+  min-height: 23px;
+}
+.ed.ed-min .ed-ribbon {
+  display: none;
+}
+.ed-tabs {
+  position: relative;
+}
+.ed-plegar {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 3px;
+  background: none;
+  color: var(--ws-text2, #66737f);
+  cursor: pointer;
+}
+.ed-plegar svg {
+  width: 12px;
+  height: 12px;
+}
+.ed-plegar:hover {
+  background: var(--ws-sel, #dde9f6);
+}
+.ed.ed-min .ed-plegar svg {
+  transform: rotate(180deg);
+}
+/* Cinta del editor: herramienta activa marcada; sin plano, los comandos que lo necesitan quedan apagados */
+.ed-ribbon .rb.on,
+.ed-ribbon .rs.on {
+  background: var(--ws-sel, #dde9f6);
+  box-shadow: inset 0 0 0 1px var(--ws-hover-b, #cfdbea);
+}
+.ed-ribbon .rb:disabled,
+.ed-ribbon .rs:disabled {
+  opacity: 0.42;
+  cursor: default;
+  pointer-events: none;
+}

@@ -1,0 +1,355 @@
+/* SITIO WEB (continuación de css/sitio-paginas.css, se carga justo después): portada del Inicio, fecha del respaldo,
+   bienvenida, diálogo DXF, datos pendientes, resultado preliminar y versiones de un proyecto. */
+/* v1.6 · Portada de Inicio */
+.how {
+  margin: 22px 0;
+}
+.how .step .n {
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--navy);
+  color: #fff;
+  font-size: 12px;
+}
+@media (max-width: 760px) {
+  .how .steps {
+    grid-template-columns: 1fr;
+  }
+  .how .step {
+    border-right: 0;
+    border-bottom: 1px solid var(--line2);
+  }
+}
+.proj-top {
+  margin-bottom: 14px;
+}
+@media (min-width: 761px) {
+  .proj-top {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+/* Respaldo: fecha del último (en ámbar si conviene uno nuevo) */
+.resp-st {
+  display: block;
+  margin-top: 4px;
+  font-weight: 600;
+}
+.resp-st.w {
+  color: var(--warn, #b26a00);
+}
+
+/* v1.6 · Bienvenida (primera visita) */
+.welcome {
+  position: fixed;
+  inset: 0;
+  background: rgba(14, 30, 48, 0.55);
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  animation: wlIn 0.2s ease-out;
+}
+.welcome[hidden] {
+  display: none;
+}
+body.wl-open {
+  overflow: hidden;
+}
+.wl-box {
+  position: relative;
+  background: var(--panel);
+  width: min(520px, 100%);
+  border-top: 5px solid var(--navy);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+  padding: 30px 32px 24px;
+  max-height: calc(100vh - 32px);
+  overflow: auto;
+}
+.wl-x {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  background: none;
+  border: 0;
+  font-size: 26px;
+  line-height: 1;
+  color: var(--muted);
+  padding: 4px 8px;
+}
+.wl-x:hover {
+  color: var(--navy);
+}
+.wl-head {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+}
+.wl-head img {
+  width: 58px;
+  height: 58px;
+  object-fit: cover;
+  border: 1px solid var(--line);
+}
+.wl-eyebrow {
+  margin: 0;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent);
+  font-weight: 600;
+}
+.wl-head h2 {
+  margin: 3px 0 0;
+  font-family: var(--f-head);
+  font-weight: 600;
+  font-size: 23px;
+  color: var(--navy);
+}
+.wl-lead {
+  margin: 16px 0 0;
+  font-size: 14px;
+  line-height: 1.55;
+}
+.wl-list {
+  list-style: none;
+  padding: 0;
+  margin: 16px 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.wl-list li {
+  display: grid;
+  grid-template-columns: 26px 1fr;
+  gap: 10px;
+  align-items: start;
+  font-size: 13.5px;
+}
+.wl-list b {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--navy);
+  color: #fff;
+  font-size: 12px;
+}
+.wl-acts {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 22px;
+}
+.wl-note {
+  margin: 14px 0 0;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+@keyframes wlIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@media print {
+  .welcome {
+    display: none !important;
+  }
+}
+.home-top {
+  margin-top: 22px;
+}
+
+/* v1.6 · Diálogo DXF */
+.dx-opts {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.dx-opts legend {
+  float: none;
+  width: auto;
+  background: none;
+  border: 0;
+  padding: 0 0 6px;
+  font-family: var(--f-body);
+  font-weight: 400;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.dx-opt {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 10px;
+  align-items: center;
+  border: 1px solid var(--line);
+  padding: 9px 12px;
+  cursor: pointer;
+  background: #fff;
+}
+.dx-opt:has(input:checked) {
+  border-color: var(--navy);
+  background: var(--panel2);
+  box-shadow: inset 3px 0 0 var(--navy);
+}
+.dx-opt input {
+  accent-color: var(--navy);
+  width: auto;
+}
+.dx-opt b {
+  display: block;
+  font-size: 13.5px;
+  color: var(--navy);
+}
+.dx-opt small {
+  display: block;
+  font-size: 12px;
+  color: var(--muted);
+}
+.sw {
+  width: 44px;
+  height: 22px;
+  border: 1px solid var(--line);
+}
+.sw-jmg {
+  background: linear-gradient(90deg, #1f2328 0 34%, #00bfff 34% 67%, #ff7f00 67%);
+}
+.sw-mono {
+  background: linear-gradient(90deg, #14212e 0 50%, #c0c0c0 50%);
+}
+.sw-capas {
+  background: linear-gradient(90deg, #ff0 0 25%, #0ff 25% 50%, #00f 50% 75%, #f80 75%);
+}
+.wl-note b {
+  color: var(--ink);
+}
+
+/* v1.7 · Datos pendientes */
+body:not(.sin-falta) input.falta,
+body:not(.sin-falta) select.falta {
+  border-color: #d49a2a;
+  background: #fffaf0;
+  box-shadow: 0 0 0 2px rgba(212, 154, 42, 0.15);
+}
+.falta-card {
+  border-top: 3px solid #d49a2a;
+}
+.falta-card .ref {
+  font-family: var(--f-mono);
+  font-size: 11.5px;
+  color: #8a5a00;
+  background: #fbf0d9;
+  padding: 2px 8px;
+}
+/* Resultado preliminar: lo que depende de un dato que falta */
+.pend-v {
+  color: #8a5a00;
+  font-style: italic;
+  cursor: help;
+}
+tr.pend td {
+  background: #fffaf0;
+}
+.falta-plano {
+  margin: 10px 0;
+  padding: 8px 12px;
+  border-left: 3px solid #d49a2a;
+  background: var(--warn-bg);
+  color: var(--warn);
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+.falta-plano .btn {
+  margin-left: 6px;
+  vertical-align: baseline;
+}
+.faltan {
+  list-style: none;
+  margin: 12px 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 6px 16px;
+}
+.faltan li {
+  position: relative;
+  padding-left: 16px;
+  font-size: 13px;
+}
+.faltan li:before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 7px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #d49a2a;
+}
+.faltan .linkbtn {
+  font-size: 13px;
+  text-align: left;
+  color: var(--ink);
+}
+.faltan .linkbtn:hover {
+  color: var(--navy);
+}
+input::placeholder {
+  color: #a3adb8;
+  font-style: italic;
+}
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* v1.7 · Inicio: cabecera compacta, diagrama de muestra y expediente */
+.how-sub {
+  margin: 0;
+  padding: 12px 18px 0;
+  border-top: 1px solid var(--line);
+  font-size: 11.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent);
+  font-weight: 600;
+}
+.how .deliv {
+  border-top: 0;
+}
+/* Proyectos › Versiones: lista de las copias guardadas de un proyecto, bajo su fila */
+.ver-lista {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--panel2);
+}
+.ver-lista ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  max-height: 220px;
+  overflow: auto;
+}
+.ver-lista li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 3px 0;
+  border-bottom: 1px solid var(--line);
+}
+.ver-lista > .btn {
+  align-self: flex-start;
+}
