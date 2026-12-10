@@ -71,11 +71,14 @@ function ppNombre(lb) {
     m = t.match(/^(.*?)\s*\(([^()]{1,8})\)$/);
   return m && !/\d/.test(m[2].replace(/[²³]/g, "")) ? [m[1], m[2]] : [t, ""];
 }
-/* Origen de un parámetro según su explicación: la referencia a la norma si la nombra (Regla, Tabla, Art., Norma,
-   EM.010, A.120, NTP, IEC), o «Criterio» si es criterio del proyectista */
+/* Origen de un parámetro según su explicación: «Criterio», «Concesionaria» o «Dato del proyecto» si la explicación
+   empieza así; si no, la referencia a la norma si la nombra (Regla, Tabla, Art., Norma, EM.010, A.120, NTP, IEC) */
 function ppOrigen(ay) {
   // Si la explicación empieza diciendo que es criterio, lo es aunque cite la norma que lo pide (EM.010, Art. 6.5)
   if (/^criterio/i.test(String(ay || "").trim())) return ["crit", "Criterio"];
+  // Valores que da la concesionaria o que salen del proyecto (medidos en campo o de la arquitectura)
+  if (/^dato de la concesionaria/i.test(String(ay || "").trim())) return ["conc", "Concesionaria"];
+  if (/^dato del proyecto/i.test(String(ay || "").trim())) return ["dato", "Dato del proyecto"];
   const t = String(ay || ""),
     m = t.match(
       /(Reglas? \d{3}-\d{3,4}(?:\(\d+\))?(?:\([a-z]\))?|Tabla \d+[A-Z]?|EM\.010(?:, Art\. [\d.]+)?|A\.120(?:, Art\. \d+)?|A\.130|NTP [\d.\-]+|IEC [\d\-]+|Norma DGE)/
@@ -84,6 +87,12 @@ function ppOrigen(ay) {
   if (/criterio/i.test(t)) return ["crit", "Criterio"];
   return ["", ""];
 }
+const PP_ORIG_TIT = {
+  norma: "Lo fija la norma",
+  crit: "Criterio del proyectista: editable",
+  conc: "Lo da la concesionaria: confirme el de su proyecto",
+  dato: "Dato del proyecto: medido en campo o de la arquitectura"
+};
 // Texto de un valor: el de la opción en las listas
 const ppValTxt = (c, v) =>
   c.tagName === "SELECT" ? ([...c.options].find(o => o.value === String(v))?.textContent ?? v) : v === "" ? "—" : v;
@@ -122,7 +131,7 @@ function ppTarjeta(lb) {
       )
       .join("");
   return `<div class="pp-c${mod ? " mod" : ""}${inv}" data-ppc="${id}">
-    <div class="pp-c-cab"><label class="pp-c-nom" for="pp-${id}">${esc(nom)}</label>${tipo ? `<span class="pp-tag ${tipo}" title="${tipo === "norma" ? "Lo fija la norma" : "Criterio del proyectista: editable"}">${esc(ref)}</span>` : ""}</div>
+    <div class="pp-c-cab"><label class="pp-c-nom" for="pp-${id}">${esc(nom)}</label>${tipo ? `<span class="pp-tag ${tipo}" title="${PP_ORIG_TIT[tipo]}">${esc(ref)}</span>` : ""}</div>
     <div class="pp-c-ctl fc-e pp-f">${ctl.replace(`data-pp="${id}"`, `data-pp="${id}" id="pp-${id}"`)}${uni ? `<span class="pp-uni">${esc(uni)}</span>` : ""}</div>${ops ? `<div class="pp-ops">${ops}</div>` : ""}
     ${ay ? `<p class="pp-c-ay">${esc(ay)}</p>` : ""}
     <div class="pp-c-pie">${def !== undefined ? `<span>Plataforma: <b>${esc(ppValTxt(c, def))}${uni && c.tagName !== "SELECT" ? " " + esc(uni) : ""}</b></span>` : ""}${mod ? `<span class="pp-antes">Antes: ${esc(ppValTxt(c, c.value))}</span>` : ""}${distinto ? `<button type="button" class="pp-rest" data-ppr="${id}" title="Volver al valor de la plataforma">↺ Restablecer</button>` : ""}</div>
@@ -140,7 +149,7 @@ function ppGrupo(fid, campos) {
       .trim(),
     norma = lg.querySelector("small")?.textContent || "",
     hint = [...fs.querySelectorAll(".hint")].map(p => p.textContent.trim()).join(" ");
-  return `<section class="pp-grp"><header><h3>${esc(tit)}</h3>${norma ? `<span class="pp-tag ${/criterio/i.test(norma) ? "crit" : "norma"}">${esc(norma)}</span>` : ""}</header>${hint ? `<p class="pp-grp-d">${esc(hint)}</p>` : ""}<div class="pp-cards">${campos.map(ppTarjeta).join("")}</div></section>`;
+  return `<section class="pp-grp"><header><h3>${esc(tit)}</h3>${norma ? `<span class="pp-tag ${/criterio/i.test(norma) ? "crit" : /concesionaria/i.test(norma) ? "conc" : "norma"}">${esc(norma)}</span>` : ""}</header>${hint ? `<p class="pp-grp-d">${esc(hint)}</p>` : ""}<div class="pp-cards">${campos.map(ppTarjeta).join("")}</div></section>`;
 }
 // Navegación: cada sección con sus parámetros, los distintos de la plataforma y los cambios pendientes
 function ppNav() {
@@ -182,7 +191,7 @@ function renderParam() {
   } else {
     const cs = ppCampos(PP_TAB);
     $("ppCab").innerHTML =
-      `<h2>${esc(PP_SEC[PP_TAB][0])}</h2><p>${cs.length} parámetros · se guardan con el proyecto; los marcados «Criterio» son del proyectista y los demás los fija la norma indicada.</p>`;
+      `<h2>${esc(PP_SEC[PP_TAB][0])}</h2><p>${cs.length} parámetros · se guardan con el proyecto. Cada uno indica de dónde sale su valor: la norma, el criterio del proyectista, la concesionaria o los datos del proyecto.</p>`;
     $("ppBody").innerHTML = PP_TABS[PP_TAB].map(fid =>
       ppGrupo(
         fid,

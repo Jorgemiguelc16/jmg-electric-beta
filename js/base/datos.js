@@ -300,71 +300,94 @@ const HLP = {
   tsgDe:
     "Con su propio medidor en el banco (lo usual) o directo desde el TG, sin pasar por el banco. Cambia desde dónde se mide su alimentador y su caída de tensión. Criterio del proyectista.",
   Lms: "Desde el tablero general TG hasta el tablero de servicios generales TSG.",
-  fp: "Factor de potencia de las cargas; típico 0.9 en viviendas.",
+  fp: "Criterio del proyectista (0.9 por defecto, típico en viviendas). Factor de potencia de las cargas.",
   maxSal:
     "Máximo de salidas por circuito de tomacorrientes; 12 según la Regla 070-3000(1). También vale para el alumbrado si en «Salidas de alumbrado por circuito» se elige el máximo de salidas.",
   alSal:
     "Regla 070-3000. (1) No más de 12 salidas por circuito; (3) cuando la carga de cada salida es conocida, pueden ser más de 12 si la corriente del circuito no pasa del 80 % de la capacidad de su protección. La potencia de cada luminaria es conocida, así que «Según la carga» agrupa el alumbrado hasta el 80 % del ITM de referencia; los tomacorrientes siguen con el máximo de salidas.",
   alItm:
     "Criterio del proyectista (16 A por defecto, usual con conductor de 2.5 mm²). Con «Según la carga», cada circuito de alumbrado lleva luminarias hasta el 80 % de este ITM (Regla 070-3000(3)): con 16 A, 12.8 A, unos 2 500 W a 220 V con factor de potencia 0.9.",
-  pAl: "Potencia por salida de alumbrado en departamentos (modo multifamiliar).",
-  pTo: "Potencia por tomacorriente en departamentos (modo multifamiliar).",
+  pAl: "Criterio del proyectista (100 W por defecto). Potencia por salida de alumbrado en departamentos (modo multifamiliar).",
+  pTo: "Criterio del proyectista (180 W por defecto). Potencia por tomacorriente en departamentos (modo multifamiliar).",
   reserva: "Espacios libres por tablero para ampliaciones (Regla 050-108, EM.010).",
-  met: "Forma de instalación del conductor (CNE-U, Tablas 3 y 4). B1 = tubo empotrado en ladrillo o concreto (mampostería) o sobre pared; A1 = tubo en pared térmicamente aislante.",
+  met: "Forma de instalación del conductor (Tabla 4 del CNE-U, con los métodos de la Tabla 3). B1 = tubo empotrado en ladrillo o concreto (mampostería) o sobre pared; A1 = tubo en pared térmicamente aislante.",
   aisl: "Temperatura máxima de servicio del aislamiento indicada por el fabricante; define la columna de la Tabla 2 del CNE: PVC 70 °C o XLPE / EPR 90 °C. Si el conductor tiene una temperatura intermedia, use la columna de 70 °C, del lado seguro (criterio del proyectista).",
   temp: "Temperatura ambiente del recorrido; corrige la ampacidad (Tabla 5A).",
   nag: "Circuitos que comparten la misma tubería; corrige la ampacidad (Tabla 5C).",
-  rhoMode: "Resistividad del cobre usada para la caída de tensión.",
-  desig: "Designación comercial que aparece en tablas y en el unifilar (por ejemplo, NH-80).",
+  rhoMode:
+    "Criterio del proyectista (a la temperatura de operación por defecto, del lado seguro). Resistividad del cobre usada para la caída de tensión; el cortocircuito usa la de 20 °C.",
+  desig: "Criterio del proyectista. Designación comercial que aparece en tablas y en el unifilar (por ejemplo, NH-80).",
   cableTipo:
     "Regla 020-126 (modificada por la R.M. N.° 175-2008-MEM/DM): en los locales de pública concurrencia de la Regla 010-010(4) (comercios, restaurantes, discotecas, teatros, templos, hoteles, hospitales, colegios, oficinas…) los conductores deben ser no propagadores del incendio, de baja emisión de humos y libres de halógenos; en los demás, no propagadores de la llama. «Según el uso» lo decide con el uso del proyecto; elegirlo usted es criterio del proyectista y no cambia la capacidad de corriente.",
   sminD:
     "Sección mínima en circuitos derivados, aunque el cálculo permita menos. La Regla 030-002 pide al menos 2.5 mm² en circuitos de fuerza y alumbrado.",
-  sminA: "Sección mínima en alimentadores, aunque el cálculo permita menos.",
+  sminA:
+    "Criterio del proyectista (4 mm² por defecto; el CNE no la fija). Sección mínima en alimentadores, aunque el cálculo permita menos.",
   resAl:
-    "Reserva de la corriente de diseño en los alimentadores de vivienda y departamentos. 25 %: reserva para ampliaciones, práctica usual de diseño. 0 %: mínimo de la norma, porque su carga calculada no es continua (Reglas 050-200(3) y 050-202(2)).",
+    "Criterio del proyectista (25 % por defecto). Reserva de la corriente de diseño en los alimentadores de vivienda y departamentos. 25 %: reserva para ampliaciones, práctica usual de diseño. 0 %: mínimo de la norma, porque su carga calculada no es continua (Reglas 050-200(3) y 050-202(2)).",
   idMode: "Un diferencial de 30 mA cada tres circuitos o uno por circuito (Regla 150-400).",
-  iccE: "Corriente de cortocircuito en el punto de entrega; la informa la concesionaria.",
+  iccE: "Dato de la concesionaria. Corriente de cortocircuito en el punto de entrega; si no se conoce, se adopta un valor conservador.",
   dvGen:
-    "Parte del 2.5 % de caída de los alimentadores (Regla 050-102) que usa el alimentador general del edificio; el resto queda para el alimentador de cada departamento (1.5 %, 1.0 % o 0.5 %). Por eso no se ofrece 2.5 %.",
-  rho_s: "Resistividad del suelo medida en campo (método de Wenner).",
-  fr: "Reducción por tratamiento: 1 sin tratamiento; 0.3 a 0.6 con bentonita o gel.",
+    "Criterio del proyectista (1.5 % por defecto). Parte del 2.5 % de caída de los alimentadores (Regla 050-102) que usa el alimentador general del edificio; el resto queda para el alimentador de cada departamento (1.5 %, 1.0 % o 0.5 %). Por eso no se ofrece 2.5 %.",
+  rho_s: "Dato del proyecto: resistividad del suelo medida en campo (método de Wenner).",
+  fr: "Criterio del proyectista (0.5 por defecto). Reducción por tratamiento: 1 sin tratamiento; 0.3 a 0.6 con bentonita o gel.",
   Lv: "Longitud de la varilla de puesta a tierra; mínimo 2 m (Regla 060-702).",
   dv: 'Diámetro de la varilla: al menos 13 mm (o 1/2") en cobre y 16 mm (o 5/8") en acero recubierto de cobre (Regla 060-702(3)(a)).',
   dvMat:
     "Material de la varilla: cobre o acero recubierto de cobre. Fija el diámetro mínimo (Regla 060-702(3)(a)) y el texto del metrado, del detalle del pozo y de las especificaciones.",
   pDesp:
-    "Desperdicio de conductores y tubos. No se suma al metrado, que es neto (Norma Técnica de Metrados, R.D. N.° 073-2010-VIVIENDA): se informa para el análisis de precios.",
-  pzD: "Diámetro del hoyo del pozo. Opcional: vacío, el detalle no lo acota. El CNE no lo fija; use el de su proyecto o el de la concesionaria.",
-  pzH: "Profundidad del hoyo del pozo. Opcional: vacío, el detalle no la acota. La varilla debe tener al menos 2 m (Regla 060-702).",
+    "Criterio del proyectista (5 % por defecto). Desperdicio de conductores y tubos. No se suma al metrado, que es neto (Norma Técnica de Metrados, R.D. N.° 073-2010-VIVIENDA): se informa para el análisis de precios.",
+  pzD: "Criterio del proyectista. Diámetro del hoyo del pozo. Opcional: vacío, el detalle no lo acota. El CNE no lo fija; use el de su proyecto o el de la concesionaria.",
+  pzH: "Criterio del proyectista. Profundidad del hoyo del pozo. Opcional: vacío, el detalle no la acota. La varilla debe tener al menos 2 m (Regla 060-702).",
   pzCab:
-    "Profundidad de la cabeza de la varilla bajo el terreno, dentro de la caja de registro (criterio, 0.25 m por defecto). Con la longitud de la varilla da la profundidad que alcanza su punta: al menos 2.5 m (Regla 060-702(3)(d)); con roca a 1.2 m o más, la varilla llega hasta la roca, y con roca a menos de 1.2 m se entierra en horizontal a 0.6 m.",
-  pzTapa: "Lado de la tapa de concreto de la caja de registro.",
-  pzTapaE: "Espesor de la tapa de concreto de la caja de registro.",
+    "Criterio del proyectista (0.25 m por defecto). Profundidad de la cabeza de la varilla bajo el terreno, dentro de la caja de registro. Con la longitud de la varilla da la profundidad que alcanza su punta: al menos 2.5 m (Regla 060-702(3)(d)); con roca a 1.2 m o más, la varilla llega hasta la roca, y con roca a menos de 1.2 m se entierra en horizontal a 0.6 m.",
+  pzTapa: "Criterio del proyectista. Lado de la tapa de concreto de la caja de registro.",
+  pzTapaE: "Criterio del proyectista. Espesor de la tapa de concreto de la caja de registro.",
   pzSal:
-    "Sal industrial del tratamiento del suelo, por pozo. Se incluye solo si hay tratamiento (factor menor que 1). Con 0 no se incluye.",
+    "Criterio del proyectista. Sal industrial del tratamiento del suelo, por pozo. Se incluye solo si hay tratamiento (factor menor que 1). Con 0 no se incluye.",
   pzCarb:
-    "Carbón vegetal del tratamiento del suelo, por pozo. Se incluye solo si hay tratamiento (factor menor que 1). Con 0 no se incluye.",
-  pzTierra: "Tierra negra cernida para el relleno compactado, por pozo.",
-  pzCond: "Conductor desnudo de cobre del primer pozo al tablero; cada varilla adicional suma 3 m para unirla.",
-  pzPvc: "Tubo PVC que protege el conductor de puesta a tierra entre el pozo y el tablero.",
+    "Criterio del proyectista. Carbón vegetal del tratamiento del suelo, por pozo. Se incluye solo si hay tratamiento (factor menor que 1). Con 0 no se incluye.",
+  pzTierra: "Criterio del proyectista. Tierra negra cernida para el relleno compactado, por pozo.",
+  pzCond:
+    "Criterio del proyectista. Conductor desnudo de cobre del primer pozo al tablero; cada varilla adicional suma 3 m para unirla.",
+  pzPvc: "Criterio del proyectista. Tubo PVC que protege el conductor de puesta a tierra entre el pozo y el tablero.",
   bmConc:
-    "Concesionaria cuyas medidas se usan en el banco de medidores (lámina IE-05). Se rotula como fuente de las medidas.",
-  bmLrmA: "Ancho de la caja de medidor monofásico (LRM) de la concesionaria.",
-  bmLrmH: "Alto de la caja de medidor monofásico (LRM) de la concesionaria.",
-  bmLtrA: "Ancho de la caja de medidor trifásico (LTR) de la concesionaria.",
-  bmLtrH: "Alto de la caja de medidor trifásico (LTR) de la concesionaria.",
-  bmTomaA: "Ancho de la caja toma (F1) de la concesionaria, donde llega la acometida.",
-  bmTomaH: "Alto de la caja toma (F1) de la concesionaria.",
-  bmTomaF: "Fondo de la caja toma (F1) de la concesionaria.",
-  bmTomaS: "Altura del borde inferior de la caja toma sobre el nivel del suelo.",
-  bmSepT: "Separación horizontal entre la caja toma y la primera caja de medidor.",
-  bmSepF: "Separación vertical entre las filas de cajas de medidores.",
-  bmBase: "Altura del borde inferior de la fila más baja de medidores sobre el borde inferior de la caja toma.",
-  bmHmax: "Altura máxima del borde superior de la fila más alta sobre el suelo. La lámina verifica que no se supere.",
-  bmFilas: "Filas de cajas de medidores. Cada fila tiene un largo D = número de conexiones × ancho de caja.",
-  bmDist: "Distancia mínima de la cajuela a las instalaciones de gas, agua y desagüe, según la concesionaria.",
-  hTecho: "Altura del piso terminado (NPT) al fondo de la losa, según la arquitectura. Ahí va el centro de luz.",
+    "Dato de la concesionaria. Nombre de la concesionaria cuyas medidas se usan en el banco de medidores (lámina IE-05); se rotula como fuente de las medidas.",
+  bmLrmA: "Dato de la concesionaria. Ancho de la caja de medidor monofásico (LRM) de la concesionaria.",
+  bmLrmH: "Dato de la concesionaria. Alto de la caja de medidor monofásico (LRM) de la concesionaria.",
+  bmLtrA: "Dato de la concesionaria. Ancho de la caja de medidor trifásico (LTR) de la concesionaria.",
+  bmLtrH: "Dato de la concesionaria. Alto de la caja de medidor trifásico (LTR) de la concesionaria.",
+  bmTomaA: "Dato de la concesionaria. Ancho de la caja toma (F1) de la concesionaria, donde llega la acometida.",
+  bmTomaH: "Dato de la concesionaria. Alto de la caja toma (F1) de la concesionaria.",
+  bmTomaF: "Dato de la concesionaria. Fondo de la caja toma (F1) de la concesionaria.",
+  bmTomaS: "Dato de la concesionaria. Altura del borde inferior de la caja toma sobre el nivel del suelo.",
+  bmSepT: "Dato de la concesionaria. Separación horizontal entre la caja toma y la primera caja de medidor.",
+  bmSepF: "Dato de la concesionaria. Separación vertical entre las filas de cajas de medidores.",
+  bmBase:
+    "Dato de la concesionaria. Altura del borde inferior de la fila más baja de medidores sobre el borde inferior de la caja toma.",
+  bmHmax:
+    "Dato de la concesionaria. Altura máxima del borde superior de la fila más alta sobre el suelo. La lámina verifica que no se supere.",
+  bmFilas:
+    "Criterio del proyectista (2 por defecto). Filas de cajas de medidores. Cada fila tiene un largo D = número de conexiones × ancho de caja.",
+  bmDist:
+    "Dato de la concesionaria. Distancia mínima de la cajuela a las instalaciones de gas, agua y desagüe, según la concesionaria.",
+  hTecho:
+    "Dato del proyecto: altura del piso terminado (NPT) al fondo de la losa, según la arquitectura. Ahí va el centro de luz.",
+  pdcMin:
+    "Criterio del proyectista (4.5 kA por defecto, el mínimo comercial usual de los interruptores, IEC 60898-1). Cada tablero usa el mayor entre este valor y el que exige su corriente de cortocircuito; «Según la Icc calculada» usa solo el que exige la Icc.",
+  idTipo:
+    "Criterio del proyectista (tipo A por defecto). El tipo A detecta también las corrientes de fuga de los equipos con electrónica; el tipo AC, solo las de corriente alterna (IEC 60364-5-53, IEC 62423). Con «Tipo AC», se usa tipo A solo en los circuitos con cargas marcadas «con electrónica».",
+  kArr: "Criterio del proyectista (6 veces la nominal por defecto, arranque directo). Corriente de arranque de los motores: se verifica que no alcance el disparo magnético del interruptor (curva D: 10 veces su corriente nominal) y se informa la caída de tensión durante el arranque.",
+  matCajaSal:
+    "Criterio del proyectista (fierro galvanizado por defecto). Material de las cajas de salida de alumbrado, tomacorrientes, interruptores y fuerza. Aparece en el metrado, el cuadro de materiales y las especificaciones técnicas; no cambia el cálculo.",
+  matCajaPaso:
+    "Criterio del proyectista (fierro galvanizado por defecto). Material de las cajas de paso. Aparece en el metrado, el cuadro de materiales y las especificaciones técnicas; no cambia el cálculo.",
+  matTubo:
+    "Criterio del proyectista (PVC-SAP por defecto). Tipo de tubería: PVC-SAP (pesada) o PVC-SEL (liviana). Aparece en el metrado, el cuadro de materiales y las especificaciones técnicas; no cambia el cálculo.",
+  matTab:
+    "Criterio del proyectista. Material del gabinete de cada tablero de distribución según sus polos. Aparece en el metrado, el cuadro de materiales y las especificaciones técnicas; no cambia el cálculo.",
+  matToma:
+    "Criterio del proyectista (dobles por defecto). Tomacorrientes dobles o simples, siempre con toma de tierra. Aparece en el metrado, el cuadro de materiales y las especificaciones técnicas; no cambia el cálculo.",
   lumFM:
     "Criterio del proyectista (valor usual 0.80, ambiente limpio). Relación entre la iluminancia mantenida y la inicial: considera la suciedad de las luminarias y del ambiente y la depreciación de las lámparas. La EM.010 (Art. 6.5) pide que el proyectista lo establezca y anote sus suposiciones.",
   lumHt:

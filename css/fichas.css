@@ -769,6 +769,20 @@ legend .dd-x {
 :root[data-theme="dark"] .pp-tag.crit {
   color: #f0b46e;
 }
+.pp-tag.conc {
+  background: color-mix(in srgb, #2f5f9e 14%, var(--dl-cell));
+  color: #2f5f9e;
+}
+.pp-tag.dato {
+  background: color-mix(in srgb, #6b7280 16%, var(--dl-cell));
+  color: #4b5563;
+}
+:root[data-theme="dark"] .pp-tag.conc {
+  color: #8db8f0;
+}
+:root[data-theme="dark"] .pp-tag.dato {
+  color: #c3c8d0;
+}
 .pp-c-ctl {
   display: flex;
   align-items: center;

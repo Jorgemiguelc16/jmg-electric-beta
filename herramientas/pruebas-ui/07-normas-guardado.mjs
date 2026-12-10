@@ -484,77 +484,92 @@ export default ({
     );
   });
 
-  prueba("Parámetros: tarjetas con norma o criterio, buscador, restablecer y efecto en el cálculo", async ok => {
-    await ejemplo("uni");
-    await ev("parametros(true); document.querySelector('[data-ppt=cond]').click(); 1");
-    ok(
-      (await J("document.querySelectorAll('#ppBody .pp-c').length")) >= 9 &&
-        /Tabla 5A/.test(await ev("document.querySelector('[data-ppc=temp] .pp-tag').textContent")) &&
-        /Plataforma/.test(await ev("document.querySelector('[data-ppc=temp] .pp-c-pie').textContent")),
-      "cada parámetro en su tarjeta con su norma, su explicación y el valor de la plataforma"
-    );
-    // Regla 070-3000: alumbrado según la carga (3) con el ITM de referencia (criterio), tomacorrientes con 12 (1)
-    await ev("document.querySelector('[data-ppt=car]').click(); 1");
-    ok(
-      (await J("[DEFV.alSal, DEFV.alItm, DEFV.maxSal].join()")) === "carga,16,12" &&
-        /070-3000/.test(await ev("document.querySelector('[data-ppc=alSal] .pp-tag').textContent")) &&
-        (await ev("document.querySelector('[data-ppc=alItm] .pp-tag').textContent")) === "Criterio",
-      "alumbrado según la carga (070-3000(3)) con ITM de referencia de 16 A (criterio); tomacorrientes, 12 salidas"
-    );
-    await ev("document.querySelector('[data-ppt=cond]').click(); 1");
-    await poner("[data-pp=temp]", 40);
-    await esperar(350);
-    ok(
-      /Temperatura ambiente/.test(await ev("$('ppImp').textContent")) &&
-        /Con los cambios/.test(await ev("$('ppImp').textContent")) &&
-        (await ev("document.querySelector('[data-ppt=cond] em')?.textContent")) === "1",
-      "el cambio pendiente: en la lista, en el efecto en el cálculo y en el contador de la sección"
-    );
-    await ev("document.querySelector('[data-ppr=temp]').click(); 1");
-    ok(!(await J("'temp' in PP_PEND")), "«Restablecer» vuelve al valor de la plataforma");
-    // Iluminación: sección con sus criterios (EM.010, Art. 6) y los valores por defecto
-    await ev("document.querySelector('[data-ppt=lum]').click(); 1");
-    ok(
-      (await J(
-        "['lumFM','lumHt','lumSup','lumRt','lumRp','lumRs','lumEf','lumHd','lumDa','lumSep'].every(k => !!document.querySelector('[data-ppc=' + k + ']'))"
-      )) &&
+  prueba(
+    "Parámetros: tarjetas con su origen (norma, criterio, concesionaria o dato del proyecto), buscador, restablecer y efecto en el cálculo",
+    async ok => {
+      await ejemplo("uni");
+      await ev("parametros(true); document.querySelector('[data-ppt=cond]').click(); 1");
+      ok(
+        (await J("document.querySelectorAll('#ppBody .pp-c').length")) >= 9 &&
+          /Tabla 5A/.test(await ev("document.querySelector('[data-ppc=temp] .pp-tag').textContent")) &&
+          /Plataforma/.test(await ev("document.querySelector('[data-ppc=temp] .pp-c-pie').textContent")),
+        "cada parámetro en su tarjeta con su norma, su explicación y el valor de la plataforma"
+      );
+      // Regla 070-3000: alumbrado según la carga (3) con el ITM de referencia (criterio), tomacorrientes con 12 (1)
+      await ev("document.querySelector('[data-ppt=car]').click(); 1");
+      ok(
+        (await J("[DEFV.alSal, DEFV.alItm, DEFV.maxSal].join()")) === "carga,16,12" &&
+          /070-3000/.test(await ev("document.querySelector('[data-ppc=alSal] .pp-tag').textContent")) &&
+          (await ev("document.querySelector('[data-ppc=alItm] .pp-tag').textContent")) === "Criterio",
+        "alumbrado según la carga (070-3000(3)) con ITM de referencia de 16 A (criterio); tomacorrientes, 12 salidas"
+      );
+      // Cada parámetro dice de dónde sale su valor (norma, criterio, concesionaria o dato del proyecto) y tiene ayuda
+      const sinOrigen = await J(
+        "JSON.stringify(Object.keys(PP_TABS).flatMap(s => ppCampos(s)).filter(lb => { const c = lb.querySelector('input,select'), ay = lb.dataset.ayuda || c.dataset.ayuda || ''; return !ay || !ppOrigen(ay)[0]; }).map(lb => lb.querySelector('input,select').id))"
+      );
+      ok(
+        sinOrigen === "[]" &&
+          (await ev("ppOrigen(HLP.iccE)[1]")) === "Concesionaria" &&
+          (await ev("ppOrigen(HLP.rho_s)[1]")) === "Dato del proyecto" &&
+          (await ev("ppOrigen(HLP.resAl)[1]")) === "Criterio" &&
+          (await ev("ppOrigen(HLP.met)[1]")) === "Tabla 4",
+        `todos los parámetros con su origen y su ayuda (sin rótulo: ${sinOrigen})`
+      );
+      await ev("document.querySelector('[data-ppt=cond]').click(); 1");
+      await poner("[data-pp=temp]", 40);
+      await esperar(350);
+      ok(
+        /Temperatura ambiente/.test(await ev("$('ppImp').textContent")) &&
+          /Con los cambios/.test(await ev("$('ppImp').textContent")) &&
+          (await ev("document.querySelector('[data-ppt=cond] em')?.textContent")) === "1",
+        "el cambio pendiente: en la lista, en el efecto en el cálculo y en el contador de la sección"
+      );
+      await ev("document.querySelector('[data-ppr=temp]').click(); 1");
+      ok(!(await J("'temp' in PP_PEND")), "«Restablecer» vuelve al valor de la plataforma");
+      // Iluminación: sección con sus criterios (EM.010, Art. 6) y los valores por defecto
+      await ev("document.querySelector('[data-ppt=lum]').click(); 1");
+      ok(
         (await J(
-          "['lumFM','lumRt','lumEf'].every(k => document.querySelector('[data-ppc=' + k + '] .pp-tag').textContent === 'Criterio')"
+          "['lumFM','lumHt','lumSup','lumRt','lumRp','lumRs','lumEf','lumHd','lumDa','lumSep'].every(k => !!document.querySelector('[data-ppc=' + k + ']'))"
         )) &&
+          (await J(
+            "['lumFM','lumRt','lumEf'].every(k => document.querySelector('[data-ppc=' + k + '] .pp-tag').textContent === 'Criterio')"
+          )) &&
+          (await J(
+            "[DEFV.lumFM, DEFV.lumHt, DEFV.lumRt, DEFV.lumRp, DEFV.lumRs, DEFV.lumEf, DEFV.lumHd, DEFV.lumDa, DEFV.lumSep].join()"
+          )) === "0.8,0.85,70,50,20,100,6,365,1.5",
+        "sección Iluminación: factor de mantenimiento, plano de trabajo, suposiciones, reflectancias y eficacia, como criterio"
+      );
+      // Separación máxima: se elige un valor usual con un clic o se escribe otro
+      ok(
         (await J(
-          "[DEFV.lumFM, DEFV.lumHt, DEFV.lumRt, DEFV.lumRp, DEFV.lumRs, DEFV.lumEf, DEFV.lumHd, DEFV.lumDa, DEFV.lumSep].join()"
-        )) === "0.8,0.85,70,50,20,100,6,365,1.5",
-      "sección Iluminación: factor de mantenimiento, plano de trabajo, suposiciones, reflectancias y eficacia, como criterio"
-    );
-    // Separación máxima: se elige un valor usual con un clic o se escribe otro
-    ok(
-      (await J(
-        "[...document.querySelectorAll('[data-ppc=lumSep] .pp-op')].map(b => b.dataset.v + (b.classList.contains('on') ? '*' : '')).join()"
-      )) === "1.5*,1.2,1",
-      "la separación máxima ofrece haz abierto (1.5, el elegido), medio (1.2) y cerrado (1.0)"
-    );
-    await ev("document.querySelector('[data-ppc=lumSep] .pp-op[data-v=\"1.2\"]').click(); 1");
-    ok(
-      (await J("PP_PEND.lumSep")) === "1.2" &&
-        (await J("document.querySelector('[data-ppc=lumSep] .pp-op.on').dataset.v")) === "1.2" &&
-        (await J("document.querySelector('[data-pp=lumSep]').value")) === "1.2",
-      "al elegir «Haz medio» la tarjeta queda con 1.2 (sin aplicar aún)"
-    );
-    await poner("[data-pp=lumSep]", "1.35");
-    ok(
-      (await J("PP_PEND.lumSep")) === "1.35" && !(await J("document.querySelector('[data-ppc=lumSep] .pp-op.on')")),
-      "también se puede escribir otro valor (1.35)"
-    );
-    await ev("document.querySelector('[data-ppr=lumSep]').click(); 1");
-    ok(!(await J("'lumSep' in PP_PEND")), "«Restablecer» vuelve a 1.5");
-    await poner("#ppBus", "altura");
-    ok(
-      /Resultados de «altura»/.test(await ev("$('ppCab').textContent")) &&
-        (await J("document.querySelectorAll('#ppBody .pp-c').length")) > 3,
-      "el buscador encuentra parámetros en todas las secciones"
-    );
-    await ev("parametros(false); 1");
-  });
+          "[...document.querySelectorAll('[data-ppc=lumSep] .pp-op')].map(b => b.dataset.v + (b.classList.contains('on') ? '*' : '')).join()"
+        )) === "1.5*,1.2,1",
+        "la separación máxima ofrece haz abierto (1.5, el elegido), medio (1.2) y cerrado (1.0)"
+      );
+      await ev("document.querySelector('[data-ppc=lumSep] .pp-op[data-v=\"1.2\"]').click(); 1");
+      ok(
+        (await J("PP_PEND.lumSep")) === "1.2" &&
+          (await J("document.querySelector('[data-ppc=lumSep] .pp-op.on').dataset.v")) === "1.2" &&
+          (await J("document.querySelector('[data-pp=lumSep]').value")) === "1.2",
+        "al elegir «Haz medio» la tarjeta queda con 1.2 (sin aplicar aún)"
+      );
+      await poner("[data-pp=lumSep]", "1.35");
+      ok(
+        (await J("PP_PEND.lumSep")) === "1.35" && !(await J("document.querySelector('[data-ppc=lumSep] .pp-op.on')")),
+        "también se puede escribir otro valor (1.35)"
+      );
+      await ev("document.querySelector('[data-ppr=lumSep]').click(); 1");
+      ok(!(await J("'lumSep' in PP_PEND")), "«Restablecer» vuelve a 1.5");
+      await poner("#ppBus", "altura");
+      ok(
+        /Resultados de «altura»/.test(await ev("$('ppCab').textContent")) &&
+          (await J("document.querySelectorAll('#ppBody .pp-c').length")) > 3,
+        "el buscador encuentra parámetros en todas las secciones"
+      );
+      await ev("parametros(false); 1");
+    }
+  );
 
   prueba(
     "Revisión del motor: sección mínima 2.5 mm² (030-002), reserva (050-108), material de la varilla (060-702), cocina (050-300) y termas en departamentos (050-202)",
